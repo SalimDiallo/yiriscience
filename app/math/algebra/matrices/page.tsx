@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import CollapsibleSection from '@/app/components/pedagogy/CollapsibleSection';
+import FormulaBox from '@/app/components/pedagogy/FormulaBox';
+import GuidedExample from '@/app/components/pedagogy/GuidedExample';
 
 type Matrix = number[][];
 
@@ -192,6 +195,79 @@ export default function MatricesPage() {
                   }}
                 />
               )))}
+            </div>
+          </section>
+
+          {/* Section Pédagogique */}
+          <section className="space-y-4 pt-6 border-t border-zinc-100">
+            <CollapsibleSection title="Le produit matriciel" icon="🎓" defaultOpen={false}>
+              <p className="mb-3">
+                Le produit matriciel <span className="font-bold">C = A × B</span> se calcule en multipliant
+                <span className="font-bold"> chaque ligne de A</span> par <span className="font-bold">chaque colonne de B</span>.
+              </p>
+
+              <FormulaBox variant="highlight" title="Formule générale">
+                C[i,j] = Σ A[i,k] × B[k,j]
+              </FormulaBox>
+
+              <p className="mt-3">
+                Chaque élément C[i,j] est le produit scalaire de la <span className="font-bold">ligne i de A</span> et
+                la <span className="font-bold">colonne j de B</span>.
+              </p>
+
+              <div className="mt-3 p-2 bg-amber-50 border border-amber-200 rounded">
+                <p className="text-[10px] font-bold text-amber-900">
+                  ⚠️ Non-commutativité : A × B ≠ B × A
+                </p>
+              </div>
+            </CollapsibleSection>
+
+            <div className="space-y-2">
+              <h4 className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Exemples guidés</h4>
+
+              <GuidedExample
+                title="Rotation 90°"
+                description="Rotation anti-horaire de 90° dans le plan"
+                icon="🔄"
+                onActivate={() => {
+                  setMatrixA([[0, -1, 0], [1, 0, 0], [0, 0, 1]]);
+                  setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+                  setMatrixSize(2);
+                }}
+              />
+
+              <GuidedExample
+                title="Mise à l'échelle"
+                description="Agrandissement 2× horizontal, 1.5× vertical"
+                icon="📏"
+                onActivate={() => {
+                  setMatrixA([[2, 0, 0], [0, 1.5, 0], [0, 0, 1]]);
+                  setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+                  setMatrixSize(2);
+                }}
+              />
+
+              <GuidedExample
+                title="Réflexion horizontale"
+                description="Miroir selon l'axe vertical"
+                icon="🪞"
+                onActivate={() => {
+                  setMatrixA([[-1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+                  setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+                  setMatrixSize(2);
+                }}
+              />
+
+              <GuidedExample
+                title="Transformation composée"
+                description="Rotation puis mise à l'échelle (non-commutatif !)"
+                icon="✨"
+                onActivate={() => {
+                  setMatrixA([[0, -1, 0], [1, 0, 0], [0, 0, 1]]);
+                  setMatrixB([[2, 0, 0], [0, 1.5, 0], [0, 0, 1]]);
+                  setMatrixSize(2);
+                }}
+              />
             </div>
           </section>
 

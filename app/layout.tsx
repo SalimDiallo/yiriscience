@@ -1,7 +1,7 @@
+import Navigation from "@/components/Navigation";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navigation from "@/components/Navigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,6 +33,17 @@ export default function RootLayout({
         <main className="flex-1">
           {children}
         </main>
+        <div className="w-full flex justify-center items-center py-8">
+          <img
+            src="/images/logo.png"
+            alt="Logo Yiri Science bas de page"
+            width={110}
+            height={44}
+            className="object-contain"
+            style={{ maxHeight: 44 }}
+          />
+        </div>
+
       </body>
     </html>
   );

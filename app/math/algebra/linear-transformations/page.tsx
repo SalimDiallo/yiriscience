@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import CollapsibleSection from '@/app/components/pedagogy/CollapsibleSection';
+import FormulaBox from '@/app/components/pedagogy/FormulaBox';
+import GuidedExample from '@/app/components/pedagogy/GuidedExample';
 
 type Matrix2x2 = [[number, number], [number, number]];
 
@@ -189,6 +192,88 @@ export default function LinearTransformationsPage() {
               </div>
             </div>
           </section>
+
+          {/* Section pédagogique */}
+          <CollapsibleSection title="Comprendre les transformations" icon="🔄">
+            <p className="mb-2">
+              Une <strong>matrice</strong> représente une <strong>transformation linéaire</strong> du plan.
+            </p>
+            <ul className="list-disc list-inside space-y-1 mb-2">
+              <li>Les <strong>colonnes</strong> sont les images des vecteurs de base i et j</li>
+              <li>Les lignes restent des <strong>lignes</strong></li>
+              <li>L'<strong>origine</strong> reste fixe</li>
+              <li>Les proportions sont <strong>préservées</strong></li>
+            </ul>
+            <p className="text-[10px] mt-2 text-zinc-500">
+              Déplacez les vecteurs i' (bleu) et j' (fuchsia) pour voir la grille se déformer !
+            </p>
+          </CollapsibleSection>
+
+          <div className="grid grid-cols-2 gap-2">
+            <FormulaBox variant="subtle">
+              <div className="text-[10px] mb-1 opacity-70">DÉTERMINANT</div>
+              {det.toFixed(3)}
+            </FormulaBox>
+            <FormulaBox variant="subtle">
+              <div className="text-[10px] mb-1 opacity-70">TRACE</div>
+              {trace.toFixed(3)}
+            </FormulaBox>
+          </div>
+
+          {/* Exemples guidés avec explications */}
+          <div className="space-y-2">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-2">
+              Transformations classiques
+            </div>
+
+            <GuidedExample
+              title="Rotation 90°"
+              description="Tourne le plan sans déformer (det = 1)"
+              icon="🔄"
+              onActivate={() => {
+                const newMatrix: Matrix2x2 = [[0, -1], [1, 0]];
+                setMatrix(currentMatrix);
+                setTargetMatrix(newMatrix);
+                setAnimationProgress(0);
+              }}
+            />
+
+            <GuidedExample
+              title="Réflexion (y = x)"
+              description="Miroir selon la diagonale (det = -1)"
+              icon="🪞"
+              onActivate={() => {
+                const newMatrix: Matrix2x2 = [[0, 1], [1, 0]];
+                setMatrix(currentMatrix);
+                setTargetMatrix(newMatrix);
+                setAnimationProgress(0);
+              }}
+            />
+
+            <GuidedExample
+              title="Cisaillement horizontal"
+              description="Glissement parallèle (det = 1)"
+              icon="↔️"
+              onActivate={() => {
+                const newMatrix: Matrix2x2 = [[1, 0.5], [0, 1]];
+                setMatrix(currentMatrix);
+                setTargetMatrix(newMatrix);
+                setAnimationProgress(0);
+              }}
+            />
+
+            <GuidedExample
+              title="Homothétie ×1.5"
+              description="Agrandissement uniforme (det = 2.25)"
+              icon="↗️"
+              onActivate={() => {
+                const newMatrix: Matrix2x2 = [[1.5, 0], [0, 1.5]];
+                setMatrix(currentMatrix);
+                setTargetMatrix(newMatrix);
+                setAnimationProgress(0);
+              }}
+            />
+          </div>
 
           {/* Propriétés */}
           <section className="space-y-3">

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 export default function Navigation() {
@@ -7,10 +8,18 @@ export default function Navigation() {
         <div className="flex justify-between h-24 items-center">
           {/* Logo Section */}
           <div className="flex-shrink-0">
-            <Link href="/" className="group flex items-center space-x-1">
-              <span className="text-xl font-black tracking-tighter text-zinc-900 uppercase">Yiri</span>
-              <span className="text-xl font-extralight tracking-widest text-zinc-400 uppercase group-hover:text-blue-600 transition-colors duration-500">Science</span>
-            </Link>
+            <Link href="/" className="group flex items-center space-x-2">
+              <Image
+                src="/images/logo.png"
+                alt="Logo Yiri Science"
+                width={110}
+                height={44} 
+                className="object-contain"
+                style={{ maxHeight: 44 }}
+              />
+        
+             </Link>
+      
           </div>
 
           {/* Navigation Links */}

@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import CollapsibleSection from '@/app/components/pedagogy/CollapsibleSection';
+import FormulaBox from '@/app/components/pedagogy/FormulaBox';
+import GuidedExample from '@/app/components/pedagogy/GuidedExample';
 
 type Matrix2x2 = [[number, number], [number, number]];
 
@@ -250,6 +253,85 @@ export default function DeterminantsPage() {
               </p>
             </div>
           </section>
+
+          {/* Section pédagogique */}
+          <CollapsibleSection title="Le déterminant expliqué" icon="📐">
+            <p className="mb-2">
+              Le <strong>déterminant</strong> mesure comment une transformation linéaire change les <strong>aires</strong>.
+            </p>
+            <ul className="list-disc list-inside space-y-1 mb-2">
+              <li>det(A) = 2 → les aires <strong>doublent</strong></li>
+              <li>det(A) = 0.5 → les aires sont <strong>divisées par 2</strong></li>
+              <li>det(A) = 0 → tout s'écrase sur une <strong>ligne</strong></li>
+              <li>det(A) &lt; 0 → l'orientation s'<strong>inverse</strong></li>
+            </ul>
+            <p className="text-[10px] mt-2 text-zinc-500">
+              Déplacez les vecteurs rouges et verts pour voir l'aire du parallélogramme changer !
+            </p>
+          </CollapsibleSection>
+
+          <FormulaBox title="Formule 2×2" variant="subtle">
+            det(A) = a×d - b×c
+          </FormulaBox>
+
+          <FormulaBox title="Interprétation géométrique" variant="highlight">
+            Aire(transformée) = |det(A)| × Aire(originale)
+          </FormulaBox>
+
+          {/* Exemples guidés */}
+          <div className="space-y-2">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-2">
+              Exemples guidés
+            </div>
+
+            <GuidedExample
+              title="Aire double (det = 2)"
+              description="Les vecteurs s'éloignent, l'aire est multipliée par 2"
+              icon="↗️"
+              onActivate={() => {
+                const newMatrix: Matrix2x2 = [[2, 0], [0, 1]];
+                setMatrix(newMatrix);
+                setTargetMatrix(newMatrix);
+                setAnimationProgress(1);
+              }}
+            />
+
+            <GuidedExample
+              title="Aire divisée (det = 0.5)"
+              description="Les vecteurs se rapprochent, l'aire diminue"
+              icon="↘️"
+              onActivate={() => {
+                const newMatrix: Matrix2x2 = [[0.7, 0], [0, 0.7]];
+                setMatrix(newMatrix);
+                setTargetMatrix(newMatrix);
+                setAnimationProgress(1);
+              }}
+            />
+
+            <GuidedExample
+              title="Matrice singulière (det = 0)"
+              description="Tout s'écrase sur une ligne, aucune aire"
+              icon="⚠️"
+              onActivate={() => {
+                const newMatrix: Matrix2x2 = [[1, 1], [1, 1]];
+                setMatrix(newMatrix);
+                setTargetMatrix(newMatrix);
+                setAnimationProgress(1);
+              }}
+            />
+
+            <GuidedExample
+              title="Orientation inversée (det < 0)"
+              description="Réflexion : le parallélogramme se retourne"
+              icon="🔄"
+              onActivate={() => {
+                const newMatrix: Matrix2x2 = [[1, 0], [0, -1]];
+                setMatrix(newMatrix);
+                setTargetMatrix(newMatrix);
+                setAnimationProgress(1);
+              }}
+            />
+          </div>
 
           {/* Presets */}
           <section className="space-y-3">

@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import CollapsibleSection from '@/app/components/pedagogy/CollapsibleSection';
+import FormulaBox from '@/app/components/pedagogy/FormulaBox';
+import GuidedExample from '@/app/components/pedagogy/GuidedExample';
+import InfoTooltip from '@/app/components/pedagogy/InfoTooltip';
 
 export default function ComplexNumbersPage() {
   // --- ÉTAT DU CANVAS ---
@@ -170,6 +174,73 @@ export default function ComplexNumbersPage() {
           </div>
 
           <div className="flex-1 overflow-y-auto py-4 px-5 space-y-5">
+
+            {/* Section pédagogique */}
+            <CollapsibleSection title="Comprendre les nombres complexes" icon="📖">
+              <p className="mb-2">
+                Un <strong>nombre complexe</strong> s'écrit <span className="font-mono">z = x + yi</span> où :
+              </p>
+              <ul className="list-disc list-inside space-y-1 mb-2">
+                <li><strong>x</strong> est la partie réelle (axe horizontal)</li>
+                <li><strong>y</strong> est la partie imaginaire (axe vertical)</li>
+                <li><strong>i² = -1</strong> (unité imaginaire)</li>
+              </ul>
+              <p>
+                Dans le plan, un nombre complexe est un <strong>point</strong> ou un <strong>vecteur</strong> partant de l'origine.
+              </p>
+            </CollapsibleSection>
+
+            {/* Formules de l'opération en cours */}
+            {operation === 'addition' && (
+              <FormulaBox title="Addition">
+                z₁ + z₂ = (x₁ + x₂) + (y₁ + y₂)i
+              </FormulaBox>
+            )}
+            {operation === 'multiplication' && (
+              <FormulaBox title="Multiplication">
+                z₁ × z₂ = (x₁x₂ - y₁y₂) + (x₁y₂ + x₂y₁)i
+              </FormulaBox>
+            )}
+
+            {/* Exemples guidés */}
+            <div className="space-y-2">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-2">
+                Exemples guidés
+              </div>
+
+              <GuidedExample
+                title="Addition de vecteurs"
+                description="Voir comment l'addition forme un parallélogramme"
+                icon="➕"
+                onActivate={() => {
+                  setOperation('addition');
+                  setZ1({ x: 2, y: 1, visible: true, color: '#2563eb' });
+                  setZ2({ x: 1, y: 2, visible: true, color: '#c026d3' });
+                }}
+              />
+
+              <GuidedExample
+                title="Rotation par multiplication"
+                description="Multiplier par i fait tourner de 90°"
+                icon="🔄"
+                onActivate={() => {
+                  setOperation('multiplication');
+                  setZ1({ x: 2, y: 0, visible: true, color: '#2563eb' });
+                  setZ2({ x: 0, y: 1, visible: true, color: '#c026d3' });
+                }}
+              />
+
+              <GuidedExample
+                title="Homothétie"
+                description="Multiplier par un réel change la taille"
+                icon="↔️"
+                onActivate={() => {
+                  setOperation('multiplication');
+                  setZ1({ x: 1, y: 1, visible: true, color: '#2563eb' });
+                  setZ2({ x: 2, y: 0, visible: true, color: '#c026d3' });
+                }}
+              />
+            </div>
 
             {/* Variables */}
             <div className="space-y-3">

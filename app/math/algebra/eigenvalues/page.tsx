@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import CollapsibleSection from '@/app/components/pedagogy/CollapsibleSection';
+import FormulaBox from '@/app/components/pedagogy/FormulaBox';
+import GuidedExample from '@/app/components/pedagogy/GuidedExample';
 
 type Matrix2x2 = [[number, number], [number, number]];
 type Complex = { re: number, im: number };
@@ -205,6 +208,97 @@ export default function EigenvaluesPage() {
               </div>
             </div>
           </section>
+
+          {/* Section pédagogique */}
+          <CollapsibleSection title="Qu'est-ce qu'une valeur propre ?" icon="🎯">
+            <p className="mb-2">
+              Un <strong>vecteur propre</strong> est un vecteur qui ne change que d'<strong>échelle</strong> lors de la transformation (pas de rotation).
+            </p>
+            <p className="mb-2">
+              L'équation fondamentale : <span className="font-mono font-bold">A·v = λ·v</span>
+            </p>
+            <ul className="list-disc list-inside space-y-1 mb-2">
+              <li><strong>v</strong> : vecteur propre (direction invariante)</li>
+              <li><strong>λ</strong> : valeur propre (facteur d'échelle)</li>
+              <li>Si λ &gt; 1 : le vecteur s'<strong>étire</strong></li>
+              <li>Si 0 &lt; λ &lt; 1 : le vecteur se <strong>compresse</strong></li>
+              <li>Si λ &lt; 0 : le vecteur s'<strong>inverse</strong></li>
+            </ul>
+            <p className="text-[10px] mt-2 text-zinc-500">
+              Observez le cercle de vecteurs : les vecteurs propres restent dans leur direction !
+            </p>
+          </CollapsibleSection>
+
+          {hasRealEigenvalues ? (
+            <FormulaBox title="Équation caractéristique" variant="highlight">
+              det(A - λI) = 0
+            </FormulaBox>
+          ) : (
+            <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
+              <div className="text-[10px] font-bold text-orange-700 mb-1">⚠️ VALEURS PROPRES COMPLEXES</div>
+              <p className="text-[10px] text-orange-600 leading-relaxed">
+                Cette matrice représente une <strong>rotation pure</strong>. Les vecteurs propres sont complexes (non visibles dans le plan réel).
+              </p>
+            </div>
+          )}
+
+          {hasRealEigenvalues && (
+            <div className="grid grid-cols-2 gap-2">
+              <div className="p-2 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="text-[8px] text-blue-600 mb-1">VALEUR PROPRE λ₁</div>
+                <div className="font-mono text-sm font-bold text-blue-900">
+                  {eigenvalues.lambda1.re.toFixed(3)}
+                </div>
+              </div>
+              <div className="p-2 bg-fuchsia-50 rounded-lg border border-fuchsia-200">
+                <div className="text-[8px] text-fuchsia-600 mb-1">VALEUR PROPRE λ₂</div>
+                <div className="font-mono text-sm font-bold text-fuchsia-900">
+                  {eigenvalues.lambda2.re.toFixed(3)}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Exemples guidés */}
+          <div className="space-y-2">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-2">
+              Exemples guidés
+            </div>
+
+            <GuidedExample
+              title="Matrice diagonale"
+              description="Vecteurs de base sont vecteurs propres (λ₁=2, λ₂=0.5)"
+              icon="↔️"
+              onActivate={() => setMatrix([[2, 0], [0, 0.5]])}
+            />
+
+            <GuidedExample
+              title="Matrice symétrique"
+              description="Toujours des valeurs propres réelles (λ₁=3, λ₂=1)"
+              icon="🔄"
+              onActivate={() => setMatrix([[2, 1], [1, 2]])}
+            />
+
+            <GuidedExample
+              title="Rotation pure"
+              description="Valeurs propres complexes, aucun vecteur propre réel"
+              icon="🌀"
+              onActivate={() => {
+                const angle = Math.PI / 4;
+                setMatrix([
+                  [Math.cos(angle), -Math.sin(angle)],
+                  [Math.sin(angle), Math.cos(angle)]
+                ]);
+              }}
+            />
+
+            <GuidedExample
+              title="Cisaillement"
+              description="Un seul vecteur propre (direction horizontale)"
+              icon="↗️"
+              onActivate={() => setMatrix([[1, 1], [0, 1]])}
+            />
+          </div>
 
           {/* Valeurs propres */}
           <section className="space-y-4">

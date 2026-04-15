@@ -273,3 +273,39 @@ const handleMouseMove = (e: React.MouseEvent) => {
 
 **Principe général :**
 **Manipulation directe = Compréhension profonde** - En déplaçant les vecteurs, l'utilisateur comprend intuitivement comment la matrice transforme l'espace
+
+### [2026-04-15] Correction Clignotement - SVG Hover States
+
+**Problème :** Les cercles draggables clignotaient lors du hover dans l'expérience Matrices
+
+**Cause :** Utilisation de classes CSS Tailwind `hover:scale-125` sur éléments SVG
+- Les transformations CSS sur SVG causent des problèmes de re-rendu
+- Le navigateur recalcule constamment les bounding boxes
+- Résultat : clignotement visible lors du hover
+
+**Solution :** Remplacer les classes CSS par des changements d'état React
+
+**Implémentation :**
+```typescript
+const [hoveredVector, setHoveredVector] = useState<{ matrix: 'A' | 'B', col: number } | null>(null);
+
+const isActive = (hoveredVector?.matrix === 'A' && hoveredVector.col === col) ||
+                 (draggedVector?.matrix === 'A' && draggedVector.col === col);
+
+<circle
+  r={isActive ? "6" : "5"}  // Au lieu de hover:scale-125
+  stroke="white"
+  strokeWidth="1.5"
+  onMouseEnter={() => setHoveredVector({ matrix: 'A', col })}
+  onMouseLeave={() => setHoveredVector(null)}
+/>
+```
+
+**Leçons techniques :**
+1. **SVG ≠ HTML** - Les classes CSS qui fonctionnent sur HTML peuvent causer des problèmes sur SVG
+2. **État > Classes** - Pour SVG, préférer les changements d'état React aux classes CSS hover
+3. **Cohérence** - Utiliser la même approche que Nombres Complexes qui fonctionne bien
+4. **Contour blanc** - Ajouter `stroke="white"` améliore la visibilité des cercles
+
+**Principe général :**
+**Pour SVG, privilégier React state sur CSS classes** - Plus stable et prévisible

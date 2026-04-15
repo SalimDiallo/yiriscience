@@ -1,48 +1,79 @@
 # TODO - Yiri Science
 
-## ✅ Terminé - Page Algèbre : Interface Interactive de Nombres Complexes
+## ✅ Terminé - Expansion Algèbre (2026-04-15)
 
 ### Objectif
-Créer une interface complète et élégante pour manipuler les nombres complexes avec un design moderne et un fond cahier authentique
+Enrichir la section algèbre avec 3 nouvelles expériences interactives visuelles
 
 ### Réalisations
 
-#### 🎨 Design & UX
-- ✅ **Sidebar premium** (384px) :
-  - Titre élégant "Nombres complexes" avec sous-titre
-  - Dégradé subtil blanc → gris
-  - Toggle opération avec design iOS-style
-  - Cards avec ombres et bordures colorées
-  - Icônes SVG pour chaque section
-  - Barres de progression pour les modules
-  - Animations et transitions fluides
+#### 🎨 Nouvelles Expériences
 
-- ✅ **Fond cahier blanc réaliste** :
-  - Papier blanc (#fefefe) avec texture subtile
-  - Grille quadrillée (5mm petits, 10mm grands carreaux)
-  - Marge rouge à gauche (comme un vrai cahier)
-  - Axes gradués avec flèches professionnelles
-  - Cercle unitaire tracé au compas
+1. **Transformations Linéaires** (`/math/algebra/linear-transformations`)
+   - ✅ Grille de points interactive qui se transforme
+   - ✅ 10 presets de transformations (rotation, réflexion, cisaillement, etc.)
+   - ✅ Animation smooth avec interpolation ease
+   - ✅ Calcul et affichage du déterminant et trace
+   - ✅ Vecteurs de base (i, j) et leurs transformés (i', j')
+   - ✅ Sidebar de contrôle avec matrice éditable
+   - ✅ Options d'affichage (grille, vecteurs)
 
-#### 🔢 Fonctionnalités Mathématiques
-- ✅ Deux modes : **Addition** et **Multiplication**
-- ✅ Variables éditables : z₁, z₂ avec inputs stylés
-- ✅ Résultat z₃ calculé automatiquement
-- ✅ Propriétés affichées :
-  - Modules avec barres de progression visuelles
-  - Arguments (angles) avec indicateurs colorés
-  - Théorème de la multiplication (formules)
+2. **Valeurs Propres** (`/math/algebra/eigenvalues`)
+   - ✅ Calcul automatique des valeurs propres (complexes supportées)
+   - ✅ Calcul des vecteurs propres pour valeurs réelles
+   - ✅ Cercle de 24 vecteurs unitaires qui se transforment
+   - ✅ Vecteurs propres mis en évidence (restent dans leur direction)
+   - ✅ Lignes de direction en pointillés
+   - ✅ Indicateur si valeurs propres complexes (pas de vecteurs propres réels)
+   - ✅ 6 presets pédagogiques
 
-#### 🎯 Interactivité
-- ✅ Drag & drop des vecteurs z₁ et z₂ sur le plan
-- ✅ Halos au hover avec agrandissement
-- ✅ Pan (déplacement) de la vue
-- ✅ Zoom molette avec point focal
-- ✅ Construction géométrique (parallélogramme pour l'addition)
-- ✅ Feedback visuel partout (hover, focus, active)
+3. **Déterminants** (`/math/algebra/determinants`)
+   - ✅ Carré unitaire transformé en parallélogramme
+   - ✅ Visualisation de l'aire = |det(A)|
+   - ✅ Couleur différente selon signe du déterminant
+   - ✅ Indicateurs : orientation préservée/inversée/singulière
+   - ✅ Grille optionnelle pour voir déformation globale
+   - ✅ Vecteurs colonnes de la matrice affichés
+   - ✅ 8 presets avec explications
+
+#### 🛠 Mises à jour de l'interface
+
+- ✅ Page d'aperçu `/math/algebra` mise à jour (5 expériences au lieu de 2)
+- ✅ Grille passée en 3 colonnes (responsive : sm:2, lg:3)
+- ✅ Suppression du placeholder "Prochainement"
+- ✅ Navigation enrichie dans `layout.tsx` (6 liens)
+- ✅ Design cohérent avec expériences existantes (fond cahier Seyes)
+
+#### 📐 Architecture technique
+
+- ✅ Calculs mathématiques optimisés avec `useMemo`
+- ✅ Animations fluides avec `requestAnimationFrame`
+- ✅ Interpolation smooth : `easeT = t * t * (3 - 2 * t)`
+- ✅ Projection SVG cohérente
+- ✅ Gestion des cas particuliers (matrices singulières, valeurs propres complexes)
 
 ### Technologies
 - Next.js 15 / React
 - SVG pour le rendu mathématique
 - Tailwind CSS pour le styling
 - TypeScript pour la robustesse
+
+---
+
+## 🎯 Prochaines étapes suggérées
+
+### Algèbre
+- [ ] Ajouter une expérience "Systèmes d'équations linéaires"
+- [ ] Ajouter une expérience "Espaces vectoriels" (combinaisons linéaires)
+- [ ] Ajouter des animations d'introduction pour chaque concept
+
+### Autres domaines
+- [ ] Créer section "Analyse" (limites, dérivées, intégrales)
+- [ ] Créer section "Probabilités" (lois, distributions)
+- [ ] Créer section "Géométrie" (transformations, courbes)
+
+### Améliorations générales
+- [ ] Ajouter un mode sombre
+- [ ] Ajouter des tooltips explicatifs
+- [ ] Ajouter un système de progression utilisateur
+- [ ] Ajouter des exercices interactifs

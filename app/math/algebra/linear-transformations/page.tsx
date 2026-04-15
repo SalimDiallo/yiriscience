@@ -1,0 +1,439 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+
+type Matrix2x2 = [[number, number], [number, number]];
+
+const PRESETS: { [key: string]: { matrix: Matrix2x2, name: string } } = {
+  identity: { name: 'Identité', matrix: [[1, 0], [0, 1]] },
+  rotation90: { name: 'Rotation 90°', matrix: [[0, -1], [1, 0]] },
+  rotation45: { name: 'Rotation 45°', matrix: [[Math.cos(Math.PI/4), -Math.sin(Math.PI/4)], [Math.sin(Math.PI/4), Math.cos(Math.PI/4)]] },
+  reflection: { name: 'Réflexion (y=x)', matrix: [[0, 1], [1, 0]] },
+  reflectionX: { name: 'Réflexion (axe x)', matrix: [[1, 0], [0, -1]] },
+  reflectionY: { name: 'Réflexion (axe y)', matrix: [[-1, 0], [0, 1]] },
+  shearX: { name: 'Cisaillement X', matrix: [[1, 0.5], [0, 1]] },
+  shearY: { name: 'Cisaillement Y', matrix: [[1, 0], [0.5, 1]] },
+  scale: { name: 'Homothétie', matrix: [[1.5, 0], [0, 1.5]] },
+  compression: { name: 'Compression', matrix: [[0.5, 0], [0, 0.5]] },
+};
+
+export default function LinearTransformationsPage() {
+  // --- ÉTAT ---
+  const [matrix, setMatrix] = useState<Matrix2x2>([[1, 0], [0, 1]]);
+  const [viewState, setViewState] = useState({ x: 0, y: 0, zoom: 80 });
+  const [isPanning, setIsPanning] = useState(false);
+  const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
+  const [animationProgress, setAnimationProgress] = useState(1);
+  const [targetMatrix, setTargetMatrix] = useState<Matrix2x2>([[1, 0], [0, 1]]);
+  const [showGrid, setShowGrid] = useState(true);
+  const [showVectors, setShowVectors] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const updateSize = () => setDimensions({ width: containerRef.current!.clientWidth, height: containerRef.current!.clientHeight });
+    updateSize();
+    window.addEventListener('resize', updateSize);
+    return () => window.removeEventListener('resize', updateSize);
+  }, []);
+
+  // Animation smooth vers la matrice cible
+  useEffect(() => {
+    if (animationProgress < 1) {
+      const timer = requestAnimationFrame(() => {
+        setAnimationProgress(prev => Math.min(1, prev + 0.05));
+      });
+      return () => cancelAnimationFrame(timer);
+    }
+  }, [animationProgress]);
+
+  // Interpolation de la matrice actuelle
+  const currentMatrix = useMemo<Matrix2x2>(() => {
+    const t = animationProgress;
+    const easeT = t * t * (3 - 2 * t); // smooth ease
+    return [
+      [
+        matrix[0][0] + (targetMatrix[0][0] - matrix[0][0]) * easeT,
+        matrix[0][1] + (targetMatrix[0][1] - matrix[0][1]) * easeT,
+      ],
+      [
+        matrix[1][0] + (targetMatrix[1][0] - matrix[1][0]) * easeT,
+        matrix[1][1] + (targetMatrix[1][1] - matrix[1][1]) * easeT,
+      ],
+    ];
+  }, [matrix, targetMatrix, animationProgress]);
+
+  // Déterminant et trace
+  const det = useMemo(() => currentMatrix[0][0] * currentMatrix[1][1] - currentMatrix[0][1] * currentMatrix[1][0], [currentMatrix]);
+  const trace = useMemo(() => currentMatrix[0][0] + currentMatrix[1][1], [currentMatrix]);
+
+  // Transformation d'un point
+  const transform = (x: number, y: number) => ({
+    x: currentMatrix[0][0] * x + currentMatrix[0][1] * y,
+    y: currentMatrix[1][0] * x + currentMatrix[1][1] * y,
+  });
+
+  // Projection à l'écran
+  const project = (x: number, y: number) => ({
+    x: x * viewState.zoom,
+    y: -y * viewState.zoom,
+  });
+
+  // Charger un preset
+  const loadPreset = (key: string) => {
+    setMatrix(currentMatrix);
+    setTargetMatrix(PRESETS[key].matrix);
+    setAnimationProgress(0);
+  };
+
+  // Générer une grille de points
+  const gridPoints = useMemo(() => {
+    const points: { x: number, y: number }[] = [];
+    for (let x = -8; x <= 8; x++) {
+      for (let y = -6; y <= 6; y++) {
+        points.push({ x, y });
+      }
+    }
+    return points;
+  }, []);
+
+  // Lignes de la grille
+  const gridLines = useMemo(() => {
+    const lines: { x1: number, y1: number, x2: number, y2: number, isVertical: boolean }[] = [];
+    // Verticales
+    for (let x = -8; x <= 8; x++) {
+      lines.push({ x1: x, y1: -6, x2: x, y2: 6, isVertical: true });
+    }
+    // Horizontales
+    for (let y = -6; y <= 6; y++) {
+      lines.push({ x1: -8, y1: y, x2: 8, y2: y, isVertical: false });
+    }
+    return lines;
+  }, []);
+
+  // Handlers
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isPanning) {
+      setViewState(prev => ({
+        ...prev,
+        x: prev.x + (e.clientX - lastMousePos.x),
+        y: prev.y + (e.clientY - lastMousePos.y)
+      }));
+      setLastMousePos({ x: e.clientX, y: e.clientY });
+    }
+  };
+
+  const handleWheel = (e: React.WheelEvent) => {
+    const delta = e.deltaY > 0 ? 0.95 : 1.05;
+    setViewState(prev => ({ ...prev, zoom: Math.max(10, Math.min(300, prev.zoom * delta)) }));
+  };
+
+  const updateMatrixCell = (i: number, j: number, value: number) => {
+    const newMatrix: Matrix2x2 = currentMatrix.map(row => [...row]) as Matrix2x2;
+    newMatrix[i][j] = value;
+    setMatrix(newMatrix);
+    setTargetMatrix(newMatrix);
+    setAnimationProgress(1);
+  };
+
+  return (
+    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none">
+      {/* Sidebar */}
+      <aside className="w-80 border-r border-zinc-200 bg-white flex flex-col z-20 shadow-xl overflow-hidden">
+        <div className="px-6 py-8 border-b border-zinc-100 bg-zinc-50/50">
+          <h1 className="text-lg font-bold text-zinc-900 tracking-tight uppercase italic mb-2">
+            Transformations Linéaires
+          </h1>
+          <p className="text-[9px] text-zinc-400 leading-relaxed">
+            Visualisez comment une matrice 2×2 transforme le plan entier
+          </p>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
+          {/* Matrice de transformation */}
+          <section className="space-y-4">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
+              Matrice de transformation
+            </h3>
+            <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200">
+              <div className="grid grid-cols-2 gap-2">
+                {currentMatrix.map((row, i) => row.map((val, j) => (
+                  <input
+                    key={`${i}-${j}`}
+                    type="number"
+                    step="0.1"
+                    value={val.toFixed(2)}
+                    className="w-full h-10 text-center bg-white border border-zinc-200 rounded-md outline-none font-mono text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                    onChange={(e) => updateMatrixCell(i, j, parseFloat(e.target.value) || 0)}
+                  />
+                )))}
+              </div>
+            </div>
+          </section>
+
+          {/* Propriétés */}
+          <section className="space-y-3">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
+              Propriétés
+            </h3>
+            <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200 space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Déterminant</span>
+                <span className="font-mono text-sm font-bold text-zinc-900">{det.toFixed(3)}</span>
+              </div>
+              <div className="w-full h-px bg-zinc-200"></div>
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Trace</span>
+                <span className="font-mono text-sm font-bold text-zinc-900">{trace.toFixed(3)}</span>
+              </div>
+              <div className="mt-3 p-2 bg-blue-50 rounded-lg">
+                <p className="text-[8px] text-blue-700 leading-relaxed">
+                  {det > 0 ? '✓ Préserve l\'orientation' : det < 0 ? '⚠ Inverse l\'orientation' : '⚠ Dégénérée (det = 0)'}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Presets */}
+          <section className="space-y-3">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
+              Transformations rapides
+            </h3>
+            <div className="grid grid-cols-2 gap-2">
+              {Object.entries(PRESETS).map(([key, preset]) => (
+                <button
+                  key={key}
+                  onClick={() => loadPreset(key)}
+                  className="px-3 py-2 text-[9px] font-bold uppercase tracking-wider bg-white border border-zinc-200 rounded-lg hover:bg-zinc-50 hover:border-zinc-300 transition-all"
+                >
+                  {preset.name}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Options d'affichage */}
+          <section className="space-y-3">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
+              Affichage
+            </h3>
+            <div className="space-y-2">
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showGrid}
+                  onChange={(e) => setShowGrid(e.target.checked)}
+                  className="w-4 h-4 rounded border-zinc-300"
+                />
+                <span className="text-xs text-zinc-700">Grille déformée</span>
+              </label>
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showVectors}
+                  onChange={(e) => setShowVectors(e.target.checked)}
+                  className="w-4 h-4 rounded border-zinc-300"
+                />
+                <span className="text-xs text-zinc-700">Vecteurs de base</span>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <div className="p-6 bg-zinc-50 border-t border-zinc-100">
+          <button
+            onClick={() => loadPreset('identity')}
+            className="w-full py-2 text-[10px] font-bold uppercase tracking-wider bg-white border border-zinc-200 rounded-lg hover:bg-zinc-100 transition-all"
+          >
+            Réinitialiser
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Canvas */}
+      <main
+        ref={containerRef}
+        className="flex-1 relative overflow-hidden bg-[#fefefe] cursor-move"
+        onMouseDown={(e) => { setLastMousePos({ x: e.clientX, y: e.clientY }); setIsPanning(true); }}
+        onMouseMove={handleMouseMove}
+        onMouseUp={() => setIsPanning(false)}
+        onMouseLeave={() => setIsPanning(false)}
+        onWheel={handleWheel}
+      >
+        <svg width="100%" height="100%">
+          <defs>
+            {/* Texture papier */}
+            <filter id="paperTexture">
+              <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="3" result="noise"/>
+              <feColorMatrix in="noise" type="saturate" values="0"/>
+              <feComponentTransfer>
+                <feFuncA type="discrete" tableValues="0 0 0 0 0 0.005"/>
+              </feComponentTransfer>
+              <feBlend in="SourceGraphic" in2="noise" mode="multiply"/>
+            </filter>
+
+            {/* Lignes Seyes */}
+            <pattern id="seyes" width="10000" height="32" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="10000" y2="0" stroke="#93b4d1" strokeWidth="1.2" />
+              <line x1="0" y1="8" x2="10000" y2="8" stroke="#bdd4e8" strokeWidth="0.6" />
+              <line x1="0" y1="16" x2="10000" y2="16" stroke="#bdd4e8" strokeWidth="0.6" />
+              <line x1="0" y1="24" x2="10000" y2="24" stroke="#bdd4e8" strokeWidth="0.6" />
+            </pattern>
+
+            {/* Flèches */}
+            <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+              <polygon points="0 0, 8 4, 0 8" fill="#2563eb" />
+            </marker>
+            <marker id="arr-red" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+              <polygon points="0 0, 8 4, 0 8" fill="#dc2626" />
+            </marker>
+            <marker id="arr-green" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+              <polygon points="0 0, 8 4, 0 8" fill="#16a34a" />
+            </marker>
+            <marker id="arr-fuchsia" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+              <polygon points="0 0, 8 4, 0 8" fill="#c026d3" />
+            </marker>
+          </defs>
+
+          {/* Fond */}
+          <rect x="0" y="0" width="100%" height="100%" fill="#fefefe" filter="url(#paperTexture)" />
+          <rect x="0" y="0" width="100%" height="100%" fill="url(#seyes)" />
+          <line x1="50" y1="0" x2="50" y2="100%" stroke="#ff6b6b" strokeWidth="1.5" opacity="0.4" />
+
+          <g transform={`translate(${dimensions.width/2 + viewState.x}, ${dimensions.height/2 + viewState.y})`}>
+            {/* Grille originale (grise) */}
+            {gridLines.map((line, i) => {
+              const p1 = project(line.x1, line.y1);
+              const p2 = project(line.x2, line.y2);
+              return (
+                <line
+                  key={`orig-${i}`}
+                  x1={p1.x}
+                  y1={p1.y}
+                  x2={p2.x}
+                  y2={p2.y}
+                  stroke="#d4d4d8"
+                  strokeWidth="0.5"
+                  opacity="0.3"
+                />
+              );
+            })}
+
+            {/* Grille transformée */}
+            {showGrid && gridLines.map((line, i) => {
+              const t1 = transform(line.x1, line.y1);
+              const t2 = transform(line.x2, line.y2);
+              const p1 = project(t1.x, t1.y);
+              const p2 = project(t2.x, t2.y);
+              return (
+                <line
+                  key={`trans-${i}`}
+                  x1={p1.x}
+                  y1={p1.y}
+                  x2={p2.x}
+                  y2={p2.y}
+                  stroke="#3b82f6"
+                  strokeWidth="1"
+                  opacity="0.4"
+                />
+              );
+            })}
+
+            {/* Axes originaux */}
+            <line x1={project(-10, 0).x} y1={project(-10, 0).y} x2={project(10, 0).x} y2={project(10, 0).y} stroke="#71717a" strokeWidth="1.5" opacity="0.5" />
+            <line x1={project(0, -10).x} y1={project(0, -10).y} x2={project(0, 10).x} y2={project(0, 10).y} stroke="#71717a" strokeWidth="1.5" opacity="0.5" />
+
+            {/* Vecteurs de base originaux (i, j) */}
+            {showVectors && (
+              <g opacity="0.4">
+                <line x1="0" y1="0" x2={project(1, 0).x} y2={project(1, 0).y} stroke="#dc2626" strokeWidth="2" markerEnd="url(#arr-red)" />
+                <line x1="0" y1="0" x2={project(0, 1).x} y2={project(0, 1).y} stroke="#16a34a" strokeWidth="2" markerEnd="url(#arr-green)" />
+                <text x={project(1, 0).x + 10} y={project(1, 0).y} className="text-xs fill-red-600 font-bold">i</text>
+                <text x={project(0, 1).x + 10} y={project(0, 1).y} className="text-xs fill-green-600 font-bold">j</text>
+              </g>
+            )}
+
+            {/* Vecteurs de base transformés (i', j') */}
+            {showVectors && (
+              <g>
+                <line
+                  x1="0"
+                  y1="0"
+                  x2={project(currentMatrix[0][0], currentMatrix[1][0]).x}
+                  y2={project(currentMatrix[0][0], currentMatrix[1][0]).y}
+                  stroke="#2563eb"
+                  strokeWidth="3"
+                  markerEnd="url(#arr-blue)"
+                />
+                <line
+                  x1="0"
+                  y1="0"
+                  x2={project(currentMatrix[0][1], currentMatrix[1][1]).x}
+                  y2={project(currentMatrix[0][1], currentMatrix[1][1]).y}
+                  stroke="#c026d3"
+                  strokeWidth="3"
+                  markerEnd="url(#arr-fuchsia)"
+                />
+                <text
+                  x={project(currentMatrix[0][0], currentMatrix[1][0]).x + 12}
+                  y={project(currentMatrix[0][0], currentMatrix[1][0]).y}
+                  className="text-sm fill-blue-600 font-bold"
+                >
+                  i'
+                </text>
+                <text
+                  x={project(currentMatrix[0][1], currentMatrix[1][1]).x + 12}
+                  y={project(currentMatrix[0][1], currentMatrix[1][1]).y}
+                  className="text-sm fill-fuchsia-600 font-bold"
+                >
+                  j'
+                </text>
+              </g>
+            )}
+
+            {/* Origine */}
+            <circle cx="0" cy="0" r="3" fill="#18181b" />
+            <text x="10" y="16" className="text-[11px] font-mono fill-zinc-400">O</text>
+          </g>
+        </svg>
+
+        {/* HUD Info */}
+        <div className="absolute top-6 left-6 bg-white/90 backdrop-blur-md border border-zinc-200 rounded-xl px-4 py-3 shadow-lg">
+          <div className="flex items-center space-x-4">
+            <div className="text-xs text-zinc-500">
+              <span className="font-bold">det(A) = </span>
+              <span className={`font-mono ${det > 0 ? 'text-green-600' : det < 0 ? 'text-orange-600' : 'text-red-600'}`}>
+                {det.toFixed(3)}
+              </span>
+            </div>
+            <div className="w-px h-4 bg-zinc-200"></div>
+            <div className="text-xs text-zinc-500">
+              <span className="font-bold">tr(A) = </span>
+              <span className="font-mono text-zinc-900">{trace.toFixed(3)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Contrôles de zoom */}
+        <div className="absolute bottom-6 right-6 bg-white/90 backdrop-blur-md border border-zinc-200 rounded-lg shadow-lg overflow-hidden">
+          <button
+            onClick={() => setViewState(p => ({ ...p, zoom: Math.min(300, p.zoom * 1.2) }))}
+            className="w-10 h-10 flex items-center justify-center border-b border-zinc-200 hover:bg-zinc-50 transition-colors"
+          >
+            <span className="text-lg font-bold text-zinc-700">+</span>
+          </button>
+          <div className="w-10 h-10 flex items-center justify-center text-[9px] font-mono text-zinc-500 border-b border-zinc-200">
+            {viewState.zoom.toFixed(0)}×
+          </div>
+          <button
+            onClick={() => setViewState(p => ({ ...p, zoom: Math.max(10, p.zoom / 1.2) }))}
+            className="w-10 h-10 flex items-center justify-center hover:bg-zinc-50 transition-colors"
+          >
+            <span className="text-lg font-bold text-zinc-700">−</span>
+          </button>
+        </div>
+      </main>
+    </div>
+  );
+}

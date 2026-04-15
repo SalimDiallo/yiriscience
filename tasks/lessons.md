@@ -160,3 +160,53 @@ Interface professionnelle type "outil d'ingénieur" - fonctionnelle, épurée, s
 - Afficher les valeurs importantes en temps réel
 - Positionner les contrôles là où l'œil les cherche naturellement
 - Faire disparaître les infos temporaires automatiquement
+
+### [2026-04-15] Expansion Algèbre - 3 Nouvelles Expériences
+
+**Objectif :** Enrichir la section algèbre avec des visualisations interactives avancées
+
+**Expériences créées :**
+
+1. **Transformations Linéaires** (`/math/algebra/linear-transformations`)
+   - Grille de points qui se déforme en temps réel
+   - 10 presets (rotation, réflexion, cisaillement, etc.)
+   - Animation smooth avec interpolation ease
+   - Affichage du déterminant et trace
+   - Vecteurs de base (i, j) et leurs transformés (i', j')
+
+2. **Valeurs Propres** (`/math/algebra/eigenvalues`)
+   - Calcul automatique des valeurs propres (réelles/complexes)
+   - Calcul des vecteurs propres pour valeurs réelles
+   - Cercle de 24 vecteurs unitaires qui se transforment
+   - Lignes de direction en pointillés pour les vecteurs propres
+   - Gestion des cas complexes (rotation pure)
+
+3. **Déterminants** (`/math/algebra/determinants`)
+   - Carré unitaire → parallélogramme transformé
+   - Aire = |det(A)| visualisée par couleur de remplissage
+   - Grille optionnelle pour voir la déformation globale
+   - Indicateurs visuels (orientation préservée/inversée/singulière)
+   - Vecteurs colonnes de la matrice affichés
+
+**Architecture technique :**
+- Calculs mathématiques dans `useMemo` pour performance
+- Animation via `animationProgress` + `requestAnimationFrame`
+- Interpolation smooth avec `easeT = t * t * (3 - 2 * t)`
+- Projection SVG cohérente avec les autres expériences
+- Fond cahier Seyes réutilisé pour cohérence visuelle
+
+**Mise à jour de l'interface :**
+- Page d'aperçu passée de 2 à 5 expériences
+- Grille en 3 colonnes (sm:2, lg:3)
+- Suppression du placeholder "Prochainement"
+- Navigation enrichie avec 6 liens au total
+
+**Leçons de design :**
+1. **Cohérence visuelle** - Réutiliser les patterns existants (cahier Seyes, couleurs, sidebar)
+2. **Animation = compréhension** - Les transitions smooth aident à comprendre les transformations
+3. **Feedback immédiat** - Afficher det(A), tr(A), et interprétations en temps réel
+4. **Cas particuliers** - Gérer les matrices singulières, valeurs propres complexes, etc.
+5. **Presets pédagogiques** - Donner des exemples concrets pour explorer
+
+**Principe général :**
+**Visualisation > Formules** - L'utilisateur comprend mieux en voyant qu'en lisant des équations

@@ -69,6 +69,7 @@ export default function EigenvaluesPage() {
   const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
   const [showAllVectors, setShowAllVectors] = useState(true);
   const [showEigenvectors, setShowEigenvectors] = useState(true);
+  const [draggedVector, setDraggedVector] = useState<0 | 1 | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
@@ -123,13 +124,27 @@ export default function EigenvaluesPage() {
 
   // Handlers
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (isPanning) {
+    if (isPanning && draggedVector === null) {
       setViewState(prev => ({
         ...prev,
         x: prev.x + (e.clientX - lastMousePos.x),
         y: prev.y + (e.clientY - lastMousePos.y)
       }));
       setLastMousePos({ x: e.clientX, y: e.clientY });
+    } else if (draggedVector !== null) {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      const mx = (e.clientX - rect.left - dimensions.width / 2 - viewState.x) / viewState.zoom;
+      const my = (dimensions.height / 2 + viewState.y - (e.clientY - rect.top)) / viewState.zoom;
+
+      const roundedX = Math.round(mx * 100) / 100;
+      const roundedY = Math.round(my * 100) / 100;
+
+      const newMatrix: Matrix2x2 = matrix.map(row => [...row]) as Matrix2x2;
+      newMatrix[0][draggedVector] = roundedX;
+      newMatrix[1][draggedVector] = roundedY;
+      setMatrix(newMatrix);
     }
   };
 
@@ -308,8 +323,8 @@ export default function EigenvaluesPage() {
         className="flex-1 relative overflow-hidden bg-[#fefefe] cursor-move"
         onMouseDown={(e) => { setLastMousePos({ x: e.clientX, y: e.clientY }); setIsPanning(true); }}
         onMouseMove={handleMouseMove}
-        onMouseUp={() => setIsPanning(false)}
-        onMouseLeave={() => setIsPanning(false)}
+        onMouseUp={() => { setIsPanning(false); setDraggedVector(null); }}
+        onMouseLeave={() => { setIsPanning(false); setDraggedVector(null); }}
         onWheel={handleWheel}
       >
         <svg width="100%" height="100%">
@@ -468,6 +483,67 @@ export default function EigenvaluesPage() {
                 </text>
               </g>
             )}
+
+            {/* Vecteurs colonnes de la matrice (draggables) */}
+            <g opacity="0.6">
+              <line
+                x1="0"
+                y1="0"
+                x2={project(matrix[0][0], matrix[1][0]).x}
+                y2={project(matrix[0][0], matrix[1][0]).y}
+                stroke="#dc2626"
+                strokeWidth="2"
+                strokeDasharray="4 2"
+              />
+              <line
+                x1="0"
+                y1="0"
+                x2={project(matrix[0][1], matrix[1][1]).x}
+                y2={project(matrix[0][1], matrix[1][1]).y}
+                stroke="#16a34a"
+                strokeWidth="2"
+                strokeDasharray="4 2"
+              />
+
+              {/* Cercles draggables */}
+              <circle
+                cx={project(matrix[0][0], matrix[1][0]).x}
+                cy={project(matrix[0][0], matrix[1][0]).y}
+                r="6"
+                fill="#dc2626"
+                className="cursor-grab hover:scale-125 transition-transform"
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  setDraggedVector(0);
+                }}
+              />
+              <circle
+                cx={project(matrix[0][1], matrix[1][1]).x}
+                cy={project(matrix[0][1], matrix[1][1]).y}
+                r="6"
+                fill="#16a34a"
+                className="cursor-grab hover:scale-125 transition-transform"
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  setDraggedVector(1);
+                }}
+              />
+
+              <text
+                x={project(matrix[0][0], matrix[1][0]).x + 10}
+                y={project(matrix[0][0], matrix[1][0]).y - 5}
+                className="text-[10px] fill-red-600 font-bold"
+              >
+                col₁
+              </text>
+              <text
+                x={project(matrix[0][1], matrix[1][1]).x + 10}
+                y={project(matrix[0][1], matrix[1][1]).y - 5}
+                className="text-[10px] fill-green-600 font-bold"
+              >
+                col₂
+              </text>
+            </g>
 
             {/* Origine */}
             <circle cx="0" cy="0" r="3" fill="#18181b" />

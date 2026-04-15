@@ -27,6 +27,7 @@ export default function LinearTransformationsPage() {
   const [targetMatrix, setTargetMatrix] = useState<Matrix2x2>([[1, 0], [0, 1]]);
   const [showGrid, setShowGrid] = useState(true);
   const [showVectors, setShowVectors] = useState(true);
+  const [draggedVector, setDraggedVector] = useState<0 | 1 | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
@@ -114,13 +115,29 @@ export default function LinearTransformationsPage() {
 
   // Handlers
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (isPanning) {
+    if (isPanning && draggedVector === null) {
       setViewState(prev => ({
         ...prev,
         x: prev.x + (e.clientX - lastMousePos.x),
         y: prev.y + (e.clientY - lastMousePos.y)
       }));
       setLastMousePos({ x: e.clientX, y: e.clientY });
+    } else if (draggedVector !== null) {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      const mx = (e.clientX - rect.left - dimensions.width / 2 - viewState.x) / viewState.zoom;
+      const my = (dimensions.height / 2 + viewState.y - (e.clientY - rect.top)) / viewState.zoom;
+
+      const roundedX = Math.round(mx * 100) / 100;
+      const roundedY = Math.round(my * 100) / 100;
+
+      const newMatrix: Matrix2x2 = currentMatrix.map(row => [...row]) as Matrix2x2;
+      newMatrix[0][draggedVector] = roundedX;
+      newMatrix[1][draggedVector] = roundedY;
+      setMatrix(newMatrix);
+      setTargetMatrix(newMatrix);
+      setAnimationProgress(1);
     }
   };
 
@@ -257,8 +274,8 @@ export default function LinearTransformationsPage() {
         className="flex-1 relative overflow-hidden bg-[#fefefe] cursor-move"
         onMouseDown={(e) => { setLastMousePos({ x: e.clientX, y: e.clientY }); setIsPanning(true); }}
         onMouseMove={handleMouseMove}
-        onMouseUp={() => setIsPanning(false)}
-        onMouseLeave={() => setIsPanning(false)}
+        onMouseUp={() => { setIsPanning(false); setDraggedVector(null); }}
+        onMouseLeave={() => { setIsPanning(false); setDraggedVector(null); }}
         onWheel={handleWheel}
       >
         <svg width="100%" height="100%">
@@ -375,6 +392,31 @@ export default function LinearTransformationsPage() {
                   strokeWidth="3"
                   markerEnd="url(#arr-fuchsia)"
                 />
+
+                {/* Cercles draggables sur les vecteurs */}
+                <circle
+                  cx={project(currentMatrix[0][0], currentMatrix[1][0]).x}
+                  cy={project(currentMatrix[0][0], currentMatrix[1][0]).y}
+                  r="8"
+                  fill="#2563eb"
+                  className="cursor-grab hover:scale-125 transition-transform"
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    setDraggedVector(0);
+                  }}
+                />
+                <circle
+                  cx={project(currentMatrix[0][1], currentMatrix[1][1]).x}
+                  cy={project(currentMatrix[0][1], currentMatrix[1][1]).y}
+                  r="8"
+                  fill="#c026d3"
+                  className="cursor-grab hover:scale-125 transition-transform"
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                    setDraggedVector(1);
+                  }}
+                />
+
                 <text
                   x={project(currentMatrix[0][0], currentMatrix[1][0]).x + 12}
                   y={project(currentMatrix[0][0], currentMatrix[1][0]).y}

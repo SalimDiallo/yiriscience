@@ -55,6 +55,10 @@ export default function IntegralsPage() {
   const [n, setN] = useState(8);
   const [method, setMethod] = useState<Method>('left');
   const [showArea, setShowArea] = useState(true);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [hoveredRect, setHoveredRect] = useState<number | null>(null);
+  const [draggingBound, setDraggingBound] = useState<'a' | 'b' | null>(null);
+  const animationRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -131,6 +135,64 @@ export default function IntegralsPage() {
   const exactIntegral = func.integral(a, b);
   const error = Math.abs(riemannSum - exactIntegral);
   const errorPercent = exactIntegral !== 0 ? (error / Math.abs(exactIntegral)) * 100 : 0;
+
+  // Animation de convergence
+  const animateConvergence = () => {
+    if (isAnimating) {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      setIsAnimating(false);
+      return;
+    }
+
+    setIsAnimating(true);
+    const startN = 2;
+    const endN = 50;
+    const duration = 4000;
+    const startTime = Date.now();
+
+    const animate = () => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = progress * progress; // ease-in quadratic
+      const currentN = Math.round(startN + (endN - startN) * eased);
+
+      setN(currentN);
+
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(animate);
+      } else {
+        setIsAnimating(false);
+      }
+    };
+
+    animate();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    };
+  }, []);
+
+  // Drag & drop handlers
+  const fromScreen = (sx: number, sy: number) => ({
+    x: (sx - centerX) / scale,
+    y: (centerY - sy) / scale,
+  });
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!draggingBound) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const { x } = fromScreen(e.clientX - rect.left, e.clientY - rect.top);
+    const roundedX = Math.round(x * 2) / 2;
+
+    if (draggingBound === 'a' && roundedX < b - 0.5) {
+      setA(roundedX);
+    } else if (draggingBound === 'b' && roundedX > a + 0.5) {
+      setB(roundedX);
+    }
+  };
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
@@ -263,7 +325,21 @@ export default function IntegralsPage() {
               value={n}
               onChange={(e) => setN(parseInt(e.target.value))}
               className="w-full"
+              disabled={isAnimating}
             />
+            <button
+              onClick={animateConvergence}
+              className={`w-full px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
+                isAnimating
+                  ? 'bg-red-50 border-2 border-red-300 text-red-700'
+                  : 'bg-green-50 border-2 border-green-300 text-green-700 hover:bg-green-100'
+              }`}
+            >
+              {isAnimating ? '⏸ Arrêter' : '▶ Animer convergence'}
+            </button>
+            <p className="text-[9px] text-zinc-400 italic">
+              Voir comment l'approximation s'améliore quand n augmente
+            </p>
           </section>
 
           {/* Résultats */}
@@ -360,7 +436,13 @@ export default function IntegralsPage() {
       </aside>
 
       {/* Main Canvas */}
-      <main ref={containerRef} className="flex-1 relative overflow-hidden bg-[#fefefe]">
+      <main
+        ref={containerRef}
+        className="flex-1 relative overflow-hidden bg-[#fefefe]"
+        onMouseMove={handleMouseMove}
+        onMouseUp={() => setDraggingBound(null)}
+        onMouseLeave={() => setDraggingBound(null)}
+      >
         <svg width="100%" height="100%">
           <defs>
             <filter id="paperTexture">
@@ -437,41 +519,114 @@ export default function IntegralsPage() {
               const p2 = toScreen(rect.x + rect.width, rect.height);
               const width = p2.x - p1.x;
               const height = p1.y - p2.y;
+              const isHovered = hoveredRect === i;
 
               return (
-                <rect
-                  key={i}
-                  x={p1.x}
-                  y={Math.min(p1.y, p2.y)}
-                  width={width}
-                  height={Math.abs(height)}
-                  fill={rect.height >= 0 ? '#3b82f6' : '#ef4444'}
-                  opacity="0.3"
-                  stroke={rect.height >= 0 ? '#3b82f6' : '#ef4444'}
-                  strokeWidth="1"
-                />
+                <g key={i}>
+                  <rect
+                    x={p1.x}
+                    y={Math.min(p1.y, p2.y)}
+                    width={width}
+                    height={Math.abs(height)}
+                    fill={rect.height >= 0 ? '#3b82f6' : '#ef4444'}
+                    opacity={isHovered ? 0.6 : 0.3}
+                    stroke={rect.height >= 0 ? '#3b82f6' : '#ef4444'}
+                    strokeWidth={isHovered ? "2" : "1"}
+                    onMouseEnter={() => setHoveredRect(i)}
+                    onMouseLeave={() => setHoveredRect(null)}
+                    style={{ cursor: 'pointer' }}
+                    className="transition-all duration-150"
+                  />
+                  {isHovered && (
+                    <>
+                      <text
+                        x={p1.x + width / 2}
+                        y={Math.min(p1.y, p2.y) - 5}
+                        className="text-xs fill-blue-900 font-bold"
+                        textAnchor="middle"
+                      >
+                        {(rect.height * rect.width).toFixed(3)}
+                      </text>
+                    </>
+                  )}
+                </g>
               );
             })}
 
-          {/* Vertical lines at bounds */}
-          <line
-            x1={toScreen(a, 0).x}
-            y1="0"
-            x2={toScreen(a, 0).x}
-            y2={dimensions.height}
-            stroke="#10b981"
-            strokeWidth="2"
-            strokeDasharray="4 4"
-          />
-          <line
-            x1={toScreen(b, 0).x}
-            y1="0"
-            x2={toScreen(b, 0).x}
-            y2={dimensions.height}
-            stroke="#10b981"
-            strokeWidth="2"
-            strokeDasharray="4 4"
-          />
+          {/* Vertical lines at bounds with drag handles */}
+          <g>
+            <line
+              x1={toScreen(a, 0).x}
+              y1="0"
+              x2={toScreen(a, 0).x}
+              y2={dimensions.height}
+              stroke="#10b981"
+              strokeWidth="2"
+              strokeDasharray="4 4"
+            />
+            {/* Drag handle for 'a' */}
+            <g
+              onMouseDown={() => setDraggingBound('a')}
+              style={{ cursor: draggingBound === 'a' ? 'grabbing' : 'grab' }}
+            >
+              <circle
+                cx={toScreen(a, 0).x}
+                cy={centerY}
+                r="8"
+                fill="#10b981"
+                stroke="white"
+                strokeWidth="2"
+                className="transition-all duration-150"
+              />
+              <circle
+                cx={toScreen(a, 0).x}
+                cy={centerY}
+                r={draggingBound === 'a' ? "12" : "0"}
+                fill="none"
+                stroke="#10b981"
+                strokeWidth="1"
+                opacity="0.3"
+                className="transition-all duration-150"
+              />
+            </g>
+          </g>
+
+          <g>
+            <line
+              x1={toScreen(b, 0).x}
+              y1="0"
+              x2={toScreen(b, 0).x}
+              y2={dimensions.height}
+              stroke="#10b981"
+              strokeWidth="2"
+              strokeDasharray="4 4"
+            />
+            {/* Drag handle for 'b' */}
+            <g
+              onMouseDown={() => setDraggingBound('b')}
+              style={{ cursor: draggingBound === 'b' ? 'grabbing' : 'grab' }}
+            >
+              <circle
+                cx={toScreen(b, 0).x}
+                cy={centerY}
+                r="8"
+                fill="#10b981"
+                stroke="white"
+                strokeWidth="2"
+                className="transition-all duration-150"
+              />
+              <circle
+                cx={toScreen(b, 0).x}
+                cy={centerY}
+                r={draggingBound === 'b' ? "12" : "0"}
+                fill="none"
+                stroke="#10b981"
+                strokeWidth="1"
+                opacity="0.3"
+                className="transition-all duration-150"
+              />
+            </g>
+          </g>
 
           {/* Function curve */}
           {curvePoints.length > 1 && (
@@ -485,12 +640,24 @@ export default function IntegralsPage() {
           )}
 
           {/* Labels for bounds */}
-          <text x={toScreen(a, 0).x} y={centerY + 20} className="text-sm fill-green-600 font-bold">
-            a
-          </text>
-          <text x={toScreen(b, 0).x} y={centerY + 20} className="text-sm fill-green-600 font-bold">
-            b
-          </text>
+          <g>
+            <text
+              x={toScreen(a, 0).x}
+              y={centerY + 25}
+              className="text-sm fill-green-600 font-bold"
+              textAnchor="middle"
+            >
+              a = {a.toFixed(1)}
+            </text>
+            <text
+              x={toScreen(b, 0).x}
+              y={centerY + 25}
+              className="text-sm fill-green-600 font-bold"
+              textAnchor="middle"
+            >
+              b = {b.toFixed(1)}
+            </text>
+          </g>
         </svg>
 
         {/* Legend */}
@@ -511,10 +678,16 @@ export default function IntegralsPage() {
           </div>
         </div>
 
-        {/* Tip */}
-        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-blue-50/90 backdrop-blur-sm border border-blue-200 rounded-lg px-4 py-2">
+        {/* Tips */}
+        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-blue-50/90 backdrop-blur-sm border border-blue-200 rounded-lg px-4 py-2 space-y-1">
           <p className="text-[10px] text-blue-700">
             💡 Augmentez n pour voir la somme converger vers l'intégrale exacte
+          </p>
+          <p className="text-[10px] text-green-700">
+            🎯 Glissez-déposez les bornes (a, b) pour changer l'intervalle
+          </p>
+          <p className="text-[10px] text-zinc-600">
+            🖱️ Survolez un rectangle pour voir sa contribution
           </p>
         </div>
       </main>

@@ -53,6 +53,9 @@ export default function DerivativesPage() {
   const [showSecant, setShowSecant] = useState(false);
   const [h, setH] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [hoveredPoint, setHoveredPoint] = useState(false);
+  const animationRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -111,6 +114,45 @@ export default function DerivativesPage() {
   const y1 = func.f(x1);
   const point1 = toScreen(x1, y1);
   const secantSlope = (y1 - y0) / h;
+
+  // Animation h → 0
+  const animateLimit = () => {
+    if (isAnimating) {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      setIsAnimating(false);
+      return;
+    }
+
+    setShowSecant(true);
+    setIsAnimating(true);
+    const startH = 3;
+    const endH = 0.1;
+    const duration = 3000;
+    const startTime = Date.now();
+
+    const animate = () => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      const currentH = startH - (startH - endH) * eased;
+
+      setH(currentH);
+
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(animate);
+      } else {
+        setIsAnimating(false);
+      }
+    };
+
+    animate();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    };
+  }, []);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -236,7 +278,7 @@ export default function DerivativesPage() {
               <span className="text-xs text-zinc-600">Afficher la sécante (h = {h.toFixed(1)})</span>
             </label>
             {showSecant && (
-              <div className="pl-6">
+              <div className="pl-6 space-y-2">
                 <input
                   type="range"
                   min="0.1"
@@ -245,10 +287,21 @@ export default function DerivativesPage() {
                   value={h}
                   onChange={(e) => setH(parseFloat(e.target.value))}
                   className="w-full"
+                  disabled={isAnimating}
                 />
-                <div className="text-[10px] text-zinc-500 mt-1">
+                <div className="text-[10px] text-zinc-500">
                   Pente sécante: {secantSlope.toFixed(3)}
                 </div>
+                <button
+                  onClick={animateLimit}
+                  className={`w-full px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
+                    isAnimating
+                      ? 'bg-red-50 border-2 border-red-300 text-red-700'
+                      : 'bg-blue-50 border-2 border-blue-300 text-blue-700 hover:bg-blue-100'
+                  }`}
+                >
+                  {isAnimating ? '⏸ Arrêter' : '▶ Animer h → 0'}
+                </button>
               </div>
             )}
           </section>
@@ -398,6 +451,46 @@ export default function DerivativesPage() {
                 strokeWidth="2"
                 strokeDasharray="4 4"
               />
+
+              {/* Annotations Δx et Δy */}
+              {/* Δx horizontal */}
+              <line
+                x1={point.x}
+                y1={point.y}
+                x2={point1.x}
+                y2={point.y}
+                stroke="#6366f1"
+                strokeWidth="2"
+                strokeDasharray="2 2"
+                opacity="0.5"
+              />
+              <text
+                x={(point.x + point1.x) / 2}
+                y={point.y + 20}
+                className="text-xs fill-indigo-600 font-bold"
+              >
+                Δx = h
+              </text>
+
+              {/* Δy vertical */}
+              <line
+                x1={point1.x}
+                y1={point.y}
+                x2={point1.x}
+                y2={point1.y}
+                stroke="#ec4899"
+                strokeWidth="2"
+                strokeDasharray="2 2"
+                opacity="0.5"
+              />
+              <text
+                x={point1.x + 10}
+                y={(point.y + point1.y) / 2}
+                className="text-xs fill-pink-600 font-bold"
+              >
+                Δy
+              </text>
+
               <circle cx={point1.x} cy={point1.y} r="5" fill="#f59e0b" stroke="white" strokeWidth="2" />
               <text x={point1.x + 10} y={point1.y - 10} className="text-xs fill-amber-600 font-bold">
                 f(x₀+h)
@@ -419,7 +512,33 @@ export default function DerivativesPage() {
           )}
 
           {/* Point on curve */}
-          <circle cx={point.x} cy={point.y} r="7" fill="#3b82f6" stroke="white" strokeWidth="3" />
+          <g
+            onMouseEnter={() => setHoveredPoint(true)}
+            onMouseLeave={() => setHoveredPoint(false)}
+            style={{ cursor: 'grab' }}
+          >
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r={hoveredPoint || isDragging ? "10" : "7"}
+              fill="#3b82f6"
+              stroke="white"
+              strokeWidth="3"
+              className="transition-all duration-200"
+              style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+            />
+            {hoveredPoint && (
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="15"
+                fill="none"
+                stroke="#3b82f6"
+                strokeWidth="1"
+                opacity="0.3"
+              />
+            )}
+          </g>
           <text x={point.x + 12} y={point.y - 12} className="text-sm fill-blue-600 font-bold">
             (x₀, f(x₀))
           </text>

@@ -210,3 +210,66 @@ Interface professionnelle type "outil d'ingénieur" - fonctionnelle, épurée, s
 
 **Principe général :**
 **Visualisation > Formules** - L'utilisateur comprend mieux en voyant qu'en lisant des équations
+
+### [2026-04-15] Drag & Drop des Vecteurs - Amélioration Interactivité
+
+**Objectif :** Permettre de manipuler directement les vecteurs colonnes de la matrice dans toutes les expériences
+
+**Amélioration appliquée :**
+
+Ajout du **drag & drop** sur les vecteurs colonnes dans les 3 nouvelles expériences :
+
+1. **Transformations Linéaires**
+   - Cercles draggables sur les vecteurs i' (bleu) et j' (fuchsia)
+   - Déplacement fluide en temps réel
+   - Grille se déforme instantanément
+   - Déterminant et trace s'actualisent
+
+2. **Valeurs Propres**
+   - Vecteurs colonnes affichés en pointillés (rouge/vert)
+   - Drag des colonnes → recalcul automatique des eigenvalues
+   - Vecteurs propres se repositionnent en temps réel
+   - Gestion des valeurs propres complexes
+
+3. **Déterminants**
+   - Drag des colonnes → parallélogramme se redessine
+   - Aire (déterminant) s'actualise instantanément
+   - Couleur change selon le signe du déterminant
+   - Indicateurs d'orientation mis à jour
+
+**Implémentation technique :**
+
+```typescript
+const [draggedVector, setDraggedVector] = useState<0 | 1 | null>(null);
+
+const handleMouseMove = (e: React.MouseEvent) => {
+  if (isPanning && draggedVector === null) {
+    // Pan normal
+  } else if (draggedVector !== null) {
+    // Drag du vecteur
+    const mx = (e.clientX - rect.left - dimensions.width / 2 - viewState.x) / viewState.zoom;
+    const my = (dimensions.height / 2 + viewState.y - (e.clientY - rect.top)) / viewState.zoom;
+
+    const newMatrix = matrix.map(row => [...row]);
+    newMatrix[0][draggedVector] = roundedX;
+    newMatrix[1][draggedVector] = roundedY;
+    setMatrix(newMatrix);
+  }
+};
+```
+
+**Cercles draggables :**
+- Rayon : 8px (visible mais pas intrusif)
+- Couleurs : bleu (#2563eb) et fuchsia (#c026d3) pour i' et j'
+- Hover effect : scale(1.25) avec transition smooth
+- Cursor: grab/grabbing pour feedback visuel
+
+**Leçons UX :**
+1. **Manipulation directe > Inputs** - Plus intuitif de déplacer un point que de taper des valeurs
+2. **Feedback immédiat** - Tous les calculs se font en temps réel
+3. **État clair** - draggedVector empêche de panner pendant un drag
+4. **Snapping léger** - Arrondi à 0.01 pour valeurs propres
+5. **Pas de conflit** - e.stopPropagation() pour éviter que le drag déclenche le pan
+
+**Principe général :**
+**Manipulation directe = Compréhension profonde** - En déplaçant les vecteurs, l'utilisateur comprend intuitivement comment la matrice transforme l'espace

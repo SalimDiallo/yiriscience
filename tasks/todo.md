@@ -1,9 +1,10 @@
 # TODO - Yiri Science
 
-## ✅ Terminé - Expansion Algèbre (2026-04-15)
+## ✅ Terminé - Expansion Algèbre + Drag & Drop (2026-04-15)
 
 ### Objectif
-Enrichir la section algèbre avec 3 nouvelles expériences interactives visuelles
+1. Enrichir la section algèbre avec 3 nouvelles expériences interactives visuelles
+2. Ajouter le drag & drop des vecteurs pour manipulation directe
 
 ### Réalisations
 
@@ -51,6 +52,16 @@ Enrichir la section algèbre avec 3 nouvelles expériences interactives visuelle
 - ✅ Interpolation smooth : `easeT = t * t * (3 - 2 * t)`
 - ✅ Projection SVG cohérente
 - ✅ Gestion des cas particuliers (matrices singulières, valeurs propres complexes)
+
+#### 🎯 Drag & Drop des Vecteurs
+
+- ✅ **Transformations Linéaires** : Cercles draggables sur i' et j' (bleu/fuchsia)
+- ✅ **Valeurs Propres** : Vecteurs colonnes en pointillés (rouge/vert) draggables
+- ✅ **Déterminants** : Drag des colonnes → parallélogramme se redessine
+- ✅ État `draggedVector` (0 | 1 | null) pour gérer le drag
+- ✅ Séparation pan / drag (pas de conflit)
+- ✅ Feedback visuel : hover scale(1.25), cursor grab
+- ✅ Recalcul en temps réel : eigenvalues, déterminant, trace
 
 ### Technologies
 - Next.js 15 / React

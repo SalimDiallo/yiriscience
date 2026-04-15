@@ -28,6 +28,7 @@ export default function LinearTransformationsPage() {
   const [showGrid, setShowGrid] = useState(true);
   const [showVectors, setShowVectors] = useState(true);
   const [draggedVector, setDraggedVector] = useState<0 | 1 | null>(null);
+  const [hoveredVector, setHoveredVector] = useState<0 | 1 | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
@@ -397,24 +398,32 @@ export default function LinearTransformationsPage() {
                 <circle
                   cx={project(currentMatrix[0][0], currentMatrix[1][0]).x}
                   cy={project(currentMatrix[0][0], currentMatrix[1][0]).y}
-                  r="8"
+                  r={hoveredVector === 0 || draggedVector === 0 ? "9" : "8"}
                   fill="#2563eb"
-                  className="cursor-grab hover:scale-125 transition-transform"
+                  stroke="white"
+                  strokeWidth="1.5"
+                  className="cursor-grab active:cursor-grabbing"
                   onMouseDown={(e) => {
                     e.stopPropagation();
                     setDraggedVector(0);
                   }}
+                  onMouseEnter={() => setHoveredVector(0)}
+                  onMouseLeave={() => setHoveredVector(null)}
                 />
                 <circle
                   cx={project(currentMatrix[0][1], currentMatrix[1][1]).x}
                   cy={project(currentMatrix[0][1], currentMatrix[1][1]).y}
-                  r="8"
+                  r={hoveredVector === 1 || draggedVector === 1 ? "9" : "8"}
                   fill="#c026d3"
-                  className="cursor-grab hover:scale-125 transition-transform"
+                  stroke="white"
+                  strokeWidth="1.5"
+                  className="cursor-grab active:cursor-grabbing"
                   onMouseDown={(e) => {
                     e.stopPropagation();
                     setDraggedVector(1);
                   }}
+                  onMouseEnter={() => setHoveredVector(1)}
+                  onMouseLeave={() => setHoveredVector(null)}
                 />
 
                 <text

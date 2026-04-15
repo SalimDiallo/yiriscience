@@ -26,6 +26,7 @@ export default function DeterminantsPage() {
   const [animationProgress, setAnimationProgress] = useState(1);
   const [targetMatrix, setTargetMatrix] = useState<Matrix2x2>([[1, 0.5], [0.5, 1]]);
   const [draggedVector, setDraggedVector] = useState<0 | 1 | null>(null);
+  const [hoveredVector, setHoveredVector] = useState<0 | 1 | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
@@ -459,24 +460,32 @@ export default function DeterminantsPage() {
               <circle
                 cx={project(currentMatrix[0][0], currentMatrix[1][0]).x}
                 cy={project(currentMatrix[0][0], currentMatrix[1][0]).y}
-                r="8"
+                r={hoveredVector === 0 || draggedVector === 0 ? "9" : "8"}
                 fill="#dc2626"
-                className="cursor-grab hover:scale-125 transition-transform"
+                stroke="white"
+                strokeWidth="1.5"
+                className="cursor-grab active:cursor-grabbing"
                 onMouseDown={(e) => {
                   e.stopPropagation();
                   setDraggedVector(0);
                 }}
+                onMouseEnter={() => setHoveredVector(0)}
+                onMouseLeave={() => setHoveredVector(null)}
               />
               <circle
                 cx={project(currentMatrix[0][1], currentMatrix[1][1]).x}
                 cy={project(currentMatrix[0][1], currentMatrix[1][1]).y}
-                r="8"
+                r={hoveredVector === 1 || draggedVector === 1 ? "9" : "8"}
                 fill="#16a34a"
-                className="cursor-grab hover:scale-125 transition-transform"
+                stroke="white"
+                strokeWidth="1.5"
+                className="cursor-grab active:cursor-grabbing"
                 onMouseDown={(e) => {
                   e.stopPropagation();
                   setDraggedVector(1);
                 }}
+                onMouseEnter={() => setHoveredVector(1)}
+                onMouseLeave={() => setHoveredVector(null)}
               />
 
               <text

@@ -18,6 +18,7 @@ export default function MatricesPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [draggedVector, setDraggedVector] = useState<{ matrix: 'A' | 'B', col: number } | null>(null);
+  const [hoveredVector, setHoveredVector] = useState<{ matrix: 'A' | 'B', col: number } | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -261,10 +262,22 @@ export default function MatricesPage() {
               <g>
                 {[0, 1, 2].slice(0, matrixSize).map(col => {
                   const p = project(matrixB[0][col], matrixB[1][col], matrixB[2][col]);
+                  const isActive = (hoveredVector?.matrix === 'B' && hoveredVector.col === col) || (draggedVector?.matrix === 'B' && draggedVector.col === col);
                   return (
                     <g key={`b-v-${col}`}>
-                      <line x1="0" y1="0" x2={p.x} y2={p.y} stroke="#d946ef" strokeWidth="1.5" markerEnd="url(#arr-fuchsia)" opacity="0.6" />
-                      <circle cx={p.x} cy={p.y} r="5" fill="#d946ef" className="cursor-grab hover:scale-125 transition-transform" onMouseDown={(e) => { e.stopPropagation(); setLastMousePos({x: e.clientX, y: e.clientY}); setDraggedVector({ matrix: 'B', col }); }} />
+                      <line x1="0" y1="0" x2={p.x} y2={p.y} stroke="#d946ef" strokeWidth={isActive ? "2" : "1.5"} markerEnd="url(#arr-fuchsia)" opacity="0.6" />
+                      <circle
+                        cx={p.x}
+                        cy={p.y}
+                        r={isActive ? "6" : "5"}
+                        fill="#d946ef"
+                        stroke="white"
+                        strokeWidth="1.5"
+                        className="cursor-grab active:cursor-grabbing"
+                        onMouseDown={(e) => { e.stopPropagation(); setLastMousePos({x: e.clientX, y: e.clientY}); setDraggedVector({ matrix: 'B', col }); }}
+                        onMouseEnter={() => setHoveredVector({ matrix: 'B', col })}
+                        onMouseLeave={() => setHoveredVector(null)}
+                      />
                     </g>
                   );
                 })}
@@ -276,10 +289,22 @@ export default function MatricesPage() {
               <g>
                 {[0, 1, 2].slice(0, matrixSize).map(col => {
                   const p = project(matrixA[0][col], matrixA[1][col], matrixA[2][col]);
+                  const isActive = (hoveredVector?.matrix === 'A' && hoveredVector.col === col) || (draggedVector?.matrix === 'A' && draggedVector.col === col);
                   return (
                     <g key={`a-v-${col}`}>
-                      <line x1="0" y1="0" x2={p.x} y2={p.y} stroke="#3b82f6" strokeWidth="1.5" markerEnd="url(#arr-blue)" opacity="0.6" />
-                      <circle cx={p.x} cy={p.y} r="5" fill="#3b82f6" className="cursor-grab hover:scale-125 transition-transform" onMouseDown={(e) => { e.stopPropagation(); setLastMousePos({x: e.clientX, y: e.clientY}); setDraggedVector({ matrix: 'A', col }); }} />
+                      <line x1="0" y1="0" x2={p.x} y2={p.y} stroke="#3b82f6" strokeWidth={isActive ? "2" : "1.5"} markerEnd="url(#arr-blue)" opacity="0.6" />
+                      <circle
+                        cx={p.x}
+                        cy={p.y}
+                        r={isActive ? "6" : "5"}
+                        fill="#3b82f6"
+                        stroke="white"
+                        strokeWidth="1.5"
+                        className="cursor-grab active:cursor-grabbing"
+                        onMouseDown={(e) => { e.stopPropagation(); setLastMousePos({x: e.clientX, y: e.clientY}); setDraggedVector({ matrix: 'A', col }); }}
+                        onMouseEnter={() => setHoveredVector({ matrix: 'A', col })}
+                        onMouseLeave={() => setHoveredVector(null)}
+                      />
                     </g>
                   );
                 })}

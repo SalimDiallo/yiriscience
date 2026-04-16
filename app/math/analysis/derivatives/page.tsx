@@ -11,9 +11,80 @@ type FunctionDef = {
   df: (x: number) => number;
   formula: string;
   derivative: string;
+  custom?: boolean;
 };
 
-const functions: FunctionDef[] = [
+// Helper: numerical derivative
+const numericalDerivative = (f: (x: number) => number, x: number, h: number = 0.0001) => {
+  return (f(x + h) - f(x - h)) / (2 * h);
+};
+
+// Helper: parse math expression
+const parseMathExpression = (expr: string): ((x: number) => number) | null => {
+  try {
+    // Remplacer les notations mathématiques courantes
+    let sanitized = expr
+      .trim()
+      // Gérer les caractères unicode de puissance (², ³, etc.)
+      .replace(/([a-zA-Z0-9\)])²/g, '$1**2')
+      .replace(/([a-zA-Z0-9\)])³/g, '$1**3')
+      .replace(/([a-zA-Z0-9\)])⁴/g, '$1**4')
+      .replace(/([a-zA-Z0-9\)])⁵/g, '$1**5')
+      .replace(/([a-zA-Z0-9\)])⁶/g, '$1**6')
+      .replace(/([a-zA-Z0-9\)])⁷/g, '$1**7')
+      .replace(/([a-zA-Z0-9\)])⁸/g, '$1**8')
+      .replace(/([a-zA-Z0-9\)])⁹/g, '$1**9')
+      // Gérer les puissances AVANT tout
+      .replace(/\^/g, '**')
+      // Corriger SPÉCIFIQUEMENT -x** qui pose problème
+      // Remplacer -x** par (-x)** partout (même dans les fonctions)
+      .replace(/-([a-zA-Z]+)\*\*/g, '(-$1)**')
+      .replace(/\+-([a-zA-Z]+)\*\*/g, '+(-$1)**')
+      // Gérer les fonctions mathématiques (avec ou sans parenthèses)
+      .replace(/\bsqrt\b/g, 'Math.sqrt')
+      .replace(/\bsin\b/g, 'Math.sin')
+      .replace(/\bcos\b/g, 'Math.cos')
+      .replace(/\btan\b/g, 'Math.tan')
+      .replace(/\bexp\b/g, 'Math.exp')
+      .replace(/\blog\b/g, 'Math.log')
+      .replace(/\bln\b/g, 'Math.log')
+      .replace(/\babs\b/g, 'Math.abs')
+      // Gérer les constantes
+      .replace(/\bpi\b/gi, 'Math.PI')
+      .replace(/\be\b(?![a-z])/gi, 'Math.E');
+
+    console.log('Expression sanitized:', sanitized);
+
+    // Créer la fonction
+    // eslint-disable-next-line no-new-func
+    const func = new Function('x', `return (${sanitized});`) as (x: number) => number;
+
+    // Tester la fonction avec plusieurs valeurs
+    const test1 = func(0);
+    const test2 = func(1);
+    const test3 = func(-1);
+    const test4 = func(0.5);
+
+    console.log('Tests:', { test1, test2, test3, test4 });
+
+    if (
+      typeof test1 !== 'number' || !isFinite(test1) ||
+      typeof test2 !== 'number' || !isFinite(test2) ||
+      typeof test3 !== 'number' || !isFinite(test3) ||
+      typeof test4 !== 'number' || !isFinite(test4)
+    ) {
+      console.warn('Tests failed - values are not finite');
+      return null;
+    }
+
+    return func;
+  } catch (e) {
+    console.error('Parse error:', e);
+    return null;
+  }
+};
+
+const defaultFunctions: FunctionDef[] = [
   {
     name: 'Quadratique',
     f: (x) => 0.5 * x * x - 2 * x + 1,
@@ -47,12 +118,27 @@ const functions: FunctionDef[] = [
 export default function DerivativesPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [functions, setFunctions] = useState<FunctionDef[]>(defaultFunctions);
   const [selectedFunction, setSelectedFunction] = useState(0);
   const [x0, setX0] = useState(2);
   const [showTangent, setShowTangent] = useState(true);
   const [showSecant, setShowSecant] = useState(false);
   const [h, setH] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [hoveredPoint, setHoveredPoint] = useState(false);
+  const animationRef = useRef<number | null>(null);
+
+  // Custom function state
+  const [customExpression, setCustomExpression] = useState('');
+  const [customError, setCustomError] = useState('');
+
+  // Zoom and pan state
+  const [scale, setScale] = useState(40);
+  const [panX, setPanX] = useState(0);
+  const [panY, setPanY] = useState(0);
+  const [isPanning, setIsPanning] = useState(false);
+  const [lastPanPos, setLastPanPos] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -70,9 +156,8 @@ export default function DerivativesPage() {
   }, []);
 
   const func = functions[selectedFunction];
-  const centerX = dimensions.width / 2;
-  const centerY = dimensions.height / 2;
-  const scale = 40;
+  const centerX = dimensions.width / 2 + panX;
+  const centerY = dimensions.height / 2 + panY;
 
   const toScreen = (x: number, y: number) => ({
     x: centerX + x * scale,
@@ -87,8 +172,8 @@ export default function DerivativesPage() {
   // Generate curve points
   const curvePoints = useMemo(() => {
     const points = [];
-    const xMin = -dimensions.width / (2 * scale) - 2;
-    const xMax = dimensions.width / (2 * scale) + 2;
+    const xMin = fromScreen(0, 0).x - 2;
+    const xMax = fromScreen(dimensions.width, 0).x + 2;
     for (let x = xMin; x <= xMax; x += 0.1) {
       const y = func.f(x);
       if (Math.abs(y) < 50) {
@@ -96,7 +181,7 @@ export default function DerivativesPage() {
       }
     }
     return points;
-  }, [dimensions, scale, selectedFunction]);
+  }, [dimensions, scale, selectedFunction, panX, panY]);
 
   const y0 = func.f(x0);
   const dy0 = func.df(x0);
@@ -112,20 +197,153 @@ export default function DerivativesPage() {
   const point1 = toScreen(x1, y1);
   const secantSlope = (y1 - y0) / h;
 
+  // Animation h → 0
+  const animateLimit = () => {
+    if (isAnimating) {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      setIsAnimating(false);
+      return;
+    }
+
+    setShowSecant(true);
+    setIsAnimating(true);
+    const startH = 3;
+    const endH = 0.1;
+    const duration = 3000;
+    const startTime = Date.now();
+
+    const animate = () => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      const currentH = startH - (startH - endH) * eased;
+
+      setH(currentH);
+
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(animate);
+      } else {
+        setIsAnimating(false);
+      }
+    };
+
+    animate();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    };
+  }, []);
+
   const handleMouseDown = (e: React.MouseEvent) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
+
+    // Clic droit ou Ctrl+clic = pan
+    if (e.button === 2 || e.ctrlKey || e.shiftKey) {
+      e.preventDefault();
+      setIsPanning(true);
+      setLastPanPos({ x: e.clientX, y: e.clientY });
+      return;
+    }
+
+    // Clic gauche = déplacer le point
     const { x } = fromScreen(e.clientX - rect.left, e.clientY - rect.top);
     setX0(Math.round(x * 10) / 10);
     setIsDragging(true);
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
+    if (isPanning) {
+      const dx = e.clientX - lastPanPos.x;
+      const dy = e.clientY - lastPanPos.y;
+      setPanX((prev) => prev + dx);
+      setPanY((prev) => prev + dy);
+      setLastPanPos({ x: e.clientX, y: e.clientY });
+      return;
+    }
+
+    if (isDragging) {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const { x } = fromScreen(e.clientX - rect.left, e.clientY - rect.top);
+      setX0(Math.round(x * 10) / 10);
+    }
+  };
+
+  const handleWheel = (e: React.WheelEvent) => {
+    e.preventDefault();
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const { x } = fromScreen(e.clientX - rect.left, e.clientY - rect.top);
-    setX0(Math.round(x * 10) / 10);
+
+    // Position de la souris dans le monde (avant zoom)
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const worldPosBefore = fromScreen(mouseX, mouseY);
+
+    // Zoom
+    const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
+    const newScale = Math.max(5, Math.min(500, scale * zoomFactor));
+    setScale(newScale);
+
+    // Ajuster le pan pour que le zoom se fasse vers la souris
+    const worldPosAfter = {
+      x: (mouseX - (dimensions.width / 2 + panX)) / newScale,
+      y: ((dimensions.height / 2 + panY) - mouseY) / newScale,
+    };
+
+    const dx = (worldPosBefore.x - worldPosAfter.x) * newScale;
+    const dy = (worldPosBefore.y - worldPosAfter.y) * newScale;
+
+    setPanX((prev) => prev + dx);
+    setPanY((prev) => prev - dy);
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+    setIsPanning(false);
+  };
+
+  // Add custom function
+  const addCustomFunction = () => {
+    setCustomError('');
+
+    if (!customExpression.trim()) {
+      setCustomError('Veuillez entrer une expression');
+      return;
+    }
+
+    const parsedFunc = parseMathExpression(customExpression);
+
+    if (!parsedFunc) {
+      setCustomError('Expression invalide. Utilisez x comme variable (ex: x^2 + 3*x - 1)');
+      return;
+    }
+
+    // Créer la nouvelle fonction avec dérivée numérique
+    const newFunction: FunctionDef = {
+      name: 'Personnalisée',
+      f: parsedFunc,
+      df: (x) => numericalDerivative(parsedFunc, x),
+      formula: `f(x) = ${customExpression}`,
+      derivative: "f'(x) ≈ dérivée numérique",
+      custom: true,
+    };
+
+    setFunctions([...functions, newFunction]);
+    setSelectedFunction(functions.length);
+    setCustomExpression('');
+    setCustomError('');
+  };
+
+  // Remove custom function
+  const removeCustomFunction = (index: number) => {
+    const newFunctions = functions.filter((_, i) => i !== index);
+    setFunctions(newFunctions);
+    if (selectedFunction >= index) {
+      setSelectedFunction(Math.max(0, selectedFunction - 1));
+    }
   };
 
   return (
@@ -163,18 +381,65 @@ export default function DerivativesPage() {
             </h3>
             <div className="space-y-2">
               {functions.map((f, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setSelectedFunction(idx)}
-                  className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${
-                    selectedFunction === idx
-                      ? 'bg-blue-50 border-blue-300 text-blue-900'
-                      : 'bg-white border-zinc-200 text-zinc-600 hover:border-blue-200'
-                  }`}
-                >
-                  <div className="font-mono text-[10px] font-bold">{f.formula}</div>
-                </button>
+                <div key={idx} className="relative group">
+                  <button
+                    onClick={() => setSelectedFunction(idx)}
+                    className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${
+                      selectedFunction === idx
+                        ? 'bg-blue-50 border-blue-300 text-blue-900'
+                        : 'bg-white border-zinc-200 text-zinc-600 hover:border-blue-200'
+                    }`}
+                  >
+                    <div className="font-mono text-[10px] font-bold">{f.formula}</div>
+                  </button>
+                  {f.custom && (
+                    <button
+                      onClick={() => removeCustomFunction(idx)}
+                      className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center bg-red-100 text-red-600 rounded opacity-0 group-hover:opacity-100 transition-opacity text-xs font-bold hover:bg-red-200"
+                      title="Supprimer"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               ))}
+            </div>
+
+            {/* Add custom function */}
+            <div className="pt-3 border-t border-zinc-200 space-y-2">
+              <h4 className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">
+                Fonction personnalisée
+              </h4>
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={customExpression}
+                  onChange={(e) => setCustomExpression(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      addCustomFunction();
+                    }
+                  }}
+                  placeholder="Ex: x^2 + 3*x - 1"
+                  className="w-full px-3 py-2 text-xs border border-zinc-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
+                />
+                {customError && (
+                  <p className="text-[9px] text-red-600">{customError}</p>
+                )}
+                <button
+                  onClick={addCustomFunction}
+                  className="w-full px-3 py-2 bg-green-50 border-2 border-green-300 text-green-700 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-green-100 transition-all"
+                >
+                  + Ajouter
+                </button>
+                <div className="p-2 bg-blue-50 rounded text-[9px] text-blue-700 leading-relaxed">
+                  <p className="font-bold mb-1">Syntaxe:</p>
+                  <p>• x^2, x**2 ou x² (puissance)</p>
+                  <p>• sin(x), cos(x), tan(x)</p>
+                  <p>• exp(x), ln(x), sqrt(x)</p>
+                  <p>• pi, e (constantes)</p>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -236,7 +501,7 @@ export default function DerivativesPage() {
               <span className="text-xs text-zinc-600">Afficher la sécante (h = {h.toFixed(1)})</span>
             </label>
             {showSecant && (
-              <div className="pl-6">
+              <div className="pl-6 space-y-2">
                 <input
                   type="range"
                   min="0.1"
@@ -245,10 +510,21 @@ export default function DerivativesPage() {
                   value={h}
                   onChange={(e) => setH(parseFloat(e.target.value))}
                   className="w-full"
+                  disabled={isAnimating}
                 />
-                <div className="text-[10px] text-zinc-500 mt-1">
+                <div className="text-[10px] text-zinc-500">
                   Pente sécante: {secantSlope.toFixed(3)}
                 </div>
+                <button
+                  onClick={animateLimit}
+                  className={`w-full px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
+                    isAnimating
+                      ? 'bg-red-50 border-2 border-red-300 text-red-700'
+                      : 'bg-blue-50 border-2 border-blue-300 text-blue-700 hover:bg-blue-100'
+                  }`}
+                >
+                  {isAnimating ? '⏸ Arrêter' : '▶ Animer h → 0'}
+                </button>
               </div>
             )}
           </section>
@@ -303,8 +579,10 @@ export default function DerivativesPage() {
         className="flex-1 relative overflow-hidden bg-[#fefefe] cursor-crosshair"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
-        onMouseUp={() => setIsDragging(false)}
-        onMouseLeave={() => setIsDragging(false)}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        onWheel={handleWheel}
+        onContextMenu={(e) => e.preventDefault()}
       >
         <svg width="100%" height="100%">
           <defs>
@@ -323,38 +601,114 @@ export default function DerivativesPage() {
 
           <rect x="0" y="0" width="100%" height="100%" fill="#fefefe" filter="url(#paperTexture)" />
 
-          {/* Grid */}
-          <g opacity="0.15">
-            {Array.from({ length: 40 }, (_, i) => i - 20).map((i) => (
-              <React.Fragment key={`grid-${i}`}>
-                <line
-                  x1={centerX + i * scale}
-                  y1="0"
-                  x2={centerX + i * scale}
-                  y2={dimensions.height}
-                  stroke="#cbd5e1"
-                  strokeWidth="0.5"
-                />
-                <line
-                  x1="0"
-                  y1={centerY + i * scale}
-                  x2={dimensions.width}
-                  y2={centerY + i * scale}
-                  stroke="#cbd5e1"
-                  strokeWidth="0.5"
-                />
-              </React.Fragment>
-            ))}
+          {/* Grid and graduations */}
+          <g>
+            {(() => {
+              // Calculer l'espacement des graduations en fonction du zoom
+              const baseStep = scale < 20 ? 5 : scale < 50 ? 2 : scale < 100 ? 1 : 0.5;
+              const step = baseStep;
+
+              const xMin = Math.floor((-centerX) / scale / step) * step;
+              const xMax = Math.ceil((dimensions.width - centerX) / scale / step) * step;
+              const yMin = Math.floor((dimensions.height - centerY) / scale / step) * step;
+              const yMax = Math.ceil(centerY / scale / step) * step;
+
+              const graduations = [];
+
+              // Graduations verticales (axe X)
+              for (let x = xMin; x <= xMax; x += step) {
+                const screenX = toScreen(x, 0).x;
+                if (screenX >= 0 && screenX <= dimensions.width) {
+                  const isZero = Math.abs(x) < step / 10;
+                  graduations.push(
+                    <g key={`grad-x-${x}`}>
+                      {!isZero && (
+                        <>
+                          <line
+                            x1={screenX}
+                            y1="0"
+                            x2={screenX}
+                            y2={dimensions.height}
+                            stroke="#e5e7eb"
+                            strokeWidth="0.5"
+                            opacity="0.5"
+                          />
+                          <line
+                            x1={screenX}
+                            y1={centerY - 5}
+                            x2={screenX}
+                            y2={centerY + 5}
+                            stroke="#9ca3af"
+                            strokeWidth="1.5"
+                          />
+                          <text
+                            x={screenX}
+                            y={centerY + 20}
+                            className="text-[10px] fill-zinc-500 font-mono"
+                            textAnchor="middle"
+                          >
+                            {x.toFixed(step < 1 ? 1 : 0)}
+                          </text>
+                        </>
+                      )}
+                    </g>
+                  );
+                }
+              }
+
+              // Graduations horizontales (axe Y)
+              for (let y = yMin; y <= yMax; y += step) {
+                const screenY = toScreen(0, y).y;
+                if (screenY >= 0 && screenY <= dimensions.height) {
+                  const isZero = Math.abs(y) < step / 10;
+                  graduations.push(
+                    <g key={`grad-y-${y}`}>
+                      {!isZero && (
+                        <>
+                          <line
+                            x1="0"
+                            y1={screenY}
+                            x2={dimensions.width}
+                            y2={screenY}
+                            stroke="#e5e7eb"
+                            strokeWidth="0.5"
+                            opacity="0.5"
+                          />
+                          <line
+                            x1={centerX - 5}
+                            y1={screenY}
+                            x2={centerX + 5}
+                            y2={screenY}
+                            stroke="#9ca3af"
+                            strokeWidth="1.5"
+                          />
+                          <text
+                            x={centerX - 10}
+                            y={screenY + 4}
+                            className="text-[10px] fill-zinc-500 font-mono"
+                            textAnchor="end"
+                          >
+                            {y.toFixed(step < 1 ? 1 : 0)}
+                          </text>
+                        </>
+                      )}
+                    </g>
+                  );
+                }
+              }
+
+              return graduations;
+            })()}
           </g>
 
-          {/* Axes */}
+          {/* Axes principaux */}
           <g>
             <line
               x1="0"
               y1={centerY}
               x2={dimensions.width}
               y2={centerY}
-              stroke="#9ca3af"
+              stroke="#6b7280"
               strokeWidth="2"
               markerEnd="url(#arr-axis)"
             />
@@ -363,14 +717,14 @@ export default function DerivativesPage() {
               y1={dimensions.height}
               x2={centerX}
               y2="0"
-              stroke="#9ca3af"
+              stroke="#6b7280"
               strokeWidth="2"
               markerEnd="url(#arr-axis)"
             />
-            <text x={dimensions.width - 30} y={centerY - 10} className="text-xs fill-zinc-400 font-mono">
+            <text x={dimensions.width - 30} y={centerY - 10} className="text-xs fill-zinc-600 font-mono font-bold">
               x
             </text>
-            <text x={centerX + 10} y={20} className="text-xs fill-zinc-400 font-mono">
+            <text x={centerX + 10} y={20} className="text-xs fill-zinc-600 font-mono font-bold">
               y
             </text>
           </g>
@@ -398,6 +752,46 @@ export default function DerivativesPage() {
                 strokeWidth="2"
                 strokeDasharray="4 4"
               />
+
+              {/* Annotations Δx et Δy */}
+              {/* Δx horizontal */}
+              <line
+                x1={point.x}
+                y1={point.y}
+                x2={point1.x}
+                y2={point.y}
+                stroke="#6366f1"
+                strokeWidth="2"
+                strokeDasharray="2 2"
+                opacity="0.5"
+              />
+              <text
+                x={(point.x + point1.x) / 2}
+                y={point.y + 20}
+                className="text-xs fill-indigo-600 font-bold"
+              >
+                Δx = h
+              </text>
+
+              {/* Δy vertical */}
+              <line
+                x1={point1.x}
+                y1={point.y}
+                x2={point1.x}
+                y2={point1.y}
+                stroke="#ec4899"
+                strokeWidth="2"
+                strokeDasharray="2 2"
+                opacity="0.5"
+              />
+              <text
+                x={point1.x + 10}
+                y={(point.y + point1.y) / 2}
+                className="text-xs fill-pink-600 font-bold"
+              >
+                Δy
+              </text>
+
               <circle cx={point1.x} cy={point1.y} r="5" fill="#f59e0b" stroke="white" strokeWidth="2" />
               <text x={point1.x + 10} y={point1.y - 10} className="text-xs fill-amber-600 font-bold">
                 f(x₀+h)
@@ -419,11 +813,57 @@ export default function DerivativesPage() {
           )}
 
           {/* Point on curve */}
-          <circle cx={point.x} cy={point.y} r="7" fill="#3b82f6" stroke="white" strokeWidth="3" />
+          <g
+            onMouseEnter={() => setHoveredPoint(true)}
+            onMouseLeave={() => setHoveredPoint(false)}
+            style={{ cursor: 'grab' }}
+          >
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r={hoveredPoint || isDragging ? "10" : "7"}
+              fill="#3b82f6"
+              stroke="white"
+              strokeWidth="3"
+              className="transition-all duration-200"
+              style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+            />
+            {hoveredPoint && (
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="15"
+                fill="none"
+                stroke="#3b82f6"
+                strokeWidth="1"
+                opacity="0.3"
+              />
+            )}
+          </g>
           <text x={point.x + 12} y={point.y - 12} className="text-sm fill-blue-600 font-bold">
             (x₀, f(x₀))
           </text>
         </svg>
+
+        {/* Zoom indicator & Reset */}
+        <div className="absolute bottom-6 left-6 bg-white/90 backdrop-blur-sm border border-zinc-200 rounded-lg px-3 py-2 shadow-lg">
+          <div className="flex items-center gap-3">
+            <div className="text-[10px] text-zinc-500 font-mono">
+              Zoom: {(scale / 40 * 100).toFixed(0)}% • Shift+Clic pour déplacer • Molette pour zoom
+            </div>
+            <button
+              onClick={() => {
+                setScale(40);
+                setPanX(0);
+                setPanY(0);
+              }}
+              className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-600 transition-colors"
+              title="Réinitialiser le zoom et la position"
+            >
+              ↺ Reset
+            </button>
+          </div>
+        </div>
 
         {/* Legend */}
         <div className="absolute top-6 right-6 bg-white/90 backdrop-blur-sm border border-zinc-200 rounded-lg p-4 shadow-lg">

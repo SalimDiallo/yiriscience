@@ -176,184 +176,113 @@ export default function AdvancedFreeFall() {
         </div>
       </aside>
 
-      <main className="flex-1 relative overflow-hidden" style={{ background: 'linear-gradient(to bottom, #0a0e27 0%, #1a1f3a 50%, #2a2f4a 100%)' }}>
-        <style jsx>{`
-          @keyframes twinkle {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 1; }
-          }
-        `}</style>
-
-        {/* Stars background */}
+      <main className="flex-1 relative overflow-hidden bg-[#0f1419]">
+        {/* Subtle stars background */}
         <div className="absolute inset-0">
-          {Array.from({ length: 150 }, (_, i) => (
+          {Array.from({ length: 40 }, (_, i) => (
             <div
               key={i}
-              className="absolute rounded-full bg-white"
+              className="absolute rounded-full bg-white/30"
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
-                width: `${Math.random() * 2 + 1}px`,
-                height: `${Math.random() * 2 + 1}px`,
-                opacity: Math.random() * 0.7 + 0.3,
-                animation: `twinkle ${Math.random() * 3 + 2}s infinite ease-in-out`,
+                width: '1px',
+                height: '1px',
               }}
             />
           ))}
         </div>
 
-        {/* Grid overlay */}
-        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '50px 50px' }} />
-
-        {/* Ruler */}
-        <div className="absolute left-0 top-0 bottom-0 w-24 bg-black/20 backdrop-blur-xl border-r border-white/10 z-20 flex flex-col justify-between py-12">
+        {/* Minimal ruler */}
+        <div className="absolute left-8 top-0 bottom-20 w-px bg-white/10 z-20">
           {[100, 80, 60, 40, 20, 0].map(h => (
-            <div key={h} className="flex items-center justify-end pr-4 space-x-3">
-              <span className="text-[10px] font-mono font-bold text-white/40">{h}M</span>
-              <div className="w-6 h-0.5 bg-white/20"></div>
+            <div key={h} className="absolute flex items-center" style={{ top: `${(100 - h) * 0.8 + 10}%` }}>
+              <div className="w-3 h-px bg-white/20"></div>
+              <span className="text-[9px] font-mono text-white/30 ml-2">{h}</span>
             </div>
           ))}
         </div>
 
-        {/* Ground platform */}
-        <div className="absolute bottom-0 left-0 right-0 h-20 z-20 border-t-2 border-white/20 flex items-center justify-center" style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0.05), rgba(255,255,255,0.1))' }}>
-          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent, transparent 10px, rgba(255,255,255,0.1) 10px, rgba(255,255,255,0.1) 11px)' }}></div>
-          <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest">Surface</span>
-        </div>
+        {/* Simple ground line */}
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-white/20 z-20"></div>
 
         {/* Object A */}
-        <div className="absolute left-1/3 -translate-x-1/2 z-20 will-change-transform transition-transform duration-100" style={{ bottom: '80px', transform: `translateY(-${display.yA}vh)` }}>
+        <div className="absolute left-1/3 -translate-x-1/2 z-20 will-change-transform transition-transform duration-100" style={{ bottom: '0px', transform: `translateY(-${display.yA}vh)` }}>
           <div className="relative">
-            {/* Object */}
-            <div className="w-20 h-20 rounded-full shadow-2xl flex items-center justify-center border-2 border-white/20 relative backdrop-blur-sm" style={{ background: `radial-gradient(circle at 30% 30%, ${OBJECT_PRESETS[typeA].color}, #000)`, filter: 'drop-shadow(0 0 20px rgba(52, 211, 153, 0.3))' }}>
-              {/* Highlight */}
-              <div className="absolute top-2 left-2 w-6 h-6 rounded-full bg-white/40 blur-sm"></div>
-              {/* Label */}
-              <div className="absolute -top-12 bg-black/70 backdrop-blur-xl px-3 py-1 rounded-lg text-[9px] font-bold text-white uppercase whitespace-nowrap border border-white/10">
-                {OBJECT_PRESETS[typeA].name}
-                <div className="text-[7px] text-emerald-400 font-mono">{objA.current.mass} kg</div>
+            {/* Object - Simple circle */}
+            <div className="w-16 h-16 rounded-full flex items-center justify-center border border-emerald-500/40" style={{ background: 'rgba(52, 211, 153, 0.1)' }}>
+              <div className="absolute -top-8 px-2 py-0.5 text-[9px] font-mono text-white/60">
+                {display.yA.toFixed(1)}m
               </div>
             </div>
 
-            {/* Velocity vector (downward) */}
+            {/* Velocity vector - Minimal arrow */}
             {showVectors && !isPaused && display.yA > 0.5 && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 flex flex-col items-center mt-2">
-                <div className="w-0.5 bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.6)]" style={{ height: `${Math.min(display.vA * 3, 60)}px` }}>
-                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-emerald-400"></div>
+              <div className="absolute top-full left-1/2 -translate-x-1/2 flex flex-col items-center mt-1">
+                <div className="w-px bg-emerald-500/60" style={{ height: `${Math.min(display.vA * 2.5, 50)}px` }}>
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 border-l border-b border-emerald-500/60 rotate-[-45deg] translate-y-0.5"></div>
                 </div>
-                <span className="text-[8px] font-mono text-emerald-400 mt-1">{Math.abs(display.vA).toFixed(1)} m/s</span>
+                <span className="text-[8px] font-mono text-emerald-500/80 mt-1">{Math.abs(display.vA).toFixed(1)}</span>
               </div>
             )}
           </div>
         </div>
 
         {/* Object B */}
-        <div className="absolute left-2/3 -translate-x-1/2 z-20 will-change-transform transition-transform duration-100" style={{ bottom: '80px', transform: `translateY(-${display.yB}vh)` }}>
+        <div className="absolute left-2/3 -translate-x-1/2 z-20 will-change-transform transition-transform duration-100" style={{ bottom: '0px', transform: `translateY(-${display.yB}vh)` }}>
           <div className="relative">
-            {/* Object */}
-            <div className="w-20 h-20 rounded-full shadow-2xl flex items-center justify-center border-2 border-white/20 relative backdrop-blur-sm" style={{ background: `radial-gradient(circle at 30% 30%, ${OBJECT_PRESETS[typeB].color}, #222)`, filter: 'drop-shadow(0 0 20px rgba(251, 191, 36, 0.3))' }}>
-              {/* Highlight */}
-              <div className="absolute top-2 left-2 w-6 h-6 rounded-full bg-white/40 blur-sm"></div>
-              {/* Special icon for feather */}
-              {typeB === 'feather' && <div className="text-3xl">🪶</div>}
-              {/* Label */}
-              <div className="absolute -top-12 bg-black/70 backdrop-blur-xl px-3 py-1 rounded-lg text-[9px] font-bold text-white uppercase whitespace-nowrap border border-white/10">
-                {OBJECT_PRESETS[typeB].name}
-                <div className="text-[7px] text-amber-400 font-mono">{objB.current.mass} kg</div>
+            {/* Object - Simple circle */}
+            <div className="w-16 h-16 rounded-full flex items-center justify-center border border-amber-500/40" style={{ background: 'rgba(251, 191, 36, 0.1)' }}>
+              {typeB === 'feather' && <div className="text-2xl opacity-60">🪶</div>}
+              <div className="absolute -top-8 px-2 py-0.5 text-[9px] font-mono text-white/60">
+                {display.yB.toFixed(1)}m
               </div>
             </div>
 
-            {/* Velocity vector (downward) */}
+            {/* Velocity vector - Minimal arrow */}
             {showVectors && !isPaused && display.yB > 0.5 && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 flex flex-col items-center mt-2">
-                <div className="w-0.5 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.6)]" style={{ height: `${Math.min(display.vB * 3, 60)}px` }}>
-                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-amber-400"></div>
+              <div className="absolute top-full left-1/2 -translate-x-1/2 flex flex-col items-center mt-1">
+                <div className="w-px bg-amber-500/60" style={{ height: `${Math.min(display.vB * 2.5, 50)}px` }}>
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 border-l border-b border-amber-500/60 rotate-[-45deg] translate-y-0.5"></div>
                 </div>
-                <span className="text-[8px] font-mono text-amber-400 mt-1">{Math.abs(display.vB).toFixed(1)} m/s</span>
+                <span className="text-[8px] font-mono text-amber-500/80 mt-1">{Math.abs(display.vB).toFixed(1)}</span>
               </div>
             )}
           </div>
         </div>
 
-        {/* Telemetry Dashboard */}
-        <div className="absolute top-8 right-8 z-40 min-w-[300px] pointer-events-none">
-          <div className="bg-black/50 backdrop-blur-xl border border-white/10 p-6 rounded-2xl shadow-2xl text-white">
-            <div className="flex justify-between items-center border-b border-white/10 pb-3 mb-4">
-              <span className="text-[9px] font-black text-white/40 uppercase tracking-widest">Télémétrie Live</span>
-              <div className="flex items-center space-x-2">
-                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
-                <span className="text-[11px] font-mono text-cyan-400">{currentTime.toFixed(2)}s</span>
+        {/* Minimal Telemetry */}
+        <div className="absolute top-6 right-6 z-40 pointer-events-none">
+          <div className="bg-black/40 backdrop-blur-sm border border-white/10 px-4 py-3 rounded-lg text-white space-y-2">
+            {/* Time */}
+            <div className="flex items-center justify-between space-x-6 pb-2 border-b border-white/10">
+              <span className="text-[8px] text-white/40 font-mono">TIME</span>
+              <span className="text-xs font-mono text-white/80">{currentTime.toFixed(2)}s</span>
+            </div>
+
+            {/* Stats Grid */}
+            <div className="grid grid-cols-2 gap-4 text-[9px] font-mono">
+              <div className="space-y-1">
+                <div className="text-emerald-500/60">A</div>
+                <div className="text-white/80">{display.yA.toFixed(1)}m</div>
+                <div className="text-white/50">{Math.abs(display.vA).toFixed(1)} m/s</div>
+              </div>
+              <div className="space-y-1">
+                <div className="text-amber-500/60">B</div>
+                <div className="text-white/80">{display.yB.toFixed(1)}m</div>
+                <div className="text-white/50">{Math.abs(display.vB).toFixed(1)} m/s</div>
               </div>
             </div>
 
-            <div className="space-y-4">
-              {/* Object A stats */}
-              <div className="space-y-2 p-3 bg-black/30 rounded-lg border border-emerald-500/20">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] text-emerald-400/70 uppercase font-bold">Objet A</span>
-                  <span className="text-[8px] text-white/40">{OBJECT_PRESETS[typeA].name}</span>
-                </div>
-                <div className="flex justify-between items-end">
-                  <span className="text-[9px] text-white/50 uppercase">Hauteur</span>
-                  <span className="text-lg font-mono text-emerald-400">{display.yA.toFixed(1)} <span className="text-[9px]">m</span></span>
-                </div>
-                <div className="flex justify-between items-end">
-                  <span className="text-[9px] text-white/50 uppercase">Vitesse</span>
-                  <span className="text-lg font-mono text-emerald-400">{Math.abs(display.vA).toFixed(1)} <span className="text-[9px]">m/s</span></span>
-                </div>
+            {/* Graph - Simplified */}
+            {showGraph && history.length > 5 && (
+              <div className="pt-2 border-t border-white/10">
+                <svg className="w-48 h-12">
+                  <polyline fill="none" stroke="rgba(52, 211, 153, 0.6)" strokeWidth="1" points={history.map((d, i) => `${i * (190 / history.length)},${48 - (d.vA * 1)}`).join(' ')} />
+                  <polyline fill="none" stroke="rgba(251, 191, 36, 0.6)" strokeWidth="1" strokeDasharray="2 2" points={history.map((d, i) => `${i * (190 / history.length)},${48 - (d.vB * 1)}`).join(' ')} />
+                </svg>
               </div>
-
-              {/* Object B stats */}
-              <div className="space-y-2 p-3 bg-black/30 rounded-lg border border-amber-500/20">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] text-amber-400/70 uppercase font-bold">Objet B</span>
-                  <span className="text-[8px] text-white/40">{OBJECT_PRESETS[typeB].name}</span>
-                </div>
-                <div className="flex justify-between items-end">
-                  <span className="text-[9px] text-white/50 uppercase">Hauteur</span>
-                  <span className="text-lg font-mono text-amber-400">{display.yB.toFixed(1)} <span className="text-[9px]">m</span></span>
-                </div>
-                <div className="flex justify-between items-end">
-                  <span className="text-[9px] text-white/50 uppercase">Vitesse</span>
-                  <span className="text-lg font-mono text-amber-400">{Math.abs(display.vB).toFixed(1)} <span className="text-[9px]">m/s</span></span>
-                </div>
-              </div>
-
-              {/* Velocity graph */}
-              {showGraph && history.length > 5 && (
-                <div className="pt-3 border-t border-white/10">
-                  <span className="text-[8px] text-white/40 uppercase tracking-wider mb-2 block">Évolution Vitesses</span>
-                  <div className="h-16 w-full bg-black/20 rounded">
-                    <svg className="w-full h-full">
-                      <polyline fill="none" stroke="rgba(52, 211, 153, 0.8)" strokeWidth="2" points={history.map((d, i) => `${i * (280 / history.length)},${60 - (d.vA * 1.2)}`).join(' ')} />
-                      <polyline fill="none" stroke="rgba(251, 191, 36, 0.8)" strokeWidth="2" strokeDasharray="3 3" points={history.map((d, i) => `${i * (280 / history.length)},${60 - (d.vB * 1.2)}`).join(' ')} />
-                    </svg>
-                  </div>
-                  <div className="flex items-center justify-center space-x-4 mt-2">
-                    <div className="flex items-center space-x-1">
-                      <div className="w-4 h-0.5 bg-emerald-400"></div>
-                      <span className="text-[8px] text-white/50">A</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <div className="w-4 h-0.5 bg-amber-400 opacity-80" style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(251, 191, 36, 0.8) 2px, rgba(251, 191, 36, 0.8) 4px)' }}></div>
-                      <span className="text-[8px] text-white/50">B</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Environment info */}
-              <div className="pt-3 border-t border-white/10 space-y-1">
-                <div className="flex justify-between text-[9px]">
-                  <span className="text-white/40">Gravité</span>
-                  <span className="text-blue-400 font-mono">{env.gravity} m/s²</span>
-                </div>
-                <div className="flex justify-between text-[9px]">
-                  <span className="text-white/40">Densité Air</span>
-                  <span className="text-purple-400 font-mono">{env.density} kg/m³</span>
-                </div>
-              </div>
-            </div>
+            )}
           </div>
         </div>
 

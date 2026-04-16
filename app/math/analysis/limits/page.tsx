@@ -9,14 +9,69 @@ type FunctionDef = {
   x0: number;
   formula: string;
   description: string;
+  custom?: boolean;
+};
+
+// Parse math expression to JavaScript function
+const parseMathExpression = (expr: string): ((x: number) => number) | null => {
+  try {
+    let sanitized = expr
+      .trim()
+      // Unicode superscripts
+      .replace(/([a-zA-Z0-9\)])²/g, '$1**2')
+      .replace(/([a-zA-Z0-9\)])³/g, '$1**3')
+      // Power notation
+      .replace(/\^/g, '**')
+      // Fix unary operators before exponentiation
+      .replace(/-([a-zA-Z]+)\*\*/g, '(-$1)**')
+      .replace(/\+-([a-zA-Z]+)\*\*/g, '+(-$1)**')
+      // Math functions
+      .replace(/\bsqrt\b/g, 'Math.sqrt')
+      .replace(/\bsin\b/g, 'Math.sin')
+      .replace(/\bcos\b/g, 'Math.cos')
+      .replace(/\btan\b/g, 'Math.tan')
+      .replace(/\babs\b/g, 'Math.abs')
+      .replace(/\bexp\b/g, 'Math.exp')
+      .replace(/\blog\b/g, 'Math.log')
+      .replace(/\bln\b/g, 'Math.log')
+      // Constants
+      .replace(/\bpi\b/gi, 'Math.PI')
+      .replace(/\be\b(?![a-z])/gi, 'Math.E');
+
+    const func = new Function('x', `return (${sanitized});`) as (x: number) => number;
+
+    // Test with multiple values
+    const test1 = func(0);
+    const test2 = func(1);
+    const test3 = func(-1);
+
+    if (
+      typeof test1 !== 'number' ||
+      typeof test2 !== 'number' ||
+      typeof test3 !== 'number'
+    ) {
+      return null;
+    }
+
+    return func;
+  } catch (e) {
+    console.error('Parse error:', e);
+    return null;
+  }
 };
 
 export default function LimitsPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 
+  // Custom function input
+  const [customExpression, setCustomExpression] = useState('');
+  const [customX0, setCustomX0] = useState('2');
+  const [customLimit, setCustomLimit] = useState('');
+  const [customError, setCustomError] = useState('');
+
   // Function selection
-  const functions: FunctionDef[] = [
+  const [functions, setFunctions] = useState<FunctionDef[]>([
     {
       name: 'Fonction continue',
       f: (x) => x * x - 1,
@@ -49,7 +104,7 @@ export default function LimitsPage() {
       formula: 'f(x) = x·sin(1/x)',
       description: 'Limite avec oscillations infinies',
     },
-  ];
+  ]);
 
   const [selectedFunction, setSelectedFunction] = useState(0);
   const [epsilon, setEpsilon] = useState(0.5);
@@ -91,6 +146,69 @@ export default function LimitsPage() {
     x: (sx - centerX) / scale,
     y: (centerY - sy) / scale,
   });
+
+  // Add custom function
+  const addCustomFunction = () => {
+    setCustomError('');
+
+    if (!customExpression.trim()) {
+      setCustomError('Veuillez entrer une expression');
+      return;
+    }
+
+    const parsedFunc = parseMathExpression(customExpression);
+
+    if (!parsedFunc) {
+      setCustomError('Expression invalide. Utilisez x comme variable (ex: x^2 - 1)');
+      return;
+    }
+
+    const x0Value = parseFloat(customX0);
+    if (isNaN(x0Value)) {
+      setCustomError('x₀ invalide');
+      return;
+    }
+
+    // Estimate limit by evaluating near x0
+    let limitValue: number;
+    if (customLimit.trim()) {
+      limitValue = parseFloat(customLimit);
+      if (isNaN(limitValue)) {
+        setCustomError('Limite invalide');
+        return;
+      }
+    } else {
+      // Try to estimate limit
+      try {
+        const h = 0.0001;
+        const leftLimit = parsedFunc(x0Value - h);
+        const rightLimit = parsedFunc(x0Value + h);
+        limitValue = (leftLimit + rightLimit) / 2;
+        if (!isFinite(limitValue)) {
+          limitValue = parsedFunc(x0Value);
+        }
+      } catch {
+        setCustomError('Impossible d\'estimer la limite automatiquement');
+        return;
+      }
+    }
+
+    const newFunction: FunctionDef = {
+      name: 'Personnalisée',
+      f: parsedFunc,
+      limit: limitValue,
+      x0: x0Value,
+      formula: `f(x) = ${customExpression}`,
+      description: `Limite en x = ${x0Value}`,
+      custom: true,
+    };
+
+    setFunctions((prev) => [...prev.filter((f) => !f.custom), newFunction]);
+    setSelectedFunction(functions.filter((f) => !f.custom).length);
+    setCustomExpression('');
+    setCustomX0('2');
+    setCustomLimit('');
+  };
 
   // Calculate delta for given epsilon
   const calculateDelta = (eps: number): number => {
@@ -233,6 +351,65 @@ export default function LimitsPage() {
             <p className="text-[9px] text-zinc-400 italic">
               Marge d'erreur acceptable autour de la limite
             </p>
+          </section>
+
+          {/* Custom function */}
+          <section className="space-y-3 p-4 bg-zinc-50 rounded-lg border border-zinc-200">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
+              Fonction personnalisée
+            </h3>
+            <div className="space-y-2">
+              <div>
+                <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
+                  Expression f(x)
+                </label>
+                <input
+                  type="text"
+                  value={customExpression}
+                  onChange={(e) => setCustomExpression(e.target.value)}
+                  placeholder="ex: x^2 - 1"
+                  className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
+                    Point x₀
+                  </label>
+                  <input
+                    type="text"
+                    value={customX0}
+                    onChange={(e) => setCustomX0(e.target.value)}
+                    placeholder="2"
+                    className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
+                    Limite L (opt.)
+                  </label>
+                  <input
+                    type="text"
+                    value={customLimit}
+                    onChange={(e) => setCustomLimit(e.target.value)}
+                    placeholder="auto"
+                    className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+              <button
+                onClick={addCustomFunction}
+                className="w-full px-3 py-2 bg-blue-600 text-white text-xs font-bold uppercase tracking-wider rounded hover:bg-blue-700 transition-colors"
+              >
+                Ajouter
+              </button>
+              {customError && (
+                <p className="text-xs text-red-600">{customError}</p>
+              )}
+              <p className="text-[9px] text-zinc-400 italic">
+                Syntaxe : x^2, sin(x), exp(x), sqrt(x), x² etc.
+              </p>
+            </div>
           </section>
 
           {/* Display options */}

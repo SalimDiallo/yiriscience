@@ -10,15 +10,76 @@ type SeriesDef = {
   formula: string;
   description: string;
   convergent: boolean;
+  custom?: boolean;
 };
+
+// Parse math expression with 'n' as variable
+const parseMathExpression = (expr: string): ((n: number) => number) | null => {
+  try {
+    let sanitized = expr
+      .trim()
+      // Unicode superscripts
+      .replace(/([a-zA-Z0-9\)])²/g, '$1**2')
+      .replace(/([a-zA-Z0-9\)])³/g, '$1**3')
+      // Power notation
+      .replace(/\^/g, '**')
+      // Fix unary operators before exponentiation
+      .replace(/-([a-zA-Z]+)\*\*/g, '(-$1)**')
+      .replace(/\+-([a-zA-Z]+)\*\*/g, '+(-$1)**')
+      // Math functions
+      .replace(/\bsqrt\b/g, 'Math.sqrt')
+      .replace(/\bsin\b/g, 'Math.sin')
+      .replace(/\bcos\b/g, 'Math.cos')
+      .replace(/\btan\b/g, 'Math.tan')
+      .replace(/\babs\b/g, 'Math.abs')
+      .replace(/\bexp\b/g, 'Math.exp')
+      .replace(/\blog\b/g, 'Math.log')
+      .replace(/\bln\b/g, 'Math.log')
+      // Constants
+      .replace(/\bpi\b/gi, 'Math.PI')
+      .replace(/\be\b(?![a-z])/gi, 'Math.E');
+
+    const func = new Function('n', `return (${sanitized});`) as (n: number) => number;
+
+    // Test with multiple values
+    const test1 = func(1);
+    const test2 = func(2);
+    const test3 = func(10);
+
+    if (
+      typeof test1 !== 'number' ||
+      typeof test2 !== 'number' ||
+      typeof test3 !== 'number'
+    ) {
+      return null;
+    }
+
+    return func;
+  } catch (e) {
+    console.error('Parse error:', e);
+    return null;
+  }
+};
+
+function factorial(n: number): number {
+  if (n <= 1) return 1;
+  let result = 1;
+  for (let i = 2; i <= n; i++) result *= i;
+  return result;
+}
 
 export default function SeriesPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<number | null>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 
+  // Custom series input
+  const [customExpression, setCustomExpression] = useState('');
+  const [customLimit, setCustomLimit] = useState('');
+  const [customError, setCustomError] = useState('');
+
   // Series selection
-  const series: SeriesDef[] = [
+  const [series, setSeries] = useState<SeriesDef[]>([
     {
       name: 'Série géométrique',
       term: (n) => Math.pow(0.5, n),
@@ -83,12 +144,7 @@ export default function SeriesPage() {
       description: 'Converge vers e ≈ 2.718',
       convergent: true,
     },
-  ];
-
-  function factorial(n: number): number {
-    if (n <= 1) return 1;
-    return n * factorial(n - 1);
-  }
+  ]);
 
   const [selectedSeries, setSelectedSeries] = useState(0);
   const [n, setN] = useState(10);
@@ -138,6 +194,71 @@ export default function SeriesPage() {
     x: (sx - centerX) / scale,
     y: (centerY - sy) / scale,
   });
+
+  // Add custom series
+  const addCustomSeries = () => {
+    setCustomError('');
+
+    if (!customExpression.trim()) {
+      setCustomError('Veuillez entrer une expression');
+      return;
+    }
+
+    const parsedTerm = parseMathExpression(customExpression);
+
+    if (!parsedTerm) {
+      setCustomError('Expression invalide. Utilisez n comme variable (ex: 1/n)');
+      return;
+    }
+
+    // Create sum function
+    const sumFunc = (maxN: number) => {
+      let s = 0;
+      for (let i = 0; i <= maxN; i++) {
+        const term = parsedTerm(i);
+        if (!isFinite(term)) break;
+        s += term;
+      }
+      return s;
+    };
+
+    // Determine if convergent and limit
+    let limitValue: number | undefined;
+    let isConvergent = false;
+
+    if (customLimit.trim()) {
+      limitValue = parseFloat(customLimit);
+      if (isNaN(limitValue)) {
+        setCustomError('Limite invalide');
+        return;
+      }
+      isConvergent = true;
+    } else {
+      // Try to detect convergence
+      const s100 = sumFunc(100);
+      const s200 = sumFunc(200);
+      if (isFinite(s100) && isFinite(s200) && Math.abs(s200 - s100) < 0.1) {
+        isConvergent = true;
+        limitValue = s200;
+      }
+    }
+
+    const newSeries: SeriesDef = {
+      name: 'Personnalisée',
+      term: parsedTerm,
+      sum: sumFunc,
+      limit: limitValue,
+      formula: `uₙ = ${customExpression}`,
+      description: isConvergent ? `Converge vers ${limitValue?.toFixed(3)}` : 'Possiblement divergente',
+      convergent: isConvergent,
+      custom: true,
+    };
+
+    setSeries((prev) => [...prev.filter((s) => !s.custom), newSeries]);
+    setSelectedSeries(series.filter((s) => !s.custom).length);
+    setCustomExpression('');
+    setCustomLimit('');
+  };
 
   // Animation
   const animateConvergence = () => {
@@ -292,6 +413,51 @@ export default function SeriesPage() {
             <p className="text-[9px] text-zinc-400 italic">
               Voir comment la somme partielle converge
             </p>
+          </section>
+
+          {/* Custom series */}
+          <section className="space-y-3 p-4 bg-zinc-50 rounded-lg border border-zinc-200">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
+              Série personnalisée
+            </h3>
+            <div className="space-y-2">
+              <div>
+                <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
+                  Terme uₙ
+                </label>
+                <input
+                  type="text"
+                  value={customExpression}
+                  onChange={(e) => setCustomExpression(e.target.value)}
+                  placeholder="ex: 1/n"
+                  className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
+                  Limite S∞ (optionnel)
+                </label>
+                <input
+                  type="text"
+                  value={customLimit}
+                  onChange={(e) => setCustomLimit(e.target.value)}
+                  placeholder="auto"
+                  className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+              <button
+                onClick={addCustomSeries}
+                className="w-full px-3 py-2 bg-purple-600 text-white text-xs font-bold uppercase tracking-wider rounded hover:bg-purple-700 transition-colors"
+              >
+                Ajouter
+              </button>
+              {customError && (
+                <p className="text-xs text-red-600">{customError}</p>
+              )}
+              <p className="text-[9px] text-zinc-400 italic">
+                Syntaxe : 1/n, n^2, sin(n), exp(-n), (-1)^n/n etc.
+              </p>
+            </div>
           </section>
 
           {/* Display options */}

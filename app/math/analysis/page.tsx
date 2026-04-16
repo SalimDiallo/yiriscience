@@ -17,6 +17,20 @@ const experiences = [
     path: '/math/analysis/integrals',
     code: 'I',
   },
+  {
+    id: 'limits',
+    title: 'Limites',
+    description: 'Découvrez la définition epsilon-delta et visualisez comment une fonction approche une valeur limite.',
+    path: '/math/analysis/limits',
+    code: 'L',
+  },
+  {
+    id: 'series',
+    title: 'Séries',
+    description: 'Explorez la convergence des séries infinies et visualisez les sommes partielles qui s\'approchent d\'une limite.',
+    path: '/math/analysis/series',
+    code: 'S',
+  },
 ];
 
 export default function AnalysisOverviewPage() {

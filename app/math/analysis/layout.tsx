@@ -10,6 +10,8 @@ export default function AnalysisLayout({
     { name: 'Vue d\'ensemble', path: '/math/analysis' },
     { name: 'Dérivées', path: '/math/analysis/derivatives' },
     { name: 'Intégrales', path: '/math/analysis/integrals' },
+    { name: 'Limites', path: '/math/analysis/limits' },
+    { name: 'Séries', path: '/math/analysis/series' },
   ];
 
   return (

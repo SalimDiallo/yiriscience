@@ -1,10 +1,9 @@
 'use client';
 
+import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
+import FormulaBox from '@/components/pedagogy/FormulaBox';
+import GuidedExample from '@/components/pedagogy/GuidedExample';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import CollapsibleSection from '@/app/components/pedagogy/CollapsibleSection';
-import FormulaBox from '@/app/components/pedagogy/FormulaBox';
-import GuidedExample from '@/app/components/pedagogy/GuidedExample';
-import InfoTooltip from '@/app/components/pedagogy/InfoTooltip';
 
 export default function ComplexNumbersPage() {
   // --- ÉTAT DU CANVAS ---

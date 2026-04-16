@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useRef, useEffect, useState, useMemo } from 'react';
-import CollapsibleSection from '@/app/components/pedagogy/CollapsibleSection';
-import FormulaBox from '@/app/components/pedagogy/FormulaBox';
-import GuidedExample from '@/app/components/pedagogy/GuidedExample';
+import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
+import FormulaBox from '@/components/pedagogy/FormulaBox';
+import GuidedExample from '@/components/pedagogy/GuidedExample';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 type FunctionDef = {
   name: string;

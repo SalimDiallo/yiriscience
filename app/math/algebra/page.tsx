@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 
 const experiences = [
@@ -43,19 +42,19 @@ const experiences = [
 
 export default function AlgebraOverviewPage() {
   return (
-    <div className="max-w-7xl mx-auto px-6 lg:px-8 py-16 md:py-20 bg-transparent">
+    <div className="max-w-7xl mx-auto px-6 lg:px-8 py-10 md:py-12 bg-transparent">
       {/* Header Section */}
-      <div className="mb-20">
-        <div className="flex items-center space-x-2 text-[10px] uppercase tracking-[0.3em] text-zinc-400 mb-8 font-bold">
+      <div className="mb-10">
+        <div className="flex items-center space-x-2 text-[10px] uppercase tracking-[0.3em] text-zinc-400 mb-4 font-bold">
           <Link href="/math" className="hover:text-zinc-900 transition-colors">Mathématiques</Link>
           <span>/</span>
           <span className="text-zinc-900">Algèbre</span>
         </div>
         
-        <h1 className="text-4xl md:text-6xl font-extralight text-zinc-900 tracking-tighter mb-8 italic uppercase">
+        <h1 className="text-4xl md:text-6xl font-extralight text-zinc-900 tracking-tighter mb-5 italic uppercase">
           Algèbre
         </h1>
-        <div className="w-12 h-px bg-zinc-300 mb-8"></div>
+        <div className="w-12 h-px bg-zinc-300 mb-5"></div>
         <p className="max-w-xl text-base text-zinc-500 font-light leading-relaxed">
           Explorer les structures abstraites et les transformations qui définissent le langage des mathématiques modernes.
         </p>
@@ -64,9 +63,9 @@ export default function AlgebraOverviewPage() {
       {/* Experience Selection Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-zinc-100 border border-zinc-100 overflow-hidden">
         {experiences.map((exp) => (
-          <Link key={exp.id} href={exp.path} className="group relative bg-white p-10 transition-all duration-500 hover:bg-zinc-50">
+          <Link key={exp.id} href={exp.path} className="group relative bg-white p-7 transition-all duration-500 hover:bg-zinc-50">
             <div className="flex flex-col h-full">
-              <div className="mb-12 flex justify-between items-start">
+              <div className="mb-6 flex justify-between items-start">
                 <span className="text-[10px] font-mono text-zinc-300 uppercase tracking-widest group-hover:text-zinc-900 transition-colors">
                   Module {exp.code}
                 </span>
@@ -77,7 +76,7 @@ export default function AlgebraOverviewPage() {
                 </div>
               </div>
 
-              <h2 className="text-xl font-light text-zinc-900 uppercase tracking-tight mb-4 group-hover:pl-2 transition-all duration-500">
+              <h2 className="text-xl font-light text-zinc-900 uppercase tracking-tight mb-2 group-hover:pl-2 transition-all duration-500">
                 {exp.title}
               </h2>
               <p className="text-sm text-zinc-400 font-light leading-relaxed max-w-xs group-hover:text-zinc-500 transition-colors">

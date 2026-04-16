@@ -223,7 +223,7 @@ export default function PendulumPage() {
             />
 
             {/* Force vectors */}
-            {showVectors && !isPaused && (
+            {showVectors && isPlaying && (
               <>
                 {/* Tension vector (along string) */}
                 <line
@@ -279,7 +279,7 @@ export default function PendulumPage() {
             />
 
             {/* Angle arc */}
-            {!isPaused && Math.abs(currentAngle) > 0.1 && (
+            {isPlaying && Math.abs(currentAngle) > 0.1 && (
               <path
                 d={`M 300 ${50 + 60} A 60 60 0 0 ${currentAngle > 0 ? 1 : 0} ${300 + Math.sin(currentAngle) * 60} ${50 + Math.cos(currentAngle) * 60}`}
                 fill="none"
@@ -290,7 +290,7 @@ export default function PendulumPage() {
             )}
 
             {/* Angle label */}
-            {!isPaused && Math.abs(currentAngle) > 0.1 && (
+            {isPlaying && Math.abs(currentAngle) > 0.1 && (
               <text
                 x={300 + Math.sin(currentAngle / 2) * 80}
                 y={50 + Math.cos(currentAngle / 2) * 80}

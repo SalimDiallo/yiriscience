@@ -11,9 +11,85 @@ type FunctionDef = {
   integral: (a: number, b: number) => number;
   formula: string;
   integralFormula: string;
+  custom?: boolean;
 };
 
-const functions: FunctionDef[] = [
+// Helper: numerical integration using trapezoidal rule
+const numericalIntegral = (f: (x: number) => number, a: number, b: number, n: number = 1000) => {
+  const dx = (b - a) / n;
+  let sum = (f(a) + f(b)) / 2;
+  for (let i = 1; i < n; i++) {
+    sum += f(a + i * dx);
+  }
+  return sum * dx;
+};
+
+// Helper: parse math expression
+const parseMathExpression = (expr: string): ((x: number) => number) | null => {
+  try {
+    // Remplacer les notations mathématiques courantes
+    let sanitized = expr
+      .trim()
+      // Gérer les caractères unicode de puissance (², ³, etc.)
+      .replace(/([a-zA-Z0-9\)])²/g, '$1**2')
+      .replace(/([a-zA-Z0-9\)])³/g, '$1**3')
+      .replace(/([a-zA-Z0-9\)])⁴/g, '$1**4')
+      .replace(/([a-zA-Z0-9\)])⁵/g, '$1**5')
+      .replace(/([a-zA-Z0-9\)])⁶/g, '$1**6')
+      .replace(/([a-zA-Z0-9\)])⁷/g, '$1**7')
+      .replace(/([a-zA-Z0-9\)])⁸/g, '$1**8')
+      .replace(/([a-zA-Z0-9\)])⁹/g, '$1**9')
+      // Gérer les puissances AVANT tout
+      .replace(/\^/g, '**')
+      // Corriger SPÉCIFIQUEMENT -x** qui pose problème
+      // Remplacer -x** par (-x)** partout (même dans les fonctions)
+      .replace(/-([a-zA-Z]+)\*\*/g, '(-$1)**')
+      .replace(/\+-([a-zA-Z]+)\*\*/g, '+(-$1)**')
+      // Gérer les fonctions mathématiques (avec ou sans parenthèses)
+      .replace(/\bsqrt\b/g, 'Math.sqrt')
+      .replace(/\bsin\b/g, 'Math.sin')
+      .replace(/\bcos\b/g, 'Math.cos')
+      .replace(/\btan\b/g, 'Math.tan')
+      .replace(/\bexp\b/g, 'Math.exp')
+      .replace(/\blog\b/g, 'Math.log')
+      .replace(/\bln\b/g, 'Math.log')
+      .replace(/\babs\b/g, 'Math.abs')
+      // Gérer les constantes
+      .replace(/\bpi\b/gi, 'Math.PI')
+      .replace(/\be\b(?![a-z])/gi, 'Math.E');
+
+    console.log('Expression sanitized:', sanitized);
+
+    // Créer la fonction
+    // eslint-disable-next-line no-new-func
+    const func = new Function('x', `return (${sanitized});`) as (x: number) => number;
+
+    // Tester la fonction avec plusieurs valeurs
+    const test1 = func(0);
+    const test2 = func(1);
+    const test3 = func(-1);
+    const test4 = func(0.5);
+
+    console.log('Tests:', { test1, test2, test3, test4 });
+
+    if (
+      typeof test1 !== 'number' || !isFinite(test1) ||
+      typeof test2 !== 'number' || !isFinite(test2) ||
+      typeof test3 !== 'number' || !isFinite(test3) ||
+      typeof test4 !== 'number' || !isFinite(test4)
+    ) {
+      console.warn('Tests failed - values are not finite');
+      return null;
+    }
+
+    return func;
+  } catch (e) {
+    console.error('Parse error:', e);
+    return null;
+  }
+};
+
+const defaultFunctions: FunctionDef[] = [
   {
     name: 'Linéaire',
     f: (x) => 2 * x + 1,
@@ -49,6 +125,7 @@ type Method = 'left' | 'right' | 'midpoint' | 'trapezoid';
 export default function IntegralsPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [functions, setFunctions] = useState<FunctionDef[]>(defaultFunctions);
   const [selectedFunction, setSelectedFunction] = useState(1);
   const [a, setA] = useState(-2);
   const [b, setB] = useState(2);
@@ -59,6 +136,17 @@ export default function IntegralsPage() {
   const [hoveredRect, setHoveredRect] = useState<number | null>(null);
   const [draggingBound, setDraggingBound] = useState<'a' | 'b' | null>(null);
   const animationRef = useRef<number | null>(null);
+
+  // Custom function state
+  const [customExpression, setCustomExpression] = useState('');
+  const [customError, setCustomError] = useState('');
+
+  // Zoom and pan state
+  const [scale, setScale] = useState(50);
+  const [panX, setPanX] = useState(0);
+  const [panY, setPanY] = useState(0);
+  const [isPanning, setIsPanning] = useState(false);
+  const [lastPanPos, setLastPanPos] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -76,20 +164,24 @@ export default function IntegralsPage() {
   }, []);
 
   const func = functions[selectedFunction];
-  const centerX = dimensions.width / 2;
-  const centerY = dimensions.height / 2;
-  const scale = 50;
+  const centerX = dimensions.width / 2 + panX;
+  const centerY = dimensions.height / 2 + panY;
 
   const toScreen = (x: number, y: number) => ({
     x: centerX + x * scale,
     y: centerY - y * scale,
   });
 
+  const fromScreen = (sx: number, sy: number) => ({
+    x: (sx - centerX) / scale,
+    y: (centerY - sy) / scale,
+  });
+
   // Generate curve points
   const curvePoints = useMemo(() => {
     const points = [];
-    const xMin = -dimensions.width / (2 * scale) - 2;
-    const xMax = dimensions.width / (2 * scale) + 2;
+    const xMin = fromScreen(0, 0).x - 2;
+    const xMax = fromScreen(dimensions.width, 0).x + 2;
     for (let x = xMin; x <= xMax; x += 0.05) {
       const y = func.f(x);
       if (Math.abs(y) < 50) {
@@ -97,7 +189,7 @@ export default function IntegralsPage() {
       }
     }
     return points;
-  }, [dimensions, scale, selectedFunction]);
+  }, [dimensions, scale, selectedFunction, panX, panY]);
 
   // Calculate Riemann sum
   const { rectangles, riemannSum } = useMemo(() => {
@@ -174,13 +266,17 @@ export default function IntegralsPage() {
     };
   }, []);
 
-  // Drag & drop handlers
-  const fromScreen = (sx: number, sy: number) => ({
-    x: (sx - centerX) / scale,
-    y: (centerY - sy) / scale,
-  });
-
+  // Drag & drop and pan handlers
   const handleMouseMove = (e: React.MouseEvent) => {
+    if (isPanning) {
+      const dx = e.clientX - lastPanPos.x;
+      const dy = e.clientY - lastPanPos.y;
+      setPanX((prev) => prev + dx);
+      setPanY((prev) => prev + dy);
+      setLastPanPos({ x: e.clientX, y: e.clientY });
+      return;
+    }
+
     if (!draggingBound) return;
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -191,6 +287,99 @@ export default function IntegralsPage() {
       setA(roundedX);
     } else if (draggingBound === 'b' && roundedX > a + 0.5) {
       setB(roundedX);
+    }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+
+    // Clic gauche sur le canvas (pas sur les handles) = pan
+    // ou Clic droit / Shift+clic = pan aussi
+    if (e.button === 0 || e.button === 2 || e.shiftKey) {
+      e.preventDefault();
+      setIsPanning(true);
+      setLastPanPos({ x: e.clientX, y: e.clientY });
+      return;
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsPanning(false);
+    setDraggingBound(null);
+  };
+
+  const handleMouseLeaveCanvas = () => {
+    setIsPanning(false);
+    setDraggingBound(null);
+  };
+
+  const handleWheel = (e: React.WheelEvent) => {
+    e.preventDefault();
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+
+    // Position de la souris dans le monde (avant zoom)
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const worldPosBefore = fromScreen(mouseX, mouseY);
+
+    // Zoom
+    const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
+    const newScale = Math.max(5, Math.min(500, scale * zoomFactor));
+    setScale(newScale);
+
+    // Ajuster le pan pour que le zoom se fasse vers la souris
+    const worldPosAfter = {
+      x: (mouseX - (dimensions.width / 2 + panX)) / newScale,
+      y: ((dimensions.height / 2 + panY) - mouseY) / newScale,
+    };
+
+    const dx = (worldPosBefore.x - worldPosAfter.x) * newScale;
+    const dy = (worldPosBefore.y - worldPosAfter.y) * newScale;
+
+    setPanX((prev) => prev + dx);
+    setPanY((prev) => prev - dy);
+  };
+
+  // Add custom function
+  const addCustomFunction = () => {
+    setCustomError('');
+
+    if (!customExpression.trim()) {
+      setCustomError('Veuillez entrer une expression');
+      return;
+    }
+
+    const parsedFunc = parseMathExpression(customExpression);
+
+    if (!parsedFunc) {
+      setCustomError('Expression invalide. Utilisez x comme variable (ex: x^2 + 3*x - 1)');
+      return;
+    }
+
+    // Créer la nouvelle fonction avec intégrale numérique
+    const newFunction: FunctionDef = {
+      name: 'Personnalisée',
+      f: parsedFunc,
+      integral: (a, b) => numericalIntegral(parsedFunc, a, b),
+      formula: `f(x) = ${customExpression}`,
+      integralFormula: '∫f(x)dx ≈ intégrale numérique',
+      custom: true,
+    };
+
+    setFunctions([...functions, newFunction]);
+    setSelectedFunction(functions.length);
+    setCustomExpression('');
+    setCustomError('');
+  };
+
+  // Remove custom function
+  const removeCustomFunction = (index: number) => {
+    const newFunctions = functions.filter((_, i) => i !== index);
+    setFunctions(newFunctions);
+    if (selectedFunction >= index) {
+      setSelectedFunction(Math.max(0, selectedFunction - 1));
     }
   };
 
@@ -228,18 +417,65 @@ export default function IntegralsPage() {
             <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">Fonction</h3>
             <div className="space-y-2">
               {functions.map((f, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setSelectedFunction(idx)}
-                  className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${
-                    selectedFunction === idx
-                      ? 'bg-blue-50 border-blue-300 text-blue-900'
-                      : 'bg-white border-zinc-200 text-zinc-600 hover:border-blue-200'
-                  }`}
-                >
-                  <div className="font-mono text-[10px] font-bold">{f.formula}</div>
-                </button>
+                <div key={idx} className="relative group">
+                  <button
+                    onClick={() => setSelectedFunction(idx)}
+                    className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${
+                      selectedFunction === idx
+                        ? 'bg-blue-50 border-blue-300 text-blue-900'
+                        : 'bg-white border-zinc-200 text-zinc-600 hover:border-blue-200'
+                    }`}
+                  >
+                    <div className="font-mono text-[10px] font-bold">{f.formula}</div>
+                  </button>
+                  {f.custom && (
+                    <button
+                      onClick={() => removeCustomFunction(idx)}
+                      className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center bg-red-100 text-red-600 rounded opacity-0 group-hover:opacity-100 transition-opacity text-xs font-bold hover:bg-red-200"
+                      title="Supprimer"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               ))}
+            </div>
+
+            {/* Add custom function */}
+            <div className="pt-3 border-t border-zinc-200 space-y-2">
+              <h4 className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">
+                Fonction personnalisée
+              </h4>
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={customExpression}
+                  onChange={(e) => setCustomExpression(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      addCustomFunction();
+                    }
+                  }}
+                  placeholder="Ex: x^3 - 2*x"
+                  className="w-full px-3 py-2 text-xs border border-zinc-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
+                />
+                {customError && (
+                  <p className="text-[9px] text-red-600">{customError}</p>
+                )}
+                <button
+                  onClick={addCustomFunction}
+                  className="w-full px-3 py-2 bg-green-50 border-2 border-green-300 text-green-700 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-green-100 transition-all"
+                >
+                  + Ajouter
+                </button>
+                <div className="p-2 bg-blue-50 rounded text-[9px] text-blue-700 leading-relaxed">
+                  <p className="font-bold mb-1">Syntaxe:</p>
+                  <p>• x^2, x**2 ou x² (puissance)</p>
+                  <p>• sin(x), cos(x), tan(x)</p>
+                  <p>• exp(x), ln(x), sqrt(x)</p>
+                  <p>• pi, e (constantes)</p>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -439,9 +675,13 @@ export default function IntegralsPage() {
       <main
         ref={containerRef}
         className="flex-1 relative overflow-hidden bg-[#fefefe]"
+        onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
-        onMouseUp={() => setDraggingBound(null)}
-        onMouseLeave={() => setDraggingBound(null)}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseLeaveCanvas}
+        onWheel={handleWheel}
+        onContextMenu={(e) => e.preventDefault()}
+        style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
       >
         <svg width="100%" height="100%">
           <defs>
@@ -460,29 +700,103 @@ export default function IntegralsPage() {
 
           <rect x="0" y="0" width="100%" height="100%" fill="#fefefe" filter="url(#paperTexture)" />
 
-          {/* Grid */}
-          <g opacity="0.15">
-            {Array.from({ length: 40 }, (_, i) => i - 20).map((i) => (
-              <React.Fragment key={`grid-${i}`}>
-                <line
-                  x1={centerX + i * scale}
-                  y1="0"
-                  x2={centerX + i * scale}
-                  y2={dimensions.height}
-                  stroke="#cbd5e1"
-                  strokeWidth="0.5"
-                />
-                <line
-                  x1="0"
-                  y1={centerY + i * scale}
-                  x2={dimensions.width}
-                  y2={centerY + i * scale}
-                  stroke="#cbd5e1"
-                  strokeWidth="0.5"
-                />
-              </React.Fragment>
-            ))}
-          </g>
+          {/* Graduations dynamiques */}
+          {(() => {
+            // Calculer l'espacement des graduations basé sur le zoom
+            const baseStep = scale < 20 ? 5 : scale < 50 ? 2 : scale < 100 ? 1 : 0.5;
+            const step = baseStep;
+
+            const xMin = Math.floor((-centerX) / scale / step) * step;
+            const xMax = Math.ceil((dimensions.width - centerX) / scale / step) * step;
+            const yMin = Math.floor((-centerY) / scale / step) * step;
+            const yMax = Math.ceil((dimensions.height - centerY) / scale / step) * step;
+
+            const graduations = [];
+
+            // Graduations verticales (axe X)
+            for (let x = xMin; x <= xMax; x += step) {
+              const screenX = toScreen(x, 0).x;
+              if (screenX >= 0 && screenX <= dimensions.width) {
+                const isZero = Math.abs(x) < step / 10;
+                graduations.push(
+                  <g key={`grad-x-${x}`}>
+                    {!isZero && (
+                      <>
+                        <line
+                          x1={screenX}
+                          y1="0"
+                          x2={screenX}
+                          y2={dimensions.height}
+                          stroke="#e5e7eb"
+                          strokeWidth="0.5"
+                          opacity="0.5"
+                        />
+                        <line
+                          x1={screenX}
+                          y1={centerY - 5}
+                          x2={screenX}
+                          y2={centerY + 5}
+                          stroke="#9ca3af"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x={screenX}
+                          y={centerY + 20}
+                          className="text-[10px] fill-zinc-500 font-mono"
+                          textAnchor="middle"
+                        >
+                          {x.toFixed(step < 1 ? 1 : 0)}
+                        </text>
+                      </>
+                    )}
+                  </g>
+                );
+              }
+            }
+
+            // Graduations horizontales (axe Y)
+            for (let y = yMin; y <= yMax; y += step) {
+              const screenY = toScreen(0, y).y;
+              if (screenY >= 0 && screenY <= dimensions.height) {
+                const isZero = Math.abs(y) < step / 10;
+                graduations.push(
+                  <g key={`grad-y-${y}`}>
+                    {!isZero && (
+                      <>
+                        <line
+                          x1="0"
+                          y1={screenY}
+                          x2={dimensions.width}
+                          y2={screenY}
+                          stroke="#e5e7eb"
+                          strokeWidth="0.5"
+                          opacity="0.5"
+                        />
+                        <line
+                          x1={centerX - 5}
+                          y1={screenY}
+                          x2={centerX + 5}
+                          y2={screenY}
+                          stroke="#9ca3af"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x={centerX - 10}
+                          y={screenY + 4}
+                          className="text-[10px] fill-zinc-500 font-mono"
+                          textAnchor="end"
+                        >
+                          {y.toFixed(step < 1 ? 1 : 0)}
+                        </text>
+                      </>
+                    )}
+                  </g>
+                );
+              }
+            }
+
+            return graduations;
+          })()}
 
           {/* Axes */}
           <g>
@@ -534,7 +848,7 @@ export default function IntegralsPage() {
                     strokeWidth={isHovered ? "2" : "1"}
                     onMouseEnter={() => setHoveredRect(i)}
                     onMouseLeave={() => setHoveredRect(null)}
-                    style={{ cursor: 'pointer' }}
+                    style={{ cursor: 'pointer', pointerEvents: isPanning ? 'none' : 'auto' }}
                     className="transition-all duration-150"
                   />
                   {isHovered && (
@@ -566,7 +880,10 @@ export default function IntegralsPage() {
             />
             {/* Drag handle for 'a' */}
             <g
-              onMouseDown={() => setDraggingBound('a')}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                setDraggingBound('a');
+              }}
               style={{ cursor: draggingBound === 'a' ? 'grabbing' : 'grab' }}
             >
               <circle
@@ -603,7 +920,10 @@ export default function IntegralsPage() {
             />
             {/* Drag handle for 'b' */}
             <g
-              onMouseDown={() => setDraggingBound('b')}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                setDraggingBound('b');
+              }}
               style={{ cursor: draggingBound === 'b' ? 'grabbing' : 'grab' }}
             >
               <circle
@@ -636,6 +956,7 @@ export default function IntegralsPage() {
               strokeWidth="3"
               fill="none"
               strokeLinecap="round"
+              style={{ pointerEvents: 'none' }}
             />
           )}
 
@@ -678,6 +999,24 @@ export default function IntegralsPage() {
           </div>
         </div>
 
+        {/* Zoom Indicator & Reset */}
+        <div className="absolute bottom-6 left-6 bg-white/90 backdrop-blur-sm border border-zinc-200 rounded-lg px-3 py-2 flex items-center gap-3">
+          <div className="text-[10px] font-mono text-zinc-500">
+            Zoom: {Math.round((scale / 50) * 100)}%
+          </div>
+          <button
+            onClick={() => {
+              setScale(50);
+              setPanX(0);
+              setPanY(0);
+            }}
+            className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-600 transition-colors"
+            title="Réinitialiser le zoom et la position"
+          >
+            ↺ Reset
+          </button>
+        </div>
+
         {/* Tips */}
         <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-blue-50/90 backdrop-blur-sm border border-blue-200 rounded-lg px-4 py-2 space-y-1">
           <p className="text-[10px] text-blue-700">
@@ -688,6 +1027,9 @@ export default function IntegralsPage() {
           </p>
           <p className="text-[10px] text-zinc-600">
             🖱️ Survolez un rectangle pour voir sa contribution
+          </p>
+          <p className="text-[10px] text-purple-700">
+            🔍 Molette = Zoom | Clic + Glisser = Déplacer
           </p>
         </div>
       </main>

@@ -12,6 +12,8 @@ export default function ProbabilityLayout({
     { name: 'Distribution Normale', path: '/math/probability/normal-distribution' },
     { name: 'Théorème de Bayes', path: '/math/probability/bayes' },
     { name: 'Théorème Central Limite', path: '/math/probability/central-limit' },
+    { name: 'Paradoxe des Anniversaires', path: '/math/probability/birthday-paradox' },
+    { name: 'Méthode Monte Carlo', path: '/math/probability/monte-carlo' },
   ];
 
   return (

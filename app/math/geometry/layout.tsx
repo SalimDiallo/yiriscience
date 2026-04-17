@@ -12,6 +12,8 @@ export default function GeometryLayout({
     { name: 'Cercles et π', path: '/math/geometry/circles' },
     { name: 'Triangles', path: '/math/geometry/triangles' },
     { name: 'Transformations Géométriques', path: '/math/geometry/transformations' },
+    { name: 'Polygones Réguliers', path: '/math/geometry/polygons' },
+    { name: 'Géométrie Fractale', path: '/math/geometry/fractals' },
   ];
 
   return (

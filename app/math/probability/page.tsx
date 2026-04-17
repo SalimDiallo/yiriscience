@@ -31,6 +31,20 @@ const experiences = [
     path: '/math/probability/central-limit',
     code: 'T',
   },
+  {
+    id: 'birthday-paradox',
+    title: 'Paradoxe des Anniversaires',
+    description: 'Probabilité de coïncidences : pourquoi 23 personnes suffisent pour 50% de chances.',
+    path: '/math/probability/birthday-paradox',
+    code: 'P',
+  },
+  {
+    id: 'monte-carlo',
+    title: 'Méthode Monte Carlo',
+    description: 'Estimation de π par simulation aléatoire et échantillonnage statistique.',
+    path: '/math/probability/monte-carlo',
+    code: 'M',
+  },
 ];
 
 export default function ProbabilityOverviewPage() {

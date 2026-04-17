@@ -31,6 +31,20 @@ const experiences = [
     path: '/math/geometry/transformations',
     code: 'G',
   },
+  {
+    id: 'polygons',
+    title: 'Polygones Réguliers',
+    description: 'Propriétés des polygones réguliers : angles, périmètre, aire et cercles associés.',
+    path: '/math/geometry/polygons',
+    code: 'R',
+  },
+  {
+    id: 'fractals',
+    title: 'Géométrie Fractale',
+    description: 'Auto-similarité et dimension fractale : Sierpiński, Koch et arbres fractals.',
+    path: '/math/geometry/fractals',
+    code: 'F',
+  },
 ];
 
 export default function GeometryOverviewPage() {

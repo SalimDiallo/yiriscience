@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
+import { Clock, Settings, Eye, RotateCcw, Play, Pause } from 'lucide-react';
 
 type TracePoint = { x: number; y: number; };
 
@@ -98,11 +99,11 @@ export default function PendulumPage() {
           <p className="text-[10px] text-zinc-400 uppercase tracking-widest font-bold">Expérience M3</p>
         </div>
         <div className="flex-1 overflow-y-auto p-6 space-y-8">
-          <CollapsibleSection title="Oscillations" icon="⏳" defaultOpen={true}>
+          <CollapsibleSection title="Oscillations" icon={Clock} defaultOpen={true}>
             <FormulaBox variant="highlight" title="Période (petits angles)">T = 2π√(L/g)</FormulaBox>
           </CollapsibleSection>
           <section className="space-y-4">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Paramètres</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Paramètres</h3>
             <div className="space-y-6">
               <div>
                 <label className="text-xs font-medium text-zinc-700 flex justify-between">Longueur L <span className="text-[#005088]">{length.toFixed(1)}m</span></label>
@@ -124,7 +125,7 @@ export default function PendulumPage() {
           </section>
 
           <section className="space-y-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Affichage</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Affichage</h3>
             <div className="space-y-2">
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input type="checkbox" checked={showTrace} onChange={(e) => setShowTrace(e.target.checked)} className="rounded" />
@@ -142,11 +143,26 @@ export default function PendulumPage() {
           </section>
 
           <div className="space-y-2">
-            <button onClick={() => setIsPlaying(!isPlaying)} className={`w-full py-3 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${isPlaying ? 'bg-red-500 text-white' : 'bg-[#005088] text-white'}`}>
-              {isPlaying ? '⏸ Pause' : '▶ Démarrer'}
+            <button
+              onClick={() => setIsPlaying(!isPlaying)}
+              className="w-full py-3 rounded-lg text-xs font-bold uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer"
+              style={{
+                backgroundColor: isPlaying ? 'var(--color-destructive)' : 'var(--color-accent)',
+                color: 'var(--color-on-primary)',
+                transition: 'all var(--transition-base) ease'
+              }}
+            >
+              {isPlaying ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Démarrer</>}
             </button>
-            <button onClick={resetSim} className="w-full py-2 text-xs font-bold text-zinc-400 uppercase tracking-widest hover:text-zinc-900 transition-colors">
-              ↺ Réinitialiser
+            <button
+              onClick={resetSim}
+              className="w-full py-2 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
+              style={{
+                color: 'var(--color-primary)',
+                transition: 'all var(--transition-base) ease'
+              }}
+            >
+              <RotateCcw size={14} /> Réinitialiser
             </button>
           </div>
         </div>

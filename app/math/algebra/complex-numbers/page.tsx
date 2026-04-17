@@ -4,6 +4,7 @@ import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, Plus, RotateCw, ArrowLeftRight } from 'lucide-react';
 
 export default function ComplexNumbersPage() {
   // --- ÉTAT DU CANVAS ---
@@ -175,7 +176,7 @@ export default function ComplexNumbersPage() {
           <div className="flex-1 overflow-y-auto py-4 px-5 space-y-5">
 
             {/* Section pédagogique */}
-            <CollapsibleSection title="Comprendre les nombres complexes" icon="📖">
+            <CollapsibleSection title="Comprendre les nombres complexes" icon={BookOpen}>
               <p className="mb-2">
                 Un <strong>nombre complexe</strong> s'écrit <span className="font-mono">z = x + yi</span> où :
               </p>
@@ -210,7 +211,7 @@ export default function ComplexNumbersPage() {
               <GuidedExample
                 title="Addition de vecteurs"
                 description="Voir comment l'addition forme un parallélogramme"
-                icon="➕"
+                icon={Plus}
                 onActivate={() => {
                   setOperation('addition');
                   setZ1({ x: 2, y: 1, visible: true, color: '#2563eb' });
@@ -221,7 +222,7 @@ export default function ComplexNumbersPage() {
               <GuidedExample
                 title="Rotation par multiplication"
                 description="Multiplier par i fait tourner de 90°"
-                icon="🔄"
+                icon={RotateCw}
                 onActivate={() => {
                   setOperation('multiplication');
                   setZ1({ x: 2, y: 0, visible: true, color: '#2563eb' });
@@ -232,7 +233,7 @@ export default function ComplexNumbersPage() {
               <GuidedExample
                 title="Homothétie"
                 description="Multiplier par un réel change la taille"
-                icon="↔️"
+                icon={ArrowLeftRight}
                 onActivate={() => {
                   setOperation('multiplication');
                   setZ1({ x: 1, y: 1, visible: true, color: '#2563eb' });

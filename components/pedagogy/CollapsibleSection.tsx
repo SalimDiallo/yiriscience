@@ -1,46 +1,51 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ChevronDown, LucideIcon } from 'lucide-react';
 
 interface CollapsibleSectionProps {
   title: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
-  icon?: string;
+  icon?: LucideIcon;
 }
 
 export default function CollapsibleSection({
   title,
   children,
   defaultOpen = false,
-  icon = "📖"
+  icon: Icon
 }: CollapsibleSectionProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border border-zinc-200 rounded-lg overflow-hidden bg-white">
+    <div className="border rounded-lg overflow-hidden bg-white" style={{ borderColor: 'var(--color-border)' }}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-3 flex items-center justify-between bg-zinc-50 hover:bg-zinc-100 transition-colors"
+        className="w-full px-4 py-3 flex items-center justify-between hover:bg-opacity-80 cursor-pointer"
+        style={{
+          backgroundColor: 'var(--color-muted)',
+          transition: 'all var(--transition-base) ease'
+        }}
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm">{icon}</span>
-          <span className="text-xs font-bold uppercase tracking-wider text-zinc-700">
+          {Icon && <Icon size={16} style={{ color: 'var(--color-primary)' }} />}
+          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-foreground)' }}>
             {title}
           </span>
         </div>
-        <svg
-          className={`w-4 h-4 text-zinc-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <ChevronDown
+          size={16}
+          style={{
+            color: 'var(--color-primary)',
+            transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+            transition: 'transform var(--transition-base) ease'
+          }}
+        />
       </button>
 
       {isOpen && (
-        <div className="px-4 py-3 text-xs text-zinc-600 leading-relaxed space-y-2">
+        <div className="px-4 py-3 text-xs leading-relaxed space-y-2" style={{ color: 'var(--color-foreground)' }}>
           {children}
         </div>
       )}

@@ -1,39 +1,48 @@
 'use client';
 
 import React from 'react';
+import { Play, LucideIcon } from 'lucide-react';
 
 interface GuidedExampleProps {
   title: string;
   description: string;
   onActivate: () => void;
-  icon?: string;
+  icon?: LucideIcon;
 }
 
 export default function GuidedExample({
   title,
   description,
   onActivate,
-  icon = "▶️"
+  icon: Icon = Play
 }: GuidedExampleProps) {
   return (
     <button
       onClick={onActivate}
-      className="w-full text-left p-3 bg-white border border-zinc-200 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-all group"
+      className="w-full text-left p-3 bg-white rounded-lg cursor-pointer group"
+      style={{
+        border: '1px solid var(--color-border)',
+        transition: 'all var(--transition-base) ease'
+      }}
     >
       <div className="flex items-start gap-3">
-        <span className="text-lg flex-shrink-0 group-hover:scale-110 transition-transform">
-          {icon}
+        <span className="flex-shrink-0 group-hover:scale-110" style={{ transition: 'transform var(--transition-base) ease' }}>
+          <Icon size={18} style={{ color: 'var(--color-accent)' }} />
         </span>
         <div className="flex-1 min-w-0">
-          <div className="text-xs font-bold text-zinc-900 mb-1">
+          <div className="text-xs font-bold mb-1" style={{ color: 'var(--color-foreground)' }}>
             {title}
           </div>
-          <div className="text-[10px] text-zinc-500 leading-relaxed">
+          <div className="text-[10px] leading-relaxed" style={{ color: 'var(--color-foreground)', opacity: 0.6 }}>
             {description}
           </div>
         </div>
         <svg
-          className="w-4 h-4 text-zinc-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all flex-shrink-0"
+          className="w-4 h-4 flex-shrink-0 group-hover:translate-x-1"
+          style={{
+            color: 'var(--color-primary)',
+            transition: 'all var(--transition-base) ease'
+          }}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"

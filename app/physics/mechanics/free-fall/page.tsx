@@ -3,6 +3,7 @@
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { RotateCcw, Play, Pause, FileText, Scale } from 'lucide-react';
 
 type ObjectType = 'lead' | 'wood' | 'feather';
 
@@ -110,7 +111,7 @@ export default function AdvancedFreeFall() {
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
-          <CollapsibleSection title="Configuration des Objets" icon="⚖️" defaultOpen={true}>
+          <CollapsibleSection title="Configuration des Objets" icon={Scale} defaultOpen={true}>
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="text-[9px] font-bold text-zinc-400 uppercase">Objet A (Primaire)</label>
@@ -161,13 +162,30 @@ export default function AdvancedFreeFall() {
                <div className="flex justify-between text-[9px] font-bold text-zinc-400 uppercase"><span>Vitesse Temps</span><span>x{timeScale.toFixed(1)}</span></div>
                <input type="range" min="0.1" max="1" step="0.1" value={timeScale} onChange={e => setTimeScale(Number(e.target.value))} className="w-full h-1 accent-[#005088]" />
              </div>
-             <button onClick={() => setIsPaused(!isPaused)} className={`w-full py-3 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${isPaused ? 'bg-[#005088] text-white shadow-lg' : 'bg-red-500 text-white'}`}>
-                {isPaused ? '▶ Démarrer' : '⏸ Pause'}
+             <button
+               onClick={() => setIsPaused(!isPaused)}
+               className="w-full py-3 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer"
+               style={{
+                 backgroundColor: isPaused ? 'var(--color-accent)' : 'var(--color-destructive)',
+                 color: 'var(--color-on-primary)',
+                 transition: 'all var(--transition-base) ease'
+               }}
+             >
+                {isPaused ? <><Play size={14} /> Démarrer</> : <><Pause size={14} /> Pause</>}
              </button>
-             <button onClick={reset} className="w-full py-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest hover:text-zinc-900 transition-colors">↺ Réinitialiser</button>
+             <button
+               onClick={reset}
+               className="w-full py-2 text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
+               style={{
+                 color: 'var(--color-primary)',
+                 transition: 'all var(--transition-base) ease'
+               }}
+             >
+               <RotateCcw size={14} /> Réinitialiser
+             </button>
           </section>
 
-          <CollapsibleSection title="Rapport de Physique" icon="📋" defaultOpen={false}>
+          <CollapsibleSection title="Rapport de Physique" icon={FileText} defaultOpen={false}>
              <div className="text-[10px] text-zinc-500 leading-relaxed space-y-2">
                 <p><span className="font-bold text-zinc-800 underline">Effet de l'air :</span> Sur {env.name}, la densité est de {env.density} kg/m³. Plus la densité est élevée, plus la <span className="italic">vitesse limite</span> est atteinte rapidement.</p>
                 <FormulaBox variant="subtle" title="Force de Traînée">Fd = ½ ρ v² Cd A</FormulaBox>

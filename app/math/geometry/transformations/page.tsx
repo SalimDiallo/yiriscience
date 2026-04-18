@@ -5,12 +5,15 @@ import GuidedExample from '@/components/pedagogy/GuidedExample';
 import {
     ArrowLeft,
     BookOpen,
+    Calculator,
     FlipHorizontal,
+    Lightbulb,
     Maximize2,
     Move,
     Plus,
     RotateCw,
-    Trash2
+    Trash2,
+    Target
 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useMemo, useState } from 'react';
@@ -690,12 +693,52 @@ export default function GeometricTransformationsPage() {
                       strokeWidth="0.5"
                     />
                   </pattern>
+                  <marker id="arrowAxisX" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#6B7280" />
+                  </marker>
+                  <marker id="arrowAxisY" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#6B7280" />
+                  </marker>
                 </defs>
                 <rect x="-250" y="-200" width="500" height="400" fill="url(#grid)" />
 
-                {/* Axes */}
-                <line x1="-250" y1="0" x2="250" y2="0" stroke="#9CA3AF" strokeWidth="1" />
-                <line x1="0" y1="-200" x2="0" y2="200" stroke="#9CA3AF" strokeWidth="1" />
+                {/* Axes avec flèches et labels */}
+                <line
+                  x1="-250" y1="0" x2="250" y2="0"
+                  stroke="#6B7280" strokeWidth="2"
+                  markerEnd="url(#arrowAxisX)"
+                />
+                <line
+                  x1="0" y1="200" x2="0" y2="-200"
+                  stroke="#6B7280" strokeWidth="2"
+                  markerEnd="url(#arrowAxisY)"
+                />
+
+                {/* Labels des axes */}
+                <text x="235" y="15" fontSize="14" fontWeight="bold" fill="#374151">x</text>
+                <text x="10" y="-185" fontSize="14" fontWeight="bold" fill="#374151">y</text>
+
+                {/* Marqueurs numériques sur les axes */}
+                {[-200, -100, 100, 200].map(x => (
+                  <g key={`x-${x}`}>
+                    <line x1={x} y1="-3" x2={x} y2="3" stroke="#6B7280" strokeWidth="1" />
+                    <text x={x} y="18" fontSize="10" fill="#6B7280" textAnchor="middle" fontFamily="monospace">
+                      {x}
+                    </text>
+                  </g>
+                ))}
+                {[-150, -50, 50, 150].map(y => (
+                  <g key={`y-${y}`}>
+                    <line x1="-3" y1={-y} x2="3" y2={-y} stroke="#6B7280" strokeWidth="1" />
+                    <text x="-15" y={-y + 4} fontSize="10" fill="#6B7280" textAnchor="end" fontFamily="monospace">
+                      {y}
+                    </text>
+                  </g>
+                ))}
+
+                {/* Origin label */}
+                <circle cx="0" cy="0" r="3" fill="#374151" />
+                <text x="8" y="-8" fontSize="11" fontWeight="bold" fill="#374151">O</text>
 
                 {/* Original shape (light) */}
                 <path
@@ -705,6 +748,23 @@ export default function GeometricTransformationsPage() {
                   strokeWidth="2"
                   opacity="0.4"
                 />
+
+                {/* Labels des sommets de la forme originale */}
+                {transformations.length === 0 && originalShapes[shapeType].map((point, index) => (
+                  <g key={`orig-vertex-${index}`}>
+                    <circle cx={point.x} cy={point.y} r="3" fill="#9CA3AF" opacity="0.6" />
+                    <text
+                      x={point.x + (point.x > 0 ? 12 : -12)}
+                      y={point.y + (point.y < 0 ? -8 : 12)}
+                      fontSize="9"
+                      fill="#6B7280"
+                      fontFamily="monospace"
+                      textAnchor={point.x > 0 ? "start" : "end"}
+                    >
+                      ({Math.round(point.x)}, {Math.round(point.y)})
+                    </text>
+                  </g>
+                ))}
 
                 {/* Transformation axes/lines */}
                 {transformations.map((transform) => {
@@ -749,15 +809,42 @@ export default function GeometricTransformationsPage() {
                   strokeWidth="2.5"
                 />
 
-                {/* Vertices of transformed shape */}
+                {/* Vertices of transformed shape with coordinates */}
                 {transformedShape.map((point, index) => (
-                  <circle
-                    key={index}
-                    cx={point.x}
-                    cy={point.y}
-                    r="4"
-                    fill="var(--color-accent)"
-                  />
+                  <g key={`trans-vertex-${index}`}>
+                    <circle
+                      cx={point.x}
+                      cy={point.y}
+                      r="4.5"
+                      fill="var(--color-accent)"
+                    />
+                    {transformations.length > 0 && (
+                      <>
+                        {/* Background box for better readability */}
+                        <rect
+                          x={point.x + (point.x > 0 || point.x > -50 ? 8 : -68)}
+                          y={point.y + (point.y < 0 ? -18 : 4)}
+                          width="60"
+                          height="16"
+                          rx="3"
+                          fill="white"
+                          stroke="var(--color-accent)"
+                          strokeWidth="1"
+                          opacity="0.95"
+                        />
+                        <text
+                          x={point.x + (point.x > 0 || point.x > -50 ? 12 : -64)}
+                          y={point.y + (point.y < 0 ? -7 : 15)}
+                          fontSize="9"
+                          fill="var(--color-accent)"
+                          fontFamily="monospace"
+                          fontWeight="bold"
+                        >
+                          ({Math.round(point.x)}, {Math.round(point.y)})
+                        </text>
+                      </>
+                    )}
+                  </g>
                 ))}
               </svg>
             </div>
@@ -830,7 +917,220 @@ export default function GeometricTransformationsPage() {
                 </div>
               </CollapsibleSection>
 
-              <CollapsibleSection title="Exemples guidés" icon={BookOpen} defaultOpen={false}>
+              <CollapsibleSection title="Formules matricielles" icon={Calculator} defaultOpen={false}>
+                <div style={{
+                  lineHeight: 1.7,
+                  fontSize: '0.9rem',
+                  color: 'var(--color-foreground)'
+                }}>
+                  <p style={{ marginTop: 0, fontSize: '0.95rem' }}>
+                    Chaque transformation peut être représentée par une <strong>matrice</strong> ou un système d'équations.
+                  </p>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)', marginTop: 'var(--space-lg)' }}>
+                    {/* Translation */}
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#1E40AF',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-xs)'
+                      }}>
+                        <Move size={16} />
+                        Translation
+                      </h4>
+                      <div style={{ fontFamily: 'var(--font-fira-code)', fontSize: '0.85rem', marginBottom: 'var(--space-xs)' }}>
+                        x' = x + dx
+                      </div>
+                      <div style={{ fontFamily: 'var(--font-fira-code)', fontSize: '0.85rem' }}>
+                        y' = y + dy
+                      </div>
+                      <p style={{ marginTop: 'var(--space-sm)', marginBottom: 0, fontSize: '0.85rem', color: '#1E40AF' }}>
+                        (dx, dy) = vecteur de translation
+                      </p>
+                    </div>
+
+                    {/* Rotation */}
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#F0FDF4',
+                      border: '1px solid #BBF7D0',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#15803D',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-xs)'
+                      }}>
+                        <RotateCw size={16} />
+                        Rotation (centre origine)
+                      </h4>
+                      <div style={{ fontFamily: 'var(--font-fira-code)', fontSize: '0.85rem', marginBottom: 'var(--space-xs)' }}>
+                        x' = x·cos(θ) - y·sin(θ)
+                      </div>
+                      <div style={{ fontFamily: 'var(--font-fira-code)', fontSize: '0.85rem' }}>
+                        y' = x·sin(θ) + y·cos(θ)
+                      </div>
+                      <p style={{ marginTop: 'var(--space-sm)', marginBottom: 0, fontSize: '0.85rem', color: '#15803D' }}>
+                        θ = angle de rotation (en radians ou degrés)
+                      </p>
+                    </div>
+
+                    {/* Homothétie */}
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FEF3C7',
+                      border: '1px solid #FDE68A',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#92400E',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-xs)'
+                      }}>
+                        <Maximize2 size={16} />
+                        Homothétie (centre origine)
+                      </h4>
+                      <div style={{ fontFamily: 'var(--font-fira-code)', fontSize: '0.85rem', marginBottom: 'var(--space-xs)' }}>
+                        x' = kx · x
+                      </div>
+                      <div style={{ fontFamily: 'var(--font-fira-code)', fontSize: '0.85rem' }}>
+                        y' = ky · y
+                      </div>
+                      <p style={{ marginTop: 'var(--space-sm)', marginBottom: 0, fontSize: '0.85rem', color: '#92400E' }}>
+                        kx, ky = facteurs d'échelle (si kx = ky : homothétie isotrope)
+                      </p>
+                    </div>
+
+                    {/* Réflexion */}
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FDF2F8',
+                      border: '1px solid #FBCFE8',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#9F1239',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-xs)'
+                      }}>
+                        <FlipHorizontal size={16} />
+                        Réflexion
+                      </h4>
+                      <div style={{ marginBottom: 'var(--space-sm)' }}>
+                        <strong>Axe X:</strong>
+                        <div style={{ fontFamily: 'var(--font-fira-code)', fontSize: '0.85rem' }}>
+                          x' = x, y' = -y
+                        </div>
+                      </div>
+                      <div>
+                        <strong>Axe Y:</strong>
+                        <div style={{ fontFamily: 'var(--font-fira-code)', fontSize: '0.85rem' }}>
+                          x' = -x, y' = y
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CollapsibleSection>
+
+              <CollapsibleSection title="Propriétés et invariants" icon={Lightbulb} defaultOpen={false}>
+                <div style={{
+                  lineHeight: 1.7,
+                  fontSize: '0.9rem',
+                  color: 'var(--color-foreground)'
+                }}>
+                  <p style={{ marginTop: 0 }}>
+                    Chaque transformation préserve certaines propriétés géométriques (appelées <strong>invariants</strong>).
+                  </p>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)', marginTop: 'var(--space-md)' }}>
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid var(--color-primary)'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>Translation</div>
+                      <ul style={{ margin: 0, paddingLeft: 'var(--space-lg)', fontSize: '0.85rem' }}>
+                        <li>Préserve : distances, angles, parallélisme, aire</li>
+                        <li>Type : isométrie directe</li>
+                        <li>Inverse : translation de vecteur opposé</li>
+                      </ul>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid var(--color-accent)'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>Rotation</div>
+                      <ul style={{ margin: 0, paddingLeft: 'var(--space-lg)', fontSize: '0.85rem' }}>
+                        <li>Préserve : distances, angles, aire, orientation</li>
+                        <li>Type : isométrie directe</li>
+                        <li>Point fixe : le centre de rotation</li>
+                        <li>Inverse : rotation d'angle opposé</li>
+                      </ul>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid #F59E0B'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>Homothétie</div>
+                      <ul style={{ margin: 0, paddingLeft: 'var(--space-lg)', fontSize: '0.85rem' }}>
+                        <li>Préserve : angles, parallélisme, rapports de distances</li>
+                        <li>Modifie : distances (× facteur k), aire (× k²)</li>
+                        <li>Point fixe : le centre d'homothétie</li>
+                      </ul>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid #EC4899'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>Réflexion</div>
+                      <ul style={{ margin: 0, paddingLeft: 'var(--space-lg)', fontSize: '0.85rem' }}>
+                        <li>Préserve : distances, angles, aire</li>
+                        <li>Inverse : l'orientation (transformation indirecte)</li>
+                        <li>Type : isométrie indirecte</li>
+                        <li>Points fixes : tous les points sur l'axe de réflexion</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </CollapsibleSection>
+
+              <CollapsibleSection title="Exemples guidés" icon={Target} defaultOpen={false}>
                 <div style={{
                   display: 'flex',
                   flexDirection: 'column',

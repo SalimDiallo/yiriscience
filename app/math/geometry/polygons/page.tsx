@@ -5,8 +5,12 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   BookOpen,
+  Calculator,
+  Circle,
+  Lightbulb,
   Play,
-  Circle
+  Ruler,
+  Target
 } from 'lucide-react';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
@@ -475,11 +479,46 @@ export default function RegularPolygonsPage() {
                   <pattern id="grid-polygon" width="20" height="20" patternUnits="userSpaceOnUse">
                     <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#F3F4F6" strokeWidth="0.5" />
                   </pattern>
+                  <marker id="arrowX-poly" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#6B7280" />
+                  </marker>
+                  <marker id="arrowY-poly" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+                    <path d="M0,0 L0,6 L8,3 z" fill="#6B7280" />
+                  </marker>
                 </defs>
                 <rect x="0" y="0" width="500" height="500" fill="url(#grid-polygon)" />
 
-                {/* Center point */}
-                <circle cx="250" cy="250" r="3" fill="var(--color-foreground)" />
+                {/* Axes avec flèches */}
+                <line x1="20" y1="250" x2="480" y2="250" stroke="#9CA3AF" strokeWidth="1.5" markerEnd="url(#arrowX-poly)" opacity="0.6" />
+                <line x1="250" y1="480" x2="250" y2="20" stroke="#9CA3AF" strokeWidth="1.5" markerEnd="url(#arrowY-poly)" opacity="0.6" />
+
+                {/* Labels des axes */}
+                <text x="465" y="240" fontSize="12" fontWeight="bold" fill="#6B7280">x</text>
+                <text x="260" y="30" fontSize="12" fontWeight="bold" fill="#6B7280">y</text>
+
+                {/* Marqueurs sur les axes */}
+                {[100, 200, 300, 400].map(x => x !== 250 && (
+                  <g key={`x-mark-${x}`}>
+                    <line x1={x} y1="248" x2={x} y2="252" stroke="#9CA3AF" strokeWidth="1" />
+                    <text x={x} y="265" fontSize="9" fill="#9CA3AF" textAnchor="middle" fontFamily="monospace">
+                      {x - 250}
+                    </text>
+                  </g>
+                ))}
+                {[100, 200, 300, 400].map(y => y !== 250 && (
+                  <g key={`y-mark-${y}`}>
+                    <line x1="248" y1={y} x2="252" y2={y} stroke="#9CA3AF" strokeWidth="1" />
+                    <text x="235" y={y + 3} fontSize="9" fill="#9CA3AF" textAnchor="end" fontFamily="monospace">
+                      {250 - y}
+                    </text>
+                  </g>
+                ))}
+
+                {/* Center point with label */}
+                <circle cx="250" cy="250" r="4" fill="var(--color-foreground)" />
+                <text x="260" y="240" fontSize="10" fontWeight="bold" fill="var(--color-foreground)">
+                  O (0, 0)
+                </text>
 
                 {/* Circumcircle */}
                 {showCircumcircle && (
@@ -534,28 +573,59 @@ export default function RegularPolygonsPage() {
                   strokeWidth="3"
                 />
 
-                {/* Vertices */}
-                {vertices.map((vertex, index) => (
-                  <g key={index}>
-                    <circle
-                      cx={vertex.x}
-                      cy={vertex.y}
-                      r="5"
-                      fill="var(--color-primary)"
-                    />
-                    <text
-                      x={vertex.x}
-                      y={vertex.y - 15}
-                      textAnchor="middle"
-                      fontSize="14"
-                      fontWeight="600"
-                      fill="var(--color-foreground)"
-                      fontFamily="var(--font-fira-code)"
-                    >
-                      {index}
-                    </text>
-                  </g>
-                ))}
+                {/* Vertices with coordinates */}
+                {vertices.map((vertex, index) => {
+                  const coordX = Math.round(vertex.x - 250);
+                  const coordY = Math.round(250 - vertex.y);
+                  const offsetX = vertex.x > 250 ? 10 : vertex.x < 250 ? -10 : 0;
+                  const offsetY = vertex.y < 250 ? -15 : vertex.y > 250 ? 15 : -15;
+
+                  return (
+                    <g key={index}>
+                      <circle
+                        cx={vertex.x}
+                        cy={vertex.y}
+                        r="5"
+                        fill="var(--color-primary)"
+                      />
+                      {/* Vertex number */}
+                      <text
+                        x={vertex.x}
+                        y={vertex.y - 25}
+                        textAnchor="middle"
+                        fontSize="13"
+                        fontWeight="700"
+                        fill="var(--color-primary)"
+                        fontFamily="var(--font-fira-code)"
+                      >
+                        V{index}
+                      </text>
+                      {/* Coordinates */}
+                      <rect
+                        x={vertex.x + offsetX + (offsetX > 0 ? 0 : offsetX < 0 ? -60 : -30)}
+                        y={vertex.y + offsetY - 7}
+                        width="60"
+                        height="14"
+                        rx="2"
+                        fill="white"
+                        stroke="var(--color-primary)"
+                        strokeWidth="1"
+                        opacity="0.95"
+                      />
+                      <text
+                        x={vertex.x + offsetX + (offsetX > 0 ? 30 : offsetX < 0 ? -30 : 0)}
+                        y={vertex.y + offsetY + 3}
+                        textAnchor="middle"
+                        fontSize="8"
+                        fill="var(--color-primary)"
+                        fontFamily="monospace"
+                        fontWeight="600"
+                      >
+                        ({coordX}, {coordY})
+                      </text>
+                    </g>
+                  );
+                })}
 
                 {/* Angles */}
                 {showAngles && vertices.map((vertex, index) => {
@@ -714,7 +784,269 @@ export default function RegularPolygonsPage() {
                 </div>
               </CollapsibleSection>
 
-              <CollapsibleSection title="Exemples guidés" icon={BookOpen} defaultOpen={false}>
+              <CollapsibleSection title="Relations trigonométriques" icon={Calculator} defaultOpen={false}>
+                <div style={{
+                  lineHeight: 1.7,
+                  fontSize: '0.9rem',
+                  color: 'var(--color-foreground)'
+                }}>
+                  <p style={{ marginTop: 0 }}>
+                    Les dimensions d'un polygone régulier sont liées par des <strong>relations trigonométriques</strong>.
+                  </p>
+
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-md)',
+                    marginTop: 'var(--space-md)'
+                  }}>
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#1E40AF'
+                      }}>
+                        Longueur du côté
+                      </h4>
+                      <div style={{
+                        fontFamily: 'var(--font-fira-code)',
+                        fontSize: '0.85rem',
+                        marginBottom: 'var(--space-xs)'
+                      }}>
+                        c = 2R × sin(π/n)
+                      </div>
+                      <p style={{ marginTop: 'var(--space-xs)', marginBottom: 0, fontSize: '0.85rem', color: '#1E40AF' }}>
+                        où R = rayon du cercle circonscrit, n = nombre de côtés
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#F0FDF4',
+                      border: '1px solid #BBF7D0',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#15803D'
+                      }}>
+                        Apothème
+                      </h4>
+                      <div style={{
+                        fontFamily: 'var(--font-fira-code)',
+                        fontSize: '0.85rem',
+                        marginBottom: 'var(--space-xs)'
+                      }}>
+                        a = R × cos(π/n)
+                      </div>
+                      <p style={{ marginTop: 'var(--space-xs)', marginBottom: 0, fontSize: '0.85rem', color: '#15803D' }}>
+                        L'apothème est la distance du centre au milieu d'un côté
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FEF3C7',
+                      border: '1px solid #FDE68A',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#92400E'
+                      }}>
+                        Aire
+                      </h4>
+                      <div style={{
+                        fontFamily: 'var(--font-fira-code)',
+                        fontSize: '0.85rem',
+                        lineHeight: 1.8
+                      }}>
+                        <div>A = (1/2) × périmètre × apothème</div>
+                        <div>A = (n × c × a) / 2</div>
+                        <div>A = (n × R² × sin(2π/n)) / 2</div>
+                      </div>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FDF2F8',
+                      border: '1px solid #FBCFE8',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#9F1239'
+                      }}>
+                        Relation apothème-côté
+                      </h4>
+                      <div style={{
+                        fontFamily: 'var(--font-fira-code)',
+                        fontSize: '0.85rem'
+                      }}>
+                        a = c / (2 × tan(π/n))
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CollapsibleSection>
+
+              <CollapsibleSection title="Propriétés de symétrie" icon={Lightbulb} defaultOpen={false}>
+                <div style={{
+                  lineHeight: 1.7,
+                  fontSize: '0.9rem',
+                  color: 'var(--color-foreground)'
+                }}>
+                  <p style={{ marginTop: 0 }}>
+                    Les polygones réguliers possèdent une <strong>symétrie remarquable</strong>.
+                  </p>
+
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-md)',
+                    marginTop: 'var(--space-md)'
+                  }}>
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid var(--color-primary)'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>
+                        Symétries axiales
+                      </div>
+                      <ul style={{ margin: 0, paddingLeft: 'var(--space-lg)', fontSize: '0.85rem' }}>
+                        <li>Si n est impair : n axes de symétrie (passant par un sommet et le milieu du côté opposé)</li>
+                        <li>Si n est pair : n axes de symétrie (n/2 passant par des sommets opposés, n/2 par des milieux de côtés)</li>
+                      </ul>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid var(--color-accent)'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>
+                        Symétrie de rotation
+                      </div>
+                      <ul style={{ margin: 0, paddingLeft: 'var(--space-lg)', fontSize: '0.85rem' }}>
+                        <li>Centre de symétrie : le centre du polygone</li>
+                        <li>Angles de rotation : multiples de 360°/n</li>
+                        <li>Ordre de symétrie : n (le polygone coïncide avec lui-même n fois en tournant de 360°)</li>
+                      </ul>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid #F59E0B'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>
+                        Groupe de symétrie
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem' }}>
+                        Le groupe diédral D<sub>n</sub> contient 2n symétries : n rotations et n réflexions.
+                        C'est un concept fondamental en théorie des groupes.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CollapsibleSection>
+
+              <CollapsibleSection title="Applications pratiques" icon={Ruler} defaultOpen={false}>
+                <div style={{
+                  lineHeight: 1.7,
+                  fontSize: '0.9rem',
+                  color: 'var(--color-foreground)'
+                }}>
+                  <p style={{ marginTop: 0 }}>
+                    Les polygones réguliers apparaissent dans de nombreux domaines.
+                  </p>
+
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-sm)',
+                    marginTop: 'var(--space-md)'
+                  }}>
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#1E40AF', marginBottom: 'var(--space-xs)' }}>
+                        • Architecture et construction
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#1E40AF' }}>
+                        Tours, dômes, pavillons octogonaux. L'hexagone est optimal pour paver le plan (alvéoles).
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#F0FDF4',
+                      border: '1px solid #BBF7D0',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#15803D', marginBottom: 'var(--space-xs)' }}>
+                        • Nature et biologie
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#15803D' }}>
+                        Cristaux (hexagones), flocons de neige, structure cellulaire (hexagones).
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FEF3C7',
+                      border: '1px solid #FDE68A',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#92400E', marginBottom: 'var(--space-xs)' }}>
+                        • Design et symboles
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#92400E' }}>
+                        Panneaux STOP (octogone), logos, art islamique, rosaces.
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FDF2F8',
+                      border: '1px solid #FBCFE8',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#9F1239', marginBottom: 'var(--space-xs)' }}>
+                        • Jeux et sports
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#9F1239' }}>
+                        Ballon de football (pentagones et hexagones), dés (icosaèdre régulier = 20 faces).
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CollapsibleSection>
+
+              <CollapsibleSection title="Exemples guidés" icon={Target} defaultOpen={false}>
                 <div style={{
                   display: 'flex',
                   flexDirection: 'column',

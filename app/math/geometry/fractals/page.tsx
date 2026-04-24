@@ -1,16 +1,20 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import Link from 'next/link';
-import {
-  ArrowLeft,
-  BookOpen,
-  Play,
-  Triangle,
-  Snowflake
-} from 'lucide-react';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
+import {
+    BookOpen,
+    Calculator,
+    Infinity,
+    Lightbulb,
+    Play,
+    Snowflake,
+    Sparkles,
+    Target,
+    Triangle,
+    Zap
+} from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
 
 type Point = { x: number; y: number };
 type FractalType = 'sierpinski' | 'koch' | 'tree';
@@ -187,50 +191,6 @@ export default function FractalsPage() {
       backgroundColor: 'var(--color-background)',
       color: 'var(--color-foreground)'
     }}>
-      {/* Header */}
-      <header style={{
-        backgroundColor: 'var(--color-primary)',
-        color: 'var(--color-on-primary)',
-        padding: 'var(--space-lg) var(--space-xl)',
-        boxShadow: 'var(--shadow-md)'
-      }}>
-        <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
-          <Link
-            href="/math/geometry"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 'var(--space-sm)',
-              color: 'var(--color-on-primary)',
-              textDecoration: 'none',
-              marginBottom: 'var(--space-md)',
-              opacity: 0.9,
-              transition: `opacity var(--transition-base)`
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
-            onMouseLeave={(e) => e.currentTarget.style.opacity = '0.9'}
-          >
-            <ArrowLeft size={20} />
-            <span style={{ fontSize: '0.95rem' }}>Retour à Géométrie</span>
-          </Link>
-          <h1 style={{
-            fontSize: '2rem',
-            fontWeight: 700,
-            margin: 0,
-            fontFamily: 'var(--font-fira-code)'
-          }}>
-            Géométrie Fractale
-          </h1>
-          <p style={{
-            fontSize: '1.1rem',
-            opacity: 0.95,
-            margin: 'var(--space-sm) 0 0 0',
-            fontWeight: 300
-          }}>
-            Auto-similarité et dimension fractale
-          </p>
-        </div>
-      </header>
 
       {/* Main Content */}
       <main style={{
@@ -634,7 +594,377 @@ export default function FractalsPage() {
                 </div>
               </CollapsibleSection>
 
-              <CollapsibleSection title="Exemples guidés" icon={BookOpen} defaultOpen={false}>
+              <CollapsibleSection title="Dimension fractale" icon={Calculator} defaultOpen={false}>
+                <div style={{
+                  lineHeight: 1.7,
+                  fontSize: '0.9rem',
+                  color: 'var(--color-foreground)'
+                }}>
+                  <p style={{ marginTop: 0 }}>
+                    La <strong>dimension fractale</strong> (ou dimension de Hausdorff) mesure comment un objet "remplit" l'espace.
+                  </p>
+
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-md)',
+                    marginTop: 'var(--space-md)'
+                  }}>
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#1E40AF',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-xs)'
+                      }}>
+                        <Triangle size={16} />
+                        Triangle de Sierpiński
+                      </h4>
+                      <div style={{
+                        fontFamily: 'var(--font-fira-code)',
+                        fontSize: '0.85rem',
+                        marginBottom: 'var(--space-xs)'
+                      }}>
+                        D = log(3) / log(2) ≈ 1.585
+                      </div>
+                      <p style={{ marginTop: 'var(--space-xs)', marginBottom: 0, fontSize: '0.85rem', color: '#1E40AF' }}>
+                        3 copies à l'échelle 1/2 → dimension entre 1D et 2D
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#F0FDF4',
+                      border: '1px solid #BBF7D0',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#15803D',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-xs)'
+                      }}>
+                        <Snowflake size={16} />
+                        Flocon de Koch
+                      </h4>
+                      <div style={{
+                        fontFamily: 'var(--font-fira-code)',
+                        fontSize: '0.85rem',
+                        marginBottom: 'var(--space-xs)'
+                      }}>
+                        D = log(4) / log(3) ≈ 1.262
+                      </div>
+                      <p style={{ marginTop: 'var(--space-xs)', marginBottom: 0, fontSize: '0.85rem', color: '#15803D' }}>
+                        4 copies à l'échelle 1/3 → courbe plus "lisse" que Sierpiński
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FEF3C7',
+                      border: '1px solid #FDE68A',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#92400E'
+                      }}>
+                        Formule générale
+                      </h4>
+                      <div style={{
+                        fontFamily: 'var(--font-fira-code)',
+                        fontSize: '0.85rem',
+                        lineHeight: 1.8
+                      }}>
+                        <div>D = log(N) / log(r)</div>
+                        <div style={{ marginTop: 'var(--space-xs)', fontSize: '0.8rem', fontFamily: 'var(--font-fira-sans)' }}>
+                          où N = nombre de copies, r = facteur de réduction
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FDF2F8',
+                      border: '1px solid #FBCFE8',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <h4 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginTop: 0,
+                        marginBottom: 'var(--space-sm)',
+                        color: '#9F1239'
+                      }}>
+                        Interprétation
+                      </h4>
+                      <ul style={{ margin: 0, paddingLeft: 'var(--space-lg)', fontSize: '0.85rem', lineHeight: 1.6 }}>
+                        <li>D = 1 : ligne droite</li>
+                        <li>1 {'<'} D {'<'} 2 : courbe fractale</li>
+                        <li>D = 2 : surface plane</li>
+                        <li>Plus D est élevé, plus l'objet "remplit" l'espace</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </CollapsibleSection>
+
+              <CollapsibleSection title="Propriétés mathématiques" icon={Lightbulb} defaultOpen={false}>
+                <div style={{
+                  lineHeight: 1.7,
+                  fontSize: '0.9rem',
+                  color: 'var(--color-foreground)'
+                }}>
+                  <p style={{ marginTop: 0 }}>
+                    Les fractales possèdent des <strong>propriétés mathématiques remarquables</strong> qui défient l'intuition.
+                  </p>
+
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-md)',
+                    marginTop: 'var(--space-md)'
+                  }}>
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid var(--color-primary)'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)', display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
+                        <Infinity size={16} />
+                        Paradoxe du périmètre infini
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem' }}>
+                        Le flocon de Koch a un <strong>périmètre infini</strong> mais une <strong>aire finie</strong> (8/5 de l'aire du triangle initial).
+                        À chaque itération, le périmètre est multiplié par 4/3.
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid var(--color-accent)'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)', display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
+                        <Zap size={16} />
+                        Auto-similarité stricte
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem' }}>
+                        Chaque <strong>partie</strong> d'une fractale est une <strong>copie réduite</strong> de l'ensemble.
+                        Le zoom sur n'importe quelle région révèle la même structure (propriété d'invariance d'échelle).
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid #F59E0B'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)', display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
+                        <Sparkles size={16} />
+                        Complexité infinie
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem' }}>
+                        Les fractales ont une <strong>longueur infinie de détails</strong>. Plus on zoome, plus on découvre de structure.
+                        Le triangle de Sierpiński a une aire qui tend vers 0 mais un périmètre qui tend vers l'infini.
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-sm)',
+                      backgroundColor: '#F9FAFB',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '3px solid #EC4899'
+                    }}>
+                      <div style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>
+                        Construction récursive
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem' }}>
+                        Les fractales sont générées par l'<strong>application répétée</strong> d'une règle simple.
+                        Cette récursivité est analogue aux fonctions mathématiques qui s'appellent elles-mêmes.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CollapsibleSection>
+
+              <CollapsibleSection title="Applications dans la nature et la technologie" icon={Sparkles} defaultOpen={false}>
+                <div style={{
+                  lineHeight: 1.7,
+                  fontSize: '0.9rem',
+                  color: 'var(--color-foreground)'
+                }}>
+                  <p style={{ marginTop: 0 }}>
+                    Les fractales apparaissent <strong>partout dans la nature</strong> et ont des applications technologiques variées.
+                  </p>
+
+                  <h4 style={{
+                    fontSize: '0.95rem',
+                    fontWeight: 600,
+                    marginTop: 'var(--space-md)',
+                    marginBottom: 'var(--space-sm)',
+                    color: 'var(--color-primary)'
+                  }}>
+                    Dans la nature
+                  </h4>
+
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-sm)',
+                    marginBottom: 'var(--space-lg)'
+                  }}>
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#1E40AF', marginBottom: 'var(--space-xs)' }}>
+                        • Végétaux
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#1E40AF' }}>
+                        Fougères, brocolis romanesco, arbres (branches), chou-fleur. Structure fractale optimale pour la photosynthèse.
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#F0FDF4',
+                      border: '1px solid #BBF7D0',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#15803D', marginBottom: 'var(--space-xs)' }}>
+                        • Géologie et géographie
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#15803D' }}>
+                        Côtes maritimes, montagnes, rivières ramifiées. Les côtes ont une dimension fractale ≈ 1.25.
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FEF3C7',
+                      border: '1px solid #FDE68A',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#92400E', marginBottom: 'var(--space-xs)' }}>
+                        • Biologie et anatomie
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#92400E' }}>
+                        Poumons (alvéoles), système circulatoire, neurones. Optimisation de la surface dans un volume minimal.
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FDF2F8',
+                      border: '1px solid #FBCFE8',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#9F1239', marginBottom: 'var(--space-xs)' }}>
+                        • Météorologie
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#9F1239' }}>
+                        Nuages, flocons de neige (symétrie hexagonale fractale), turbulences atmosphériques.
+                      </p>
+                    </div>
+                  </div>
+
+                  <h4 style={{
+                    fontSize: '0.95rem',
+                    fontWeight: 600,
+                    marginTop: 'var(--space-md)',
+                    marginBottom: 'var(--space-sm)',
+                    color: 'var(--color-primary)'
+                  }}>
+                    En technologie
+                  </h4>
+
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-sm)'
+                  }}>
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#1E40AF', marginBottom: 'var(--space-xs)' }}>
+                        • Compression d'images
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#1E40AF' }}>
+                        Algorithmes de compression fractale : stocke l'image comme un ensemble de transformations auto-similaires.
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#F0FDF4',
+                      border: '1px solid #BBF7D0',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#15803D', marginBottom: 'var(--space-xs)' }}>
+                        • Infographie et jeux vidéo
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#15803D' }}>
+                        Génération procédurale de terrains 3D, montagnes, arbres. Minecraft, No Man's Sky utilisent des fractales.
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FEF3C7',
+                      border: '1px solid #FDE68A',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#92400E', marginBottom: 'var(--space-xs)' }}>
+                        • Antennes et télécommunications
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#92400E' }}>
+                        Antennes fractales : compactes et multi-bandes. Utilisées dans les téléphones mobiles.
+                      </p>
+                    </div>
+
+                    <div style={{
+                      padding: 'var(--space-md)',
+                      backgroundColor: '#FDF2F8',
+                      border: '1px solid #FBCFE8',
+                      borderRadius: 'var(--radius-md)'
+                    }}>
+                      <div style={{ fontWeight: 600, color: '#9F1239', marginBottom: 'var(--space-xs)' }}>
+                        • Finance et marchés
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#9F1239' }}>
+                        Modélisation des fluctuations boursières, analyse des séries temporelles chaotiques.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CollapsibleSection>
+
+              <CollapsibleSection title="Exemples guidés" icon={Target} defaultOpen={false}>
                 <div style={{
                   display: 'flex',
                   flexDirection: 'column',

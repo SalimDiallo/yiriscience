@@ -210,7 +210,7 @@ export default function EigenvaluesPage() {
           </section>
 
           {/* Section pédagogique */}
-          <CollapsibleSection title="Qu'est-ce qu'une valeur propre ?" icon="🎯">
+          <CollapsibleSection title="Qu'est-ce qu'une valeur propre ?">
             <p className="mb-2">
               Un <strong>vecteur propre</strong> est un vecteur qui ne change que d'<strong>échelle</strong> lors de la transformation (pas de rotation).
             </p>
@@ -268,21 +268,18 @@ export default function EigenvaluesPage() {
             <GuidedExample
               title="Matrice diagonale"
               description="Vecteurs de base sont vecteurs propres (λ₁=2, λ₂=0.5)"
-              icon="↔️"
               onActivate={() => setMatrix([[2, 0], [0, 0.5]])}
             />
 
             <GuidedExample
               title="Matrice symétrique"
               description="Toujours des valeurs propres réelles (λ₁=3, λ₂=1)"
-              icon="🔄"
               onActivate={() => setMatrix([[2, 1], [1, 2]])}
             />
 
             <GuidedExample
               title="Rotation pure"
               description="Valeurs propres complexes, aucun vecteur propre réel"
-              icon="🌀"
               onActivate={() => {
                 const angle = Math.PI / 4;
                 setMatrix([
@@ -295,7 +292,6 @@ export default function EigenvaluesPage() {
             <GuidedExample
               title="Cisaillement"
               description="Un seul vecteur propre (direction horizontale)"
-              icon="↗️"
               onActivate={() => setMatrix([[1, 1], [0, 1]])}
             />
           </div>

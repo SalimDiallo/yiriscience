@@ -3,20 +3,19 @@
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
 import {
-    ArrowLeft,
     BookOpen,
     Calculator,
     FlipHorizontal,
     Lightbulb,
     Maximize2,
+    Minus,
     Move,
     Plus,
     RotateCw,
-    Trash2,
-    Target
+    Target,
+    Trash2
 } from 'lucide-react';
-import Link from 'next/link';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type Point = { x: number; y: number };
 
@@ -54,6 +53,21 @@ export default function GeometricTransformationsPage() {
   const [scaleFactorX, setScaleFactorX] = useState(1);
   const [scaleFactorY, setScaleFactorY] = useState(1);
   const [reflectionAxis, setReflectionAxis] = useState<'x' | 'y'>('x');
+
+  // Pan and Zoom states
+  const [viewState, setViewState] = useState({ x: 0, y: 0, zoom: 1 });
+  const [isPanning, setIsPanning] = useState(false);
+  const [panStart, setPanStart] = useState({ x: 0, y: 0 });
+
+  // Drag states
+  const [draggedVertex, setDraggedVertex] = useState<number | null>(null);
+  const [hoveredVertex, setHoveredVertex] = useState<number | null>(null);
+  const [dragInfo, setDragInfo] = useState<{ x: number; y: number } | null>(null);
+
+  // Refs
+  const svgRef = useRef<SVGSVGElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 
   // Original shape vertices (centered at origin)
   const originalShapes: Record<ShapeType, Point[]> = useMemo(() => ({
@@ -242,77 +256,140 @@ export default function GeometricTransformationsPage() {
     }
   };
 
+  // Update dimensions on resize
+  useEffect(() => {
+    const updateDimensions = () => {
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        setDimensions({ width: rect.width, height: rect.height });
+      }
+    };
+
+    updateDimensions();
+    window.addEventListener('resize', updateDimensions);
+    return () => window.removeEventListener('resize', updateDimensions);
+  }, []);
+
+  // Pan and Zoom handlers
+  const handleWheel = useCallback((e: React.WheelEvent) => {
+    e.preventDefault();
+    const zoomSpeed = 0.001;
+    const delta = -e.deltaY * zoomSpeed;
+    setViewState(prev => ({
+      ...prev,
+      zoom: Math.max(0.1, Math.min(10, prev.zoom * (1 + delta)))
+    }));
+  }, []);
+
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    if (draggedVertex !== null) return;
+    setIsPanning(true);
+    setPanStart({ x: e.clientX - viewState.x, y: e.clientY - viewState.y });
+  }, [viewState, draggedVertex]);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    if (!svgRef.current || !containerRef.current) return;
+
+    const rect = containerRef.current.getBoundingClientRect();
+
+    if (isPanning && draggedVertex === null) {
+      setViewState(prev => ({
+        ...prev,
+        x: e.clientX - panStart.x,
+        y: e.clientY - panStart.y
+      }));
+    } else if (draggedVertex !== null) {
+      // Convert mouse position to SVG coordinates
+      const mx = (e.clientX - rect.left - dimensions.width / 2 - viewState.x) / viewState.zoom;
+      const my = (dimensions.height / 2 + viewState.y - (e.clientY - rect.top)) / viewState.zoom;
+
+      setDragInfo({ x: mx, y: my });
+
+      // Update the vertex position by reverse-applying transformations
+      // For simplicity, we'll modify the last transformation to achieve the desired position
+      if (transformations.length > 0) {
+        // Calculate what the vertex should be before the last transformation
+        const lastTransform = transformations[transformations.length - 1];
+        const originalVertex = originalShapes[shapeType][draggedVertex];
+
+        // Apply all transformations except the last one
+        let intermediatePoint = { ...originalVertex };
+        for (let i = 0; i < transformations.length - 1; i++) {
+          intermediatePoint = applyTransformation(intermediatePoint, transformations[i]);
+        }
+
+        // Calculate the required transformation to reach the mouse position
+        if (lastTransform.type === 'translation') {
+          const newDx = mx - intermediatePoint.x;
+          const newDy = my - intermediatePoint.y;
+          const newTransforms = [...transformations];
+          newTransforms[newTransforms.length - 1] = {
+            ...lastTransform,
+            dx: newDx,
+            dy: newDy
+          };
+          setTransformations(newTransforms);
+        }
+      }
+    }
+  }, [isPanning, draggedVertex, panStart, viewState, dimensions, transformations, shapeType, originalShapes, applyTransformation]);
+
+  const handleMouseUp = useCallback(() => {
+    setIsPanning(false);
+    setDraggedVertex(null);
+    setDragInfo(null);
+  }, []);
+
+  const handleVertexMouseDown = useCallback((e: React.MouseEvent, index: number) => {
+    e.stopPropagation();
+    setDraggedVertex(index);
+  }, []);
+
+  const zoomIn = useCallback(() => {
+    setViewState(prev => ({ ...prev, zoom: Math.min(10, prev.zoom * 1.2) }));
+  }, []);
+
+  const zoomOut = useCallback(() => {
+    setViewState(prev => ({ ...prev, zoom: Math.max(0.1, prev.zoom / 1.2) }));
+  }, []);
+
+  const resetView = useCallback(() => {
+    setViewState({ x: 0, y: 0, zoom: 1 });
+  }, []);
+
   return (
     <div className="min-h-screen" style={{
       backgroundColor: 'var(--color-background)',
       color: 'var(--color-foreground)'
     }}>
-      {/* Header */}
-      <header style={{
-        backgroundColor: 'var(--color-primary)',
-        color: 'var(--color-on-primary)',
-        padding: 'var(--space-lg) var(--space-xl)',
-        boxShadow: 'var(--shadow-md)'
-      }}>
-        <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
-          <Link
-            href="/math/geometry"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 'var(--space-sm)',
-              color: 'var(--color-on-primary)',
-              textDecoration: 'none',
-              marginBottom: 'var(--space-md)',
-              opacity: 0.9,
-              transition: `opacity var(--transition-base)`
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
-            onMouseLeave={(e) => e.currentTarget.style.opacity = '0.9'}
-          >
-            <ArrowLeft size={20} />
-            <span style={{ fontSize: '0.95rem' }}>Retour à Géométrie</span>
-          </Link>
-          <h1 style={{
-            fontSize: '2rem',
-            fontWeight: 700,
-            margin: 0,
-            fontFamily: 'var(--font-fira-code)'
-          }}>
-            Transformations Géométriques
-          </h1>
-          <p style={{
-            fontSize: '1.1rem',
-            opacity: 0.95,
-            margin: 'var(--space-sm) 0 0 0',
-            fontWeight: 300
-          }}>
-            Translation, rotation, homothétie et réflexion
-          </p>
-        </div>
-      </header>
 
       {/* Main Content */}
       <main style={{
-        maxWidth: '1400px',
-        margin: '0 auto',
-        padding: 'var(--space-xl)'
+        display: 'flex',
+        height: 'calc(100vh - 140px)',
+        overflow: 'hidden'
       }}>
         <div style={{
-          display: 'grid',
-          gridTemplateColumns: '350px 1fr',
-          gap: 'var(--space-xl)',
-          alignItems: 'start'
+          display: 'flex',
+          width: '100%',
+          gap: 'var(--space-lg)'
         }}>
           {/* Sidebar */}
-          <aside>
+          <aside style={{
+            width: '320px',
+            flexShrink: 0,
+            overflowY: 'auto',
+            padding: 'var(--space-lg)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'var(--space-md)'
+          }}>
             {/* Shape Selection */}
             <div style={{
               backgroundColor: 'var(--color-surface)',
               borderRadius: 'var(--radius-lg)',
               padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
+              boxShadow: 'var(--shadow-sm)'
             }}>
               <h3 style={{
                 fontSize: '1rem',
@@ -351,8 +428,7 @@ export default function GeometricTransformationsPage() {
               backgroundColor: 'var(--color-surface)',
               borderRadius: 'var(--radius-lg)',
               padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
+              boxShadow: 'var(--shadow-sm)'
             }}>
               <h3 style={{
                 fontSize: '1rem',
@@ -400,8 +476,7 @@ export default function GeometricTransformationsPage() {
               backgroundColor: 'var(--color-surface)',
               borderRadius: 'var(--radius-lg)',
               padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
+              boxShadow: 'var(--shadow-sm)'
             }}>
               <h3 style={{
                 fontSize: '1rem',
@@ -663,31 +738,167 @@ export default function GeometricTransformationsPage() {
           </aside>
 
           {/* Main Canvas Area */}
-          <div>
+          <div style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            overflow: 'hidden'
+          }}>
             {/* Canvas */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-xl)',
-              boxShadow: 'var(--shadow-md)',
-              marginBottom: 'var(--space-lg)'
-            }}>
+            <div
+              ref={containerRef}
+              style={{
+                flex: 1,
+                backgroundColor: 'var(--color-surface)',
+                position: 'relative',
+                cursor: isPanning ? 'grabbing' : 'grab',
+                overflow: 'hidden',
+                userSelect: 'none'
+              }}
+              onWheel={handleWheel}
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseUp={handleMouseUp}
+              onMouseLeave={handleMouseUp}
+            >
+              {/* Drag Info Display */}
+              {dragInfo && draggedVertex !== null && (
+                <div style={{
+                  position: 'absolute',
+                  top: '20px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  backgroundColor: 'rgba(0, 0, 0, 0.85)',
+                  color: 'white',
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  fontFamily: 'var(--font-fira-code)',
+                  fontSize: '0.9rem',
+                  fontWeight: 600,
+                  pointerEvents: 'none',
+                  zIndex: 100,
+                  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.3)'
+                }}>
+                  Point {draggedVertex + 1}: ({Math.round(dragInfo.x)}, {Math.round(dragInfo.y)})
+                </div>
+              )}
+
+              {/* Zoom Controls */}
+              <div style={{
+                position: 'absolute',
+                bottom: '20px',
+                right: '20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                zIndex: 10
+              }}>
+                <button
+                  onClick={zoomIn}
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    backgroundColor: 'white',
+                    border: '2px solid var(--color-border)',
+                    borderRadius: 'var(--radius-md)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.2s',
+                    boxShadow: 'var(--shadow-sm)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = 'var(--color-muted)';
+                    e.currentTarget.style.borderColor = 'var(--color-primary)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'white';
+                    e.currentTarget.style.borderColor = 'var(--color-border)';
+                  }}
+                >
+                  <Plus size={20} />
+                </button>
+                <div style={{
+                  backgroundColor: 'white',
+                  border: '2px solid var(--color-border)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '6px 12px',
+                  textAlign: 'center',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  fontFamily: 'var(--font-fira-code)',
+                  boxShadow: 'var(--shadow-sm)'
+                }}>
+                  {viewState.zoom.toFixed(1)}×
+                </div>
+                <button
+                  onClick={zoomOut}
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    backgroundColor: 'white',
+                    border: '2px solid var(--color-border)',
+                    borderRadius: 'var(--radius-md)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.2s',
+                    boxShadow: 'var(--shadow-sm)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = 'var(--color-muted)';
+                    e.currentTarget.style.borderColor = 'var(--color-primary)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'white';
+                    e.currentTarget.style.borderColor = 'var(--color-border)';
+                  }}
+                >
+                  <Minus size={20} />
+                </button>
+                <button
+                  onClick={resetView}
+                  style={{
+                    backgroundColor: 'white',
+                    border: '2px solid var(--color-border)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '6px 12px',
+                    cursor: 'pointer',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    transition: 'all 0.2s',
+                    boxShadow: 'var(--shadow-sm)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = 'var(--color-muted)';
+                    e.currentTarget.style.borderColor = 'var(--color-primary)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'white';
+                    e.currentTarget.style.borderColor = 'var(--color-border)';
+                  }}
+                >
+                  Reset
+                </button>
+              </div>
+
               <svg
-                viewBox="-250 -200 500 400"
+                ref={svgRef}
                 style={{
                   width: '100%',
-                  height: 'auto',
-                  minHeight: '500px',
-                  border: `1px solid var(--color-border)`,
-                  borderRadius: 'var(--radius-md)',
+                  height: '100%',
                   backgroundColor: 'white'
                 }}
+                viewBox={`0 0 ${dimensions.width} ${dimensions.height}`}
               >
-                {/* Grid */}
+                {/* Definitions */}
                 <defs>
-                  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <pattern id="grid" width={20 * viewState.zoom} height={20 * viewState.zoom} patternUnits="userSpaceOnUse" x={viewState.x % (20 * viewState.zoom)} y={viewState.y % (20 * viewState.zoom)}>
                     <path
-                      d="M 20 0 L 0 0 0 20"
+                      d={`M ${20 * viewState.zoom} 0 L 0 0 0 ${20 * viewState.zoom}`}
                       fill="none"
                       stroke="#E5E7EB"
                       strokeWidth="0.5"
@@ -700,160 +911,179 @@ export default function GeometricTransformationsPage() {
                     <path d="M0,0 L0,6 L8,3 z" fill="#6B7280" />
                   </marker>
                 </defs>
-                <rect x="-250" y="-200" width="500" height="400" fill="url(#grid)" />
 
-                {/* Axes avec flèches et labels */}
-                <line
-                  x1="-250" y1="0" x2="250" y2="0"
-                  stroke="#6B7280" strokeWidth="2"
-                  markerEnd="url(#arrowAxisX)"
-                />
-                <line
-                  x1="0" y1="200" x2="0" y2="-200"
-                  stroke="#6B7280" strokeWidth="2"
-                  markerEnd="url(#arrowAxisY)"
-                />
+                {/* Grid background */}
+                <rect x="0" y="0" width={dimensions.width} height={dimensions.height} fill="url(#grid)" />
 
-                {/* Labels des axes */}
-                <text x="235" y="15" fontSize="14" fontWeight="bold" fill="#374151">x</text>
-                <text x="10" y="-185" fontSize="14" fontWeight="bold" fill="#374151">y</text>
+                {/* Main group with pan/zoom transform */}
+                <g transform={`translate(${dimensions.width / 2 + viewState.x}, ${dimensions.height / 2 + viewState.y}) scale(${viewState.zoom}, ${-viewState.zoom})`}>
 
-                {/* Marqueurs numériques sur les axes */}
-                {[-200, -100, 100, 200].map(x => (
-                  <g key={`x-${x}`}>
-                    <line x1={x} y1="-3" x2={x} y2="3" stroke="#6B7280" strokeWidth="1" />
-                    <text x={x} y="18" fontSize="10" fill="#6B7280" textAnchor="middle" fontFamily="monospace">
-                      {x}
-                    </text>
-                  </g>
-                ))}
-                {[-150, -50, 50, 150].map(y => (
-                  <g key={`y-${y}`}>
-                    <line x1="-3" y1={-y} x2="3" y2={-y} stroke="#6B7280" strokeWidth="1" />
-                    <text x="-15" y={-y + 4} fontSize="10" fill="#6B7280" textAnchor="end" fontFamily="monospace">
-                      {y}
-                    </text>
-                  </g>
-                ))}
+                  {/* Axes avec flèches et labels */}
+                  <line
+                    x1="-1000" y1="0" x2="1000" y2="0"
+                    stroke="#6B7280" strokeWidth={2 / viewState.zoom}
+                    markerEnd="url(#arrowAxisX)"
+                  />
+                  <line
+                    x1="0" y1="-1000" x2="0" y2="1000"
+                    stroke="#6B7280" strokeWidth={2 / viewState.zoom}
+                    markerEnd="url(#arrowAxisY)"
+                  />
 
-                {/* Origin label */}
-                <circle cx="0" cy="0" r="3" fill="#374151" />
-                <text x="8" y="-8" fontSize="11" fontWeight="bold" fill="#374151">O</text>
+                  {/* Labels des axes */}
+                  <text x="235" y="-15" fontSize={14 / viewState.zoom} fontWeight="bold" fill="#374151" transform="scale(1, -1)">x</text>
+                  <text x="-25" y="-185" fontSize={14 / viewState.zoom} fontWeight="bold" fill="#374151" transform="scale(1, -1)">y</text>
 
-                {/* Original shape (light) */}
-                <path
-                  d={pointsToPath(originalShapes[shapeType])}
-                  fill="var(--color-muted)"
-                  stroke="var(--color-border)"
-                  strokeWidth="2"
-                  opacity="0.4"
-                />
+                  {/* Marqueurs numériques sur les axes */}
+                  {[-200, -100, 100, 200].map(x => (
+                    <g key={`x-${x}`}>
+                      <line x1={x} y1="-3" x2={x} y2="3" stroke="#6B7280" strokeWidth={1 / viewState.zoom} />
+                      <text x={x} y="-18" fontSize={10 / viewState.zoom} fill="#6B7280" textAnchor="middle" fontFamily="monospace" transform="scale(1, -1)">
+                        {x}
+                      </text>
+                    </g>
+                  ))}
+                  {[-150, -50, 50, 150].map(y => (
+                    <g key={`y-${y}`}>
+                      <line x1="-3" y1={y} x2="3" y2={y} stroke="#6B7280" strokeWidth={1 / viewState.zoom} />
+                      <text x="-15" y={-y - 4} fontSize={10 / viewState.zoom} fill="#6B7280" textAnchor="end" fontFamily="monospace" transform="scale(1, -1)">
+                        {y}
+                      </text>
+                    </g>
+                  ))}
 
-                {/* Labels des sommets de la forme originale */}
-                {transformations.length === 0 && originalShapes[shapeType].map((point, index) => (
-                  <g key={`orig-vertex-${index}`}>
-                    <circle cx={point.x} cy={point.y} r="3" fill="#9CA3AF" opacity="0.6" />
-                    <text
-                      x={point.x + (point.x > 0 ? 12 : -12)}
-                      y={point.y + (point.y < 0 ? -8 : 12)}
-                      fontSize="9"
-                      fill="#6B7280"
-                      fontFamily="monospace"
-                      textAnchor={point.x > 0 ? "start" : "end"}
-                    >
-                      ({Math.round(point.x)}, {Math.round(point.y)})
-                    </text>
-                  </g>
-                ))}
+                  {/* Origin label */}
+                  <circle cx="0" cy="0" r={3 / viewState.zoom} fill="#374151" />
+                  <text x={8 / viewState.zoom} y={-8 / viewState.zoom} fontSize={11 / viewState.zoom} fontWeight="bold" fill="#374151" transform="scale(1, -1)">O</text>
 
-                {/* Transformation axes/lines */}
-                {transformations.map((transform) => {
-                  if (transform.type === 'reflection') {
-                    if (transform.axis === 'x') {
-                      return (
-                        <line
-                          key={transform.id}
-                          x1="-250"
-                          y1="0"
-                          x2="250"
-                          y2="0"
-                          stroke="var(--color-accent)"
-                          strokeWidth="2"
-                          strokeDasharray="5,5"
-                        />
-                      );
-                    } else if (transform.axis === 'y') {
-                      return (
-                        <line
-                          key={transform.id}
-                          x1="0"
-                          y1="-200"
-                          x2="0"
-                          y2="200"
-                          stroke="var(--color-accent)"
-                          strokeWidth="2"
-                          strokeDasharray="5,5"
-                        />
-                      );
+                  {/* Original shape (light) */}
+                  <path
+                    d={pointsToPath(originalShapes[shapeType])}
+                    fill="var(--color-muted)"
+                    stroke="var(--color-border)"
+                    strokeWidth={2 / viewState.zoom}
+                    opacity="0.4"
+                  />
+
+                  {/* Labels des sommets de la forme originale */}
+                  {transformations.length === 0 && originalShapes[shapeType].map((point, index) => (
+                    <g key={`orig-vertex-${index}`}>
+                      <circle cx={point.x} cy={point.y} r={3 / viewState.zoom} fill="#9CA3AF" opacity="0.6" />
+                      <text
+                        x={point.x + (point.x > 0 ? 12 : -12)}
+                        y={-(point.y + (point.y < 0 ? -8 : 12))}
+                        fontSize={9 / viewState.zoom}
+                        fill="#6B7280"
+                        fontFamily="monospace"
+                        textAnchor={point.x > 0 ? "start" : "end"}
+                        transform="scale(1, -1)"
+                      >
+                        ({Math.round(point.x)}, {Math.round(point.y)})
+                      </text>
+                    </g>
+                  ))}
+
+                  {/* Transformation axes/lines */}
+                  {transformations.map((transform) => {
+                    if (transform.type === 'reflection') {
+                      if (transform.axis === 'x') {
+                        return (
+                          <line
+                            key={transform.id}
+                            x1="-1000"
+                            y1="0"
+                            x2="1000"
+                            y2="0"
+                            stroke="var(--color-accent)"
+                            strokeWidth={2 / viewState.zoom}
+                            strokeDasharray={`${5 / viewState.zoom},${5 / viewState.zoom}`}
+                          />
+                        );
+                      } else if (transform.axis === 'y') {
+                        return (
+                          <line
+                            key={transform.id}
+                            x1="0"
+                            y1="-1000"
+                            x2="0"
+                            y2="1000"
+                            stroke="var(--color-accent)"
+                            strokeWidth={2 / viewState.zoom}
+                            strokeDasharray={`${5 / viewState.zoom},${5 / viewState.zoom}`}
+                          />
+                        );
+                      }
                     }
-                  }
-                  return null;
-                })}
+                    return null;
+                  })}
 
-                {/* Transformed shape */}
-                <path
-                  d={pointsToPath(transformedShape)}
-                  fill="var(--color-accent)"
-                  fillOpacity="0.3"
-                  stroke="var(--color-accent)"
-                  strokeWidth="2.5"
-                />
+                  {/* Transformed shape */}
+                  <path
+                    d={pointsToPath(transformedShape)}
+                    fill="var(--color-accent)"
+                    fillOpacity="0.3"
+                    stroke="var(--color-accent)"
+                    strokeWidth={2.5 / viewState.zoom}
+                  />
 
-                {/* Vertices of transformed shape with coordinates */}
-                {transformedShape.map((point, index) => (
-                  <g key={`trans-vertex-${index}`}>
-                    <circle
-                      cx={point.x}
-                      cy={point.y}
-                      r="4.5"
-                      fill="var(--color-accent)"
-                    />
-                    {transformations.length > 0 && (
-                      <>
-                        {/* Background box for better readability */}
-                        <rect
-                          x={point.x + (point.x > 0 || point.x > -50 ? 8 : -68)}
-                          y={point.y + (point.y < 0 ? -18 : 4)}
-                          width="60"
-                          height="16"
-                          rx="3"
-                          fill="white"
-                          stroke="var(--color-accent)"
-                          strokeWidth="1"
-                          opacity="0.95"
-                        />
-                        <text
-                          x={point.x + (point.x > 0 || point.x > -50 ? 12 : -64)}
-                          y={point.y + (point.y < 0 ? -7 : 15)}
-                          fontSize="9"
+                  {/* Vertices of transformed shape with coordinates - draggable */}
+                  {transformedShape.map((point, index) => {
+                    const isHovered = hoveredVertex === index;
+                    const isDragged = draggedVertex === index;
+                    const isActive = isHovered || isDragged;
+
+                    return (
+                      <g key={`trans-vertex-${index}`}>
+                        <circle
+                          cx={point.x}
+                          cy={point.y}
+                          r={(isActive ? 6 : 4.5) / viewState.zoom}
                           fill="var(--color-accent)"
-                          fontFamily="monospace"
-                          fontWeight="bold"
-                        >
-                          ({Math.round(point.x)}, {Math.round(point.y)})
-                        </text>
-                      </>
-                    )}
-                  </g>
-                ))}
+                          stroke="white"
+                          strokeWidth={1.5 / viewState.zoom}
+                          style={{ cursor: 'pointer' }}
+                          onMouseDown={(e) => handleVertexMouseDown(e, index)}
+                          onMouseEnter={() => setHoveredVertex(index)}
+                          onMouseLeave={() => setHoveredVertex(null)}
+                        />
+                        {transformations.length > 0 && !isDragged && (
+                          <>
+                            {/* Background box for better readability */}
+                            <rect
+                              x={point.x + (point.x > 0 || point.x > -50 ? 8 : -68) / viewState.zoom}
+                              y={-(point.y + (point.y < 0 ? -18 : 4) / viewState.zoom)}
+                              width={60 / viewState.zoom}
+                              height={16 / viewState.zoom}
+                              rx={3 / viewState.zoom}
+                              fill="white"
+                              stroke="var(--color-accent)"
+                              strokeWidth={1 / viewState.zoom}
+                              opacity="0.95"
+                              transform="scale(1, -1)"
+                            />
+                            <text
+                              x={point.x + (point.x > 0 || point.x > -50 ? 12 : -64) / viewState.zoom}
+                              y={-(point.y + (point.y < 0 ? -7 : 15) / viewState.zoom)}
+                              fontSize={9 / viewState.zoom}
+                              fill="var(--color-accent)"
+                              fontFamily="monospace"
+                              fontWeight="bold"
+                              transform="scale(1, -1)"
+                            >
+                              ({Math.round(point.x)}, {Math.round(point.y)})
+                            </text>
+                          </>
+                        )}
+                      </g>
+                    );
+                  })}
+                </g>
               </svg>
             </div>
 
-            {/* Theory Sections */}
+            {/* Theory Sections - Hidden in full screen mode */}
             <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 'var(--space-md)'
+              display: 'none'
             }}>
               <CollapsibleSection title="Théorie des transformations" icon={BookOpen}>
                 <div style={{

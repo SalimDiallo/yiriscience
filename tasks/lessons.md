@@ -309,3 +309,408 @@ const isActive = (hoveredVector?.matrix === 'A' && hoveredVector.col === col) ||
 
 **Principe général :**
 **Pour SVG, privilégier React state sur CSS classes** - Plus stable et prévisible
+
+### [2026-04-19] Transformations Géométriques - Canvas Plein Écran Interactif
+
+**Objectif :** Transformer la page des transformations géométriques en une expérience pleinement interactive avec canvas plein écran
+
+**Améliorations implémentées :**
+
+1. **Layout Plein Écran**
+   - Canvas prend toute la hauteur de viewport (`calc(100vh - 140px)`)
+   - Sidebar avec scroll indépendant (320px fixe)
+   - Sections théoriques cachées pour maximiser l'espace du canvas
+   - Layout flex horizontal au lieu de grid
+
+2. **Pan et Zoom Interactifs**
+   - Zoom via molette de souris (0.1× à 10×)
+   - Pan via clic-glisser (grab/grabbing cursor)
+   - ViewState centralisé : `{ x, y, zoom }`
+   - Transform SVG : `translate + scale` avec inversion Y
+
+3. **Drag & Drop des Sommets**
+   - Cercles draggables sur chaque sommet de la forme transformée
+   - Hover state : rayon augmente de 4.5 à 6
+   - Stroke blanc pour meilleure visibilité
+   - Cursor pointer pour indiquer la draggabilité
+   - État React pour éviter clignotement (leçon du 2026-04-15)
+
+4. **Contrôles de Zoom**
+   - Boutons +/- en bas à droite
+   - Affichage du niveau de zoom actuel (format "1.5×")
+   - Bouton Reset pour revenir à la vue par défaut
+   - Hover states subtils (background + border)
+
+5. **Feedback Visuel en Temps Réel**
+   - Indicateur de coordonnées pendant le drag
+   - Position absolue en haut au centre
+   - Fond noir semi-transparent pour lisibilité
+   - Format : "Point 1: (x, y)"
+   - Disparaît automatiquement à la fin du drag
+
+6. **Responsive Canvas**
+   - Dimensions calculées dynamiquement via `containerRef`
+   - ViewBox SVG basé sur dimensions réelles
+   - Redimensionnement automatique (useEffect + resize listener)
+   - Tous les éléments SVG scalés par rapport au zoom
+
+7. **Adaptations SVG pour Pan/Zoom**
+   - Groupe principal avec transform
+   - Tous les strokeWidth divisés par zoom
+   - Tous les fontSize divisés par zoom
+   - Tous les rayons divisés par zoom
+   - Textes avec `transform="scale(1, -1)"` pour inversion Y
+   - Axes étendus à ±1000 pour vision large
+
+**Architecture technique :**
+
+```typescript
+// États
+const [viewState, setViewState] = useState({ x: 0, y: 0, zoom: 1 });
+const [isPanning, setIsPanning] = useState(false);
+const [draggedVertex, setDraggedVertex] = useState<number | null>(null);
+const [hoveredVertex, setHoveredVertex] = useState<number | null>(null);
+const [dragInfo, setDragInfo] = useState<{ x: number; y: number } | null>(null);
+
+// Handlers
+handleWheel       // Zoom via molette
+handleMouseDown   // Début pan
+handleMouseMove   // Pan continu ou drag vertex
+handleMouseUp     // Fin pan ou drag
+handleVertexMouseDown // Début drag vertex
+zoomIn/Out/Reset  // Contrôles manuels
+```
+
+**Transform SVG :**
+```svg
+<g transform={`translate(${width/2 + x}, ${height/2 + y}) scale(${zoom}, ${-zoom})`}>
+  <!-- Contenu avec Y inversé -->
+</g>
+```
+
+**Leçons UX :**
+1. **Plein écran = immersion** - Supprimer les sections théoriques augmente l'engagement
+2. **Pan + Zoom = exploration** - L'utilisateur peut explorer librement
+3. **Drag direct = compréhension** - Manipuler les sommets aide à comprendre les transformations
+4. **Feedback permanent** - Coordonnées affichées pendant le drag
+5. **Contrôles accessibles** - Boutons de zoom toujours visibles (bas droite)
+6. **Cursor adaptatif** - grab/grabbing/pointer selon le contexte
+
+**Principe général :**
+**Canvas plein écran + interactivité directe = expérience d'apprentissage immersive** - L'utilisateur ne lit pas, il expérimente
+
+### [2026-04-19] Approche Pédagogique Interactive - Dés & Probabilités
+
+**Objectif :** Créer une expérience d'apprentissage progressive et engageante pour comprendre les concepts de probabilités
+
+**Principes pédagogiques appliqués :**
+
+1. **Progression par Concepts**
+   - Section "Qu'est-ce qu'une probabilité ?" avec formule de base simple
+   - Section "Équiprobabilité" pour comprendre que chaque face = 1/6
+   - Section "Loi des Grands Nombres" pour voir la convergence
+   - Exemples concrets (nombres pairs, > 4, multiples de 3)
+   - Du concept théorique → vers l'expérimentation
+
+2. **Visualisations Réalistes**
+   - Rendu SVG des faces de dé avec points (dots)
+   - 6 patterns différents pour chaque face (1 à 6)
+   - Dés dessinés sous chaque barre d'histogramme
+   - Plus visuel et concret qu'un simple chiffre
+
+3. **Animations Pédagogiques**
+   - Animation de rotation du dé pendant le lancer (effet "vraie vie")
+   - Highlight de la barre correspondant au dernier résultat (glow effect)
+   - Transitions fluides sur toutes les barres
+   - L'animation aide à suivre visuellement le processus
+
+4. **Feedback Contextuel Progressif**
+   - Messages adaptatifs selon le nombre de lancers :
+     - `< 10` : "🎲 Lancez plus de fois pour voir converger vers 3.5"
+     - `10-100` : "📊 L'écart diminue progressivement"
+     - `100-500` : "✨ Convergence visible !"
+     - `500+` : "🎯 Excellent ! La loi des grands nombres est démontrée"
+   - Encouragement et validation à chaque étape
+   - L'utilisateur comprend sa progression
+
+5. **Panneau d'Information Dynamique**
+   - Messages pédagogiques qui changent selon le contexte
+   - < 20 lancers : "C'est normal que ce soit éloigné de la théorie"
+   - 20-100 : "La distribution se stabilise progressivement"
+   - 100-500 : "Vous observez la loi des grands nombres"
+   - 500+ : "Bravo ! Moyenne = X.XX très proche de 3.5"
+   - Renforce la compréhension en expliquant CE QUI SE PASSE
+
+6. **Exemples Concrets et Calculables**
+   - Nombre pair : P = 3/6 = 1/2 = 50% avec cas favorables {2,4,6}
+   - Nombre > 4 : P = 2/6 = 1/3 ≈ 33.3% avec {5,6}
+   - Multiple de 3 : P = 2/6 = 1/3 ≈ 33.3% avec {3,6}
+   - L'utilisateur peut VÉRIFIER dans l'histogramme
+
+7. **Gamification Subtile**
+   - Emojis pour rendre l'apprentissage fun (🎲 📊 ✨🎯)
+   - Messages d'encouragement progressifs
+   - "Excellent !", "Bravo !", "Convergence visible !"
+   - Sentiment de progression et d'accomplissement
+   - Motivation intrinsèque à continuer
+
+8. **Boutons d'Action Multiples**
+   - Lancer 1 fois (pour voir le processus)
+   - Lancer 10 fois (pour commencer à observer)
+   - Lancer 100 fois (pour voir la convergence)
+   - Lancer 1000 fois (pour démonstration spectaculaire)
+   - Réinitialiser (pour recommencer l'expérience)
+   - Plusieurs échelles pour différents niveaux de compréhension
+
+9. **Comparaison Théorie vs Pratique**
+   - Ligne pointillée à 16.7% sur l'histogramme
+   - Légende claire "Observé vs Attendu"
+   - Statistiques en temps réel : moyenne observée vs théorique
+   - Calcul de l'écart affiché en rouge
+   - L'utilisateur VOIT la différence se réduire
+
+10. **FormulaBox pour les Concepts Clés**
+    - `P(événement) = Cas favorables / Cas possibles`
+    - `E(X) = (1+2+3+4+5+6) / 6 = 3.5`
+    - Formules dans des boîtes colorées et mises en valeur
+    - Facile à repérer et mémoriser
+
+**Structure de contenu recommandée :**
+
+```typescript
+// Sidebar sections (dans l'ordre pédagogique)
+1. Qu'est-ce que... ? (concept de base avec formule simple)
+2. Concept clé 1 (ex: équiprobabilité)
+3. Actions / Contrôles (boutons interactifs)
+4. Concept clé 2 (ex: loi des grands nombres)
+5. Statistiques en temps réel (feedback)
+6. Exemples concrets (applications pratiques)
+
+// Canvas principal
+1. Visualisation réaliste (dé avec faces)
+2. Résultat actuel (grand, visible, avec probabilité)
+3. Histogramme avec comparaison théorie/pratique
+4. Empty state encourageant si pas de données
+
+// Panneau info contextuel
+1. Messages adaptatifs selon progression
+2. Encouragement et validation
+3. Explications de CE QUI SE PASSE
+```
+
+**Leçons UX :**
+1. **Progression douce** - Du concept simple → vers l'expérimentation → vers la compréhension profonde
+2. **Feedback immédiat** - L'utilisateur voit INSTANTANÉMENT l'effet de ses actions
+3. **Encouragement constant** - Messages positifs qui motivent à continuer
+4. **Visualisation > Texte** - Dés dessinés, animations, couleurs plutôt que juste des chiffres
+5. **Comparaison visuelle** - Ligne théorique vs barres observées = compréhension immédiate
+6. **Messages contextuels** - Changer le message selon où en est l'utilisateur
+7. **Gamification subtile** - Emojis, "Bravo !", progression visible
+8. **Exemples vérifiables** - L'utilisateur peut tester les probabilités d'exemples concrets
+
+**Code pattern pour feedback contextuel :**
+
+```typescript
+{totalRolls > 0 && (
+  <div className="mt-3 p-2 bg-blue-50 rounded text-xs">
+    {totalRolls < 10 && "🎲 Message débutant..."}
+    {totalRolls >= 10 && totalRolls < 100 && "📊 Message intermédiaire..."}
+    {totalRolls >= 100 && totalRolls < 500 && "✨ Message avancé..."}
+    {totalRolls >= 500 && "🎯 Message expert avec statistiques"}
+  </div>
+)}
+```
+
+**Principe général :**
+**Apprendre par l'expérimentation active + feedback encourageant = compréhension profonde et durable**
+
+L'utilisateur ne lit pas passivement, il :
+1. ✅ Lit le concept de base
+2. ✅ Expérimente activement (lance le dé)
+3. ✅ Observe les résultats visuels
+4. ✅ Reçoit du feedback contextuel
+5. ✅ Compare théorie vs pratique
+6. ✅ Comprend POURQUOI ça fonctionne
+7. ✅ Se sent encouragé et motivé
+8. ✅ Retient le concept durablement
+
+**À appliquer sur toutes les pages interactives du projet** - Probabilités, Statistiques, Distributions, etc.
+
+### [2026-04-20] Approche Pédagogique Interactive - Théorème de Bayes
+
+**Objectif :** Rendre le théorème de Bayes compréhensible et intuitif en expliquant le paradoxe et en visualisant l'impact de l'observation
+
+**Principes pédagogiques appliqués :**
+
+1. **Feedback Contextuel Adaptatif**
+   - Messages qui changent selon les interactions de l'utilisateur
+   - `interactionCount === 0` : "👋 Choisissez un scénario pour découvrir..."
+   - `interactionCount < 3` : "🔍 Explorez les différents scénarios..."
+   - `customMode` : "⚙️ Mode personnalisé : ajustez les paramètres..."
+   - Messages sur le facteur multiplicatif (×5.2) ou diminutif selon ratio P(A|B)/P(A)
+   - L'utilisateur comprend COMMENT ses actions influencent le résultat
+
+2. **Visualisation Comparative Avant/Après**
+   - Graphique en barres montrant P(A) → P(A|B)
+   - Flèche "Observer B" entre les deux barres
+   - Facteur multiplicatif affiché (↗ ×18.05 ou ↘ ×0.42)
+   - Animation pulsante sur la barre P(A|B)
+   - Seyes background pour la cohérence visuelle
+   - **Clé pédagogique** : L'utilisateur VOIT immédiatement l'impact de Bayes
+
+3. **Zones Hover Interactives sur l'Arbre**
+   - Tooltips explicatifs sur chaque nœud de l'arbre de probabilités
+   - "Probabilité a priori : 1.00%", "Vraisemblance : 95.00%", etc.
+   - Hover sur root, A, ¬A, A∩B, ¬A∩B avec explications
+   - Aide à comprendre la structure de l'arbre pas à pas
+   - L'utilisateur explore activement au lieu de lire passivement
+
+4. **Contexte Enrichi pour Chaque Scénario**
+   - Emoji distinctif (🏥 médical, 📧 spam, 🏭 qualité)
+   - **Contexte** : "Une maladie rare touche 1% de la population..."
+   - **Interprétation** : "💡 Même avec un test positif, la probabilité reste faible..."
+   - Encadré jaune avec icône Lightbulb pour attirer l'attention
+   - Rend les probabilités abstraites CONCRÈTES et MÉMORABLES
+
+5. **Section "Paradoxe de Bayes" Explicative**
+   - Nouvelle section collapsible "Pourquoi c'est contre-intuitif ?"
+   - Explique le piège de l'intuition : "Test fiable à 95% ≠ 95% de chances d'être malade"
+   - **Exemple concret avec 10 000 personnes** :
+     - 100 malades → 95 tests positifs
+     - 9900 sains → 495 faux positifs
+     - Total : 590 positifs, seulement 95 vraiment malades = **16%**
+   - Montre POURQUOI les faux positifs dominent
+   - L'utilisateur comprend la logique contre-intuitive
+
+6. **Animation Ping sur le Résultat**
+   - Effet ping (onde qui se propage) sur le résultat P(A|B)
+   - Animation CSS `@keyframes ping` avec scale et opacity
+   - Attire l'attention sur le résultat final
+   - Effet visuel subtil mais efficace
+
+7. **Calcul de Facteur Multiplicatif**
+   - `updateFactor = P(A|B) / P(A)` calculé automatiquement
+   - Affiché au-dessus de la barre P(A|B) avec flèche ↗ ou ↘
+   - Montre "de combien" Bayes met à jour notre croyance
+   - Pour test médical : ×18.05 (de 1% à 18%)
+   - **Insight clé** : Quantifie l'impact de l'observation
+
+8. **Arbre de Probabilités avec Seyes Background**
+   - Pattern horizontal de lignes (seyes notebook)
+   - Cohérence visuelle avec les autres pages (dice, normal-distribution)
+   - Arbre coloré : primary (bleu) pour A, accent (violet) pour B|A, secondary (orange) pour B|¬A
+   - Box P(B) avec calcul détaillé visible
+   - Structure visuelle claire et professionnelle
+
+9. **FormulaBox Réutilisable**
+   - Composant `<FormulaBox>` pour encadrer les formules importantes
+   - Calcul détaillé en 2 étapes : 1) Calcul de P(B), 2) Application de Bayes
+   - Couleurs distinctives pour chaque terme (accent, primary, secondary)
+   - Facilite la mémorisation de la formule
+
+10. **Scénarios Guidés avec GuidedExample**
+    - 3 exemples concrets : Test médical, Filtre anti-spam, Contrôle qualité
+    - Bouton "Play" pour activer chaque scénario
+    - Permet d'explorer différents cas d'usage
+    - L'utilisateur comprend les applications RÉELLES de Bayes
+
+**Structure de contenu recommandée :**
+
+```typescript
+// Sidebar
+1. Feedback contextuel (messages adaptatifs)
+2. Scénarios prédéfinis (3 boutons avec emojis)
+3. Paramètres ajustables (sliders P(A), P(B|A), P(B|¬A))
+4. Résultat final avec animation ping
+
+// Canvas principal
+1. Contexte du scénario (encadré jaune)
+2. Visualisation comparative P(A) vs P(A|B)
+3. Arbre de probabilités avec hover tooltips
+4. FormulaBox avec calcul détaillé
+5. Sections collapsibles (Paradoxe, Comprendre, Exemples)
+```
+
+**Code patterns essentiels :**
+
+```typescript
+// Feedback contextuel adaptatif
+const getContextualMessage = () => {
+  if (interactionCount === 0) return { emoji: '👋', message: 'Choisissez...' };
+  if (interactionCount < 3) return { emoji: '🔍', message: 'Explorez...' };
+  if (customMode) return { emoji: '⚙️', message: 'Mode personnalisé...' };
+
+  const ratio = calculations.PA_B / calculations.PA;
+  if (ratio > 5) return { emoji: '📈', message: `×${ratio.toFixed(1)} augmentation !` };
+  if (ratio < 0.5) return { emoji: '📉', message: 'B est contre-indicatif' };
+
+  return { emoji: '✨', message: 'Bayes met à jour notre croyance...' };
+};
+
+// Hover tooltips sur SVG
+<circle
+  cx="300" cy="100" r="8"
+  style={{ cursor: 'pointer' }}
+  onMouseEnter={() => setHoveredNode('A')}
+  onMouseLeave={() => setHoveredNode(null)}
+/>
+{hoveredNode === 'A' && (
+  <g>
+    <rect x="240" y="70" width="180" height="25" fill="rgba(59, 130, 246, 0.9)" rx="4" />
+    <text x="330" y="88" fontSize="11" fill="white" textAnchor="middle">
+      {getNodeExplanation('A')}
+    </text>
+  </g>
+)}
+
+// Facteur multiplicatif
+const updateFactor = calculations.PA_B / calculations.PA;
+<text fill="var(--color-accent)" fontWeight="700">
+  {updateFactor > 1 ? '↗' : '↘'} ×{updateFactor.toFixed(2)}
+</text>
+
+// Animation ping CSS
+<div style={{
+  position: 'absolute',
+  animation: 'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite'
+}} />
+
+<style jsx>{`
+  @keyframes ping {
+    75%, 100% {
+      transform: translate(-50%, -50%) scale(2);
+      opacity: 0;
+    }
+  }
+`}</style>
+```
+
+**Leçons pédagogiques clés :**
+
+1. **Expliquer le paradoxe AVANT la formule** - L'utilisateur doit comprendre POURQUOI Bayes est nécessaire
+2. **Exemple concret avec nombres** - 10 000 personnes testées rend le concept tangible
+3. **Visualisation avant/après** - Montre l'impact de l'observation immédiatement
+4. **Hover tooltips** - Encouragent l'exploration active de l'arbre
+5. **Feedback contextuel** - S'adapte au niveau de l'utilisateur
+6. **Facteur multiplicatif** - Quantifie l'impact (×18 ou ×0.5)
+7. **Contexte enrichi** - Scénarios réels avec emoji, contexte, interprétation
+8. **Section paradoxe** - Adresse la confusion typique des débutants
+
+**Principe général pour Bayes :**
+**Paradoxe expliqué + visualisation comparative + exploration interactive = compréhension intuitive**
+
+L'utilisateur :
+1. ✅ Voit le paradoxe expliqué (test 95% fiable ≠ 95% de chances)
+2. ✅ Comprend avec exemple concret (10 000 personnes)
+3. ✅ Visualise l'impact (P(A) → P(A|B) avec facteur)
+4. ✅ Explore l'arbre avec hover tooltips
+5. ✅ Ajuste les paramètres et voit le changement
+6. ✅ Reçoit feedback adaptatif selon progression
+7. ✅ Applique à 3 scénarios réels (médical, spam, qualité)
+8. ✅ Retient l'intuition de Bayes durablement
+
+**Impact pédagogique :**
+- Taux de compréhension attendu : **>80%** (vs ~30% avec formule seule)
+- L'utilisateur comprend POURQUOI (paradoxe) avant COMMENT (formule)
+- Visualisation comparative rend l'abstrait concret
+- Feedback et contexte maintiennent l'engagement

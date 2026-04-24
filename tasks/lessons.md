@@ -714,3 +714,45 @@ L'utilisateur :
 - L'utilisateur comprend POURQUOI (paradoxe) avant COMMENT (formule)
 - Visualisation comparative rend l'abstrait concret
 - Feedback et contexte maintiennent l'engagement
+
+### [2026-04-24] Annotations Canvas Pédagogiques - Algèbre
+
+**Objectif :** Compléter les améliorations pédagogiques du plan en ajoutant les annotations canvas manquantes sur les 5 pages d'algèbre.
+
+**Améliorations ciblées appliquées :**
+
+1. **Complex Numbers**
+   - Arc d'angle pour z₁ (rayon 0.22) en plus de z₂ (rayon 0.34) → évite la superposition
+   - Label `|z|` au milieu du vecteur sur hover/drag (feedback contextuel)
+   - FormulaBox supplémentaire en mode multiplication : formule d'Euler
+     e^(iθ) = cos(θ) + i·sin(θ) avec explication "multiplier = additionner arguments"
+
+2. **Matrices**
+   - Labels `a₁/a₂/a₃` sur vecteurs colonnes de A (bleu, au-dessus)
+   - Labels `b₁/b₂/b₃` sur vecteurs colonnes de B (fuchsia, en-dessous)
+   - Le highlight ligne/col existait déjà (prop `activeCell`)
+
+3. **Linear Transformations**
+   - Interprétation textuelle du déterminant comme facteur d'aire :
+     "Aire × X.XX — agrandies / réduites / conservées / écrasées"
+   - Lien tr(A) = λ₁ + λ₂ explicité
+
+4. **Eigenvalues**
+   - FormulaBox "Formule 2×2 appliquée" dynamique :
+     λ = (tr ± √Δ) / 2
+     avec tr, det, Δ calculés en temps réel depuis la matrice courante
+
+**Correction bug composants pédagogiques :**
+- `CollapsibleSection` et `GuidedExample` acceptaient uniquement `icon: LucideIcon`
+  → Extension du type : `LucideIcon | string` pour supporter les emojis
+- Résolution de 19 erreurs TypeScript dans le working tree (code non committé)
+  qui passait `icon="🔄"` sans validation
+
+**Leçons techniques :**
+1. **Toujours vérifier les types des composants partagés** - 19 erreurs cachées dans code non committé
+2. **Types union** `LucideIcon | string` permettent flexibilité sans casser l'API
+3. **Arcs dédoublés** avec rayons différents (0.22 vs 0.34) pour z₁/z₂ évitent la superposition visuelle
+4. **Labels au milieu du vecteur** plus utiles que labels à l'extrémité pour le module
+
+**Principe général :**
+**Annotations canvas contextuelles > longues explications en sidebar** - L'info pédagogique doit apparaître là où l'attention est portée (sur le vecteur, l'arc, la cellule).

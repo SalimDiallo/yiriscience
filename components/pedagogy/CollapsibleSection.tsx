@@ -7,16 +7,18 @@ interface CollapsibleSectionProps {
   title: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
-  icon?: LucideIcon;
+  icon?: LucideIcon | string;
 }
 
 export default function CollapsibleSection({
   title,
   children,
   defaultOpen = false,
-  icon: Icon
+  icon
 }: CollapsibleSectionProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const isStringIcon = typeof icon === 'string';
+  const Icon = !isStringIcon ? icon : null;
 
   return (
     <div className="border rounded-lg overflow-hidden bg-white" style={{ borderColor: 'var(--color-border)' }}>
@@ -29,6 +31,7 @@ export default function CollapsibleSection({
         }}
       >
         <div className="flex items-center gap-2">
+          {isStringIcon && <span className="text-sm">{icon}</span>}
           {Icon && <Icon size={16} style={{ color: 'var(--color-primary)' }} />}
           <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-foreground)' }}>
             {title}

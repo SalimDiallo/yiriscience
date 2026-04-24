@@ -294,6 +294,20 @@ export default function LinearTransformationsPage() {
                 <p className="text-[8px] text-blue-700 leading-relaxed">
                   {det > 0 ? '✓ Préserve l\'orientation' : det < 0 ? '⚠ Inverse l\'orientation' : '⚠ Dégénérée (det = 0)'}
                 </p>
+                <p className="text-[8px] text-blue-700 leading-relaxed mt-1">
+                  <strong>Aire × {Math.abs(det).toFixed(2)}</strong>
+                  {' — '}
+                  {Math.abs(det) > 1
+                    ? 'les aires sont agrandies'
+                    : Math.abs(det) < 1 && Math.abs(det) > 0
+                      ? 'les aires sont réduites'
+                      : Math.abs(det) === 0
+                        ? 'tout s\'écrase sur une ligne'
+                        : 'les aires sont conservées'}
+                </p>
+                <p className="text-[8px] text-blue-700 leading-relaxed mt-1">
+                  <strong>tr(A) = λ₁ + λ₂</strong> (somme des valeurs propres)
+                </p>
               </div>
             </div>
           </section>

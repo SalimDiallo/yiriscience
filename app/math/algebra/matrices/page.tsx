@@ -354,6 +354,9 @@ export default function MatricesPage() {
                         onMouseEnter={() => setHoveredVector({ matrix: 'B', col })}
                         onMouseLeave={() => setHoveredVector(null)}
                       />
+                      <text x={p.x + 8} y={p.y + 12} className="text-[10px] font-mono font-bold fill-fuchsia-600 select-none">
+                        b{['₁', '₂', '₃'][col]}
+                      </text>
                     </g>
                   );
                 })}
@@ -381,6 +384,9 @@ export default function MatricesPage() {
                         onMouseEnter={() => setHoveredVector({ matrix: 'A', col })}
                         onMouseLeave={() => setHoveredVector(null)}
                       />
+                      <text x={p.x + 8} y={p.y - 6} className="text-[10px] font-mono font-bold fill-blue-600 select-none">
+                        a{['₁', '₂', '₃'][col]}
+                      </text>
                     </g>
                   );
                 })}

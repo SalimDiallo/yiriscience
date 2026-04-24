@@ -7,15 +7,17 @@ interface GuidedExampleProps {
   title: string;
   description: string;
   onActivate: () => void;
-  icon?: LucideIcon;
+  icon?: LucideIcon | string;
 }
 
 export default function GuidedExample({
   title,
   description,
   onActivate,
-  icon: Icon = Play
+  icon = Play
 }: GuidedExampleProps) {
+  const isStringIcon = typeof icon === 'string';
+  const Icon = !isStringIcon ? icon : null;
   return (
     <button
       onClick={onActivate}
@@ -27,7 +29,11 @@ export default function GuidedExample({
     >
       <div className="flex items-start gap-3">
         <span className="flex-shrink-0 group-hover:scale-110" style={{ transition: 'transform var(--transition-base) ease' }}>
-          <Icon size={18} style={{ color: 'var(--color-accent)' }} />
+          {isStringIcon ? (
+            <span className="text-base" style={{ color: 'var(--color-accent)' }}>{icon}</span>
+          ) : (
+            Icon && <Icon size={18} style={{ color: 'var(--color-accent)' }} />
+          )}
         </span>
         <div className="flex-1 min-w-0">
           <div className="text-xs font-bold mb-1" style={{ color: 'var(--color-foreground)' }}>

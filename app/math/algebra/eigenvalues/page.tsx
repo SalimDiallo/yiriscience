@@ -88,6 +88,9 @@ export default function EigenvaluesPage() {
   // Calculs
   const eigenvalues = useMemo(() => computeEigenvalues(matrix), [matrix]);
   const hasRealEigenvalues = eigenvalues.lambda1.im === 0 && eigenvalues.lambda2.im === 0;
+  const trace = matrix[0][0] + matrix[1][1];
+  const det = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+  const discriminant = trace * trace - 4 * det;
 
   const eigenvector1 = useMemo(() => {
     if (!hasRealEigenvalues) return null;
@@ -230,9 +233,18 @@ export default function EigenvaluesPage() {
           </CollapsibleSection>
 
           {hasRealEigenvalues ? (
-            <FormulaBox title="Équation caractéristique" variant="highlight">
-              det(A - λI) = 0
-            </FormulaBox>
+            <>
+              <FormulaBox title="Équation caractéristique" variant="highlight">
+                det(A - λI) = 0
+              </FormulaBox>
+              <FormulaBox title="Formule 2×2 appliquée" variant="subtle">
+                λ = (tr ± √Δ) / 2
+                <div className="mt-2 text-[10px] text-zinc-600 font-normal text-left space-y-0.5">
+                  <div>tr(A) = {trace.toFixed(2)}, det(A) = {det.toFixed(2)}</div>
+                  <div>Δ = tr² - 4·det = {discriminant.toFixed(2)}</div>
+                </div>
+              </FormulaBox>
+            </>
           ) : (
             <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
               <div className="text-[10px] font-bold text-orange-700 mb-1">⚠️ VALEURS PROPRES COMPLEXES</div>

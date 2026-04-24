@@ -197,9 +197,17 @@ export default function ComplexNumbersPage() {
               </FormulaBox>
             )}
             {operation === 'multiplication' && (
-              <FormulaBox title="Multiplication">
-                z₁ × z₂ = (x₁x₂ - y₁y₂) + (x₁y₂ + x₂y₁)i
-              </FormulaBox>
+              <>
+                <FormulaBox title="Multiplication">
+                  z₁ × z₂ = (x₁x₂ - y₁y₂) + (x₁y₂ + x₂y₁)i
+                </FormulaBox>
+                <FormulaBox title="Forme d'Euler" variant="subtle">
+                  e^(iθ) = cos(θ) + i·sin(θ)
+                  <div className="mt-1 text-[10px] text-zinc-500">
+                    Multiplier deux complexes additionne leurs arguments et multiplie leurs modules.
+                  </div>
+                </FormulaBox>
+              </>
             )}
 
             {/* Exemples guidés */}
@@ -484,17 +492,45 @@ export default function ComplexNumbersPage() {
               {/* Cercle unitaire - tracé au compas */}
               <circle cx="0" cy="0" r={viewState.zoom} stroke="#0891b2" strokeWidth="1.5" fill="none" opacity="0.6" />
 
-              {/* Arc pour l'angle θ */}
+              {/* Arc pour l'angle de z₁ (rayon 0.22) */}
+              {z1.visible && alpha !== 0 && (
+                <g opacity="0.8">
+                  <path
+                    d={`M ${viewState.zoom * 0.22} 0 A ${viewState.zoom * 0.22} ${viewState.zoom * 0.22} 0 ${Math.abs(alpha) > 180 ? 1 : 0} ${alpha > 0 ? 0 : 1} ${Math.cos(alpha * Math.PI / 180) * viewState.zoom * 0.22} ${-Math.sin(alpha * Math.PI / 180) * viewState.zoom * 0.22}`}
+                    stroke={z1.color}
+                    strokeWidth="2"
+                    fill="none"
+                    strokeDasharray="4 2"
+                  />
+                  <text
+                    x={Math.cos((alpha / 2) * Math.PI / 180) * viewState.zoom * 0.28}
+                    y={-Math.sin((alpha / 2) * Math.PI / 180) * viewState.zoom * 0.28}
+                    className="text-[10px] font-mono font-semibold"
+                    fill={z1.color}
+                    textAnchor="middle"
+                  >
+                    {alpha.toFixed(0)}°
+                  </text>
+                </g>
+              )}
+
+              {/* Arc pour l'angle de z₂ (rayon 0.34) */}
               {z2.visible && beta !== 0 && (
                 <g opacity="0.8">
                   <path
-                    d={`M ${viewState.zoom * 0.3} 0 A ${viewState.zoom * 0.3} ${viewState.zoom * 0.3} 0 ${Math.abs(beta) > 180 ? 1 : 0} ${beta > 0 ? 0 : 1} ${Math.cos(beta * Math.PI / 180) * viewState.zoom * 0.3} ${-Math.sin(beta * Math.PI / 180) * viewState.zoom * 0.3}`}
+                    d={`M ${viewState.zoom * 0.34} 0 A ${viewState.zoom * 0.34} ${viewState.zoom * 0.34} 0 ${Math.abs(beta) > 180 ? 1 : 0} ${beta > 0 ? 0 : 1} ${Math.cos(beta * Math.PI / 180) * viewState.zoom * 0.34} ${-Math.sin(beta * Math.PI / 180) * viewState.zoom * 0.34}`}
                     stroke={z2.color}
                     strokeWidth="2"
                     fill="none"
                     strokeDasharray="4 2"
                   />
-                  <text x={viewState.zoom * 0.4} y={-viewState.zoom * 0.2} className="text-xs font-mono font-semibold" fill={z2.color}>
+                  <text
+                    x={Math.cos((beta / 2) * Math.PI / 180) * viewState.zoom * 0.4}
+                    y={-Math.sin((beta / 2) * Math.PI / 180) * viewState.zoom * 0.4}
+                    className="text-[10px] font-mono font-semibold"
+                    fill={z2.color}
+                    textAnchor="middle"
+                  >
                     {beta.toFixed(0)}°
                   </text>
                 </g>
@@ -522,6 +558,18 @@ export default function ComplexNumbersPage() {
                     className="text-xs font-mono select-none" fill={z1.color}>
                     z₁
                   </text>
+
+                  {/* Label module |z₁| au milieu du vecteur (hover/drag) */}
+                  {(hovered === 'z1' || draggedPoint === 'z1') && norm1 > 0.1 && (
+                    <text
+                      x={(z1.x * viewState.zoom) / 2 - 6}
+                      y={-(z1.y * viewState.zoom) / 2 - 8}
+                      className="text-[10px] font-mono font-bold select-none"
+                      fill={z1.color}
+                    >
+                      |z₁|={norm1.toFixed(2)}
+                    </text>
+                  )}
                 </g>
               )}
 
@@ -547,6 +595,18 @@ export default function ComplexNumbersPage() {
                     className="text-xs font-mono select-none" fill={z2.color}>
                     z₂
                   </text>
+
+                  {/* Label module |z₂| au milieu du vecteur (hover/drag) */}
+                  {(hovered === 'z2' || draggedPoint === 'z2') && norm2 > 0.1 && (
+                    <text
+                      x={(z2.x * viewState.zoom) / 2 - 6}
+                      y={-(z2.y * viewState.zoom) / 2 - 8}
+                      className="text-[10px] font-mono font-bold select-none"
+                      fill={z2.color}
+                    >
+                      |z₂|={norm2.toFixed(2)}
+                    </text>
+                  )}
                 </g>
               )}
 

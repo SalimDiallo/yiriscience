@@ -1,5 +1,33 @@
 # TODO - Yiri Science
 
+## ✅ Terminé - Annotations Canvas Pédagogiques : 5 pages Algèbre (2026-04-24)
+
+### Objectif
+Compléter le plan pédagogique (`pedagogical-enhancements-plan.md`) en ajoutant les annotations canvas manquantes.
+
+### Réalisations
+
+1. **Complex Numbers** — arcs d'angle α (z₁) et θ (z₂) différenciés, label module `|z|` en hover, formule d'Euler en mode multiplication
+2. **Matrices** — labels `a₁/a₂/a₃` et `b₁/b₂/b₃` sur vecteurs colonnes
+3. **Linear Transformations** — interprétation "Aire × X.XX" et lien tr(A) = λ₁ + λ₂
+4. **Eigenvalues** — FormulaBox dynamique λ = (tr ± √Δ)/2 avec valeurs courantes
+
+### Bonus : Corrections techniques
+
+- Extension `CollapsibleSection` et `GuidedExample` : `icon?: LucideIcon | string`
+- Résolution de 19 erreurs TypeScript dans le working tree (composants passant des emojis string)
+- 1 erreur restante hors scope : `bayes/page.tsx` L1035 (prop `formula` inexistante, pré-existante)
+
+### Fichiers modifiés
+- `app/math/algebra/complex-numbers/page.tsx` (+67 -5)
+- `app/math/algebra/matrices/page.tsx` (+6)
+- `app/math/algebra/linear-transformations/page.tsx` (+14)
+- `app/math/algebra/eigenvalues/page.tsx` (+15 -1)
+- `components/pedagogy/CollapsibleSection.tsx` (+5 -2)
+- `components/pedagogy/GuidedExample.tsx` (+10 -2)
+
+---
+
 ## ✅ Terminé - Refonte Polygones & Dés : Design Pédagogique (2026-04-19)
 
 ### Objectif

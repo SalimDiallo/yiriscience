@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { Activity, BookOpen, Lightbulb, RotateCcw, Sparkles } from 'lucide-react';
@@ -145,144 +146,155 @@ export default function EnzymeKineticsPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
+      <ExperimentSidebar
+        title="Cinétique Enzymatique"
+        storageKey="enzyme-kinetics"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] opacity-60 mb-2" style={{ fontWeight: 700 }}>
+            <Link href="/chemistry" className="hover:opacity-100 transition-opacity">Chimie</Link>
             <span>/</span>
-            <Link href="/chemistry/biochemistry" className="hover:text-emerald-700 transition-colors">Biochimie</Link>
+            <Link href="/chemistry/biochemistry" className="hover:opacity-100 transition-opacity">Biochimie</Link>
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Biochimie · BIO·01
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Cinétique Enzymatique</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Michaelis-Menten et inhibitions.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-emerald-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Contrôles">
           <button
             onClick={reset}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-[11px] font-bold uppercase tracking-wider text-zinc-700"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors text-[11px] font-bold uppercase tracking-wider"
           >
             <RotateCcw size={14} /> Retirer l&apos;inhibiteur
           </button>
+        </ExperimentSidebar.Section>
 
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Préréglages</div>
-            <div className="space-y-1.5">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => applyPreset(p)}
-                  className="w-full text-left px-3 py-2 rounded-md border border-zinc-200 hover:bg-zinc-50 transition-colors"
-                >
-                  <div className="text-[11px] font-bold text-zinc-900">{p.title}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{p.description}</div>
-                </button>
-              ))}
-            </div>
+        <ExperimentSidebar.Section title="Préréglages">
+          <div className="space-y-1.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => applyPreset(p)}
+                className="w-full text-left px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+              >
+                <div className="text-[11px]" style={{ fontWeight: 700 }}>{p.title}</div>
+                <div className="text-[9px] opacity-70 mt-0.5">{p.description}</div>
+              </button>
+            ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Paramètres</div>
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-3">
             <Slider label="Vmax" unit="µmol/min" value={Vmax} setValue={(v) => { setVmax(v); setInteractionCount((c) => c + 1); }} min={10} max={200} step={5} fmt={(v) => v.toFixed(0)} />
             <Slider label="Km" unit="mM" value={Km} setValue={(v) => { setKm(v); setInteractionCount((c) => c + 1); }} min={0.1} max={20} step={0.1} fmt={(v) => v.toFixed(2)} />
             <Slider label="[S]" unit="mM" value={S} setValue={(v) => { setS(v); setInteractionCount((c) => c + 1); }} min={0} max={Smax} step={Smax / 200} fmt={(v) => v.toFixed(2)} />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Inhibition */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Inhibition</div>
-            <div className="grid grid-cols-2 gap-1.5 mb-3">
-              {(Object.keys(INHIBITION_LABELS) as InhibitionMode[]).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => { setMode(m); setInteractionCount((c) => c + 1); }}
-                  className={`px-2 py-2 text-[10px] rounded-md border transition-colors ${mode === m ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-                >
-                  <div className="font-bold uppercase tracking-wider">{INHIBITION_LABELS[m].label}</div>
-                </button>
-              ))}
-            </div>
-            {mode !== 'none' && (
-              <p className="text-[10px] text-zinc-500 mb-3 leading-relaxed">{INHIBITION_LABELS[mode].description}</p>
-            )}
-            {mode !== 'none' && (
-              <>
-                <Slider label="[I]" unit="mM" value={I} setValue={(v) => setI(v)} min={0} max={20} step={0.1} fmt={(v) => v.toFixed(2)} />
-                <Slider label="Ki" unit="mM" value={Ki} setValue={(v) => setKi(v)} min={0.1} max={10} step={0.1} fmt={(v) => v.toFixed(2)} />
-              </>
-            )}
+        <ExperimentSidebar.Section title="Inhibition">
+          <div className="grid grid-cols-2 gap-1.5 mb-3">
+            {(Object.keys(INHIBITION_LABELS) as InhibitionMode[]).map((m) => (
+              <button
+                key={m}
+                onClick={() => { setMode(m); setInteractionCount((c) => c + 1); }}
+                className={`px-2 py-2 text-[10px] border transition-colors ${mode === m ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+              >
+                <div className="uppercase tracking-wider" style={{ fontWeight: 700 }}>{INHIBITION_LABELS[m].label}</div>
+              </button>
+            ))}
           </div>
+          {mode !== 'none' && (
+            <p className="text-[10px] opacity-70 mb-3 leading-relaxed">{INHIBITION_LABELS[mode].description}</p>
+          )}
+          {mode !== 'none' && (
+            <div className="space-y-3">
+              <Slider label="[I]" unit="mM" value={I} setValue={(v) => setI(v)} min={0} max={20} step={0.1} fmt={(v) => v.toFixed(2)} />
+              <Slider label="Ki" unit="mM" value={Ki} setValue={(v) => setKi(v)} min={0.1} max={10} step={0.1} fmt={(v) => v.toFixed(2)} />
+            </div>
+          )}
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Mesures</div>
+        <ExperimentSidebar.Section title="Mesures">
+          <div className="space-y-2">
             <Stat label="v" value={`${v.toFixed(2)} µmol/min`} highlight />
             <Stat label="v/Vmax" value={`${((v / VmaxApp) * 100).toFixed(1)} %`} />
-            <div className="h-px bg-zinc-200 my-1" />
+            <div className="h-px bg-[rgba(30,58,95,0.18)] my-1" />
             <Stat label="Vmax (réel)" value={Vmax.toFixed(0)} />
             <Stat label="Vmax apparent" value={VmaxApp.toFixed(1)} highlight={mode !== 'none' && I > 0} />
             <Stat label="Km (réel)" value={Km.toFixed(2)} />
             <Stat label="Km apparent" value={KmApp.toFixed(2)} highlight={mode !== 'none' && I > 0} />
             <Stat label="Efficacité kcat/Km" value={(Vmax / Km).toFixed(2)} />
           </div>
+        </ExperimentSidebar.Section>
 
-          <FormulaBox title="Équation de Michaelis-Menten" variant="highlight">
-            v = Vmax · [S] / (Km + [S])
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              <strong>Km</strong> = [S] pour laquelle v = Vmax/2 → mesure de l&apos;affinité.
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Équation de Michaelis-Menten" variant="highlight">
+              v = Vmax · [S] / (Km + [S])
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                <strong>Km</strong> = [S] pour laquelle v = Vmax/2 → mesure de l&apos;affinité.
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title="Lineweaver-Burk" variant="subtle">
-            1/v = (Km/Vmax)·(1/[S]) + 1/Vmax
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              Tracé linéaire : ordonnée à l&apos;origine = 1/Vmax, abscisse à l&apos;origine = −1/Km.
-            </div>
-          </FormulaBox>
+            <FormulaBox title="Lineweaver-Burk" variant="subtle">
+              1/v = (Km/Vmax)·(1/[S]) + 1/Vmax
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                Tracé linéaire : ordonnée à l&apos;origine = 1/Vmax, abscisse à l&apos;origine = −1/Km.
+              </div>
+            </FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Mécanisme enzymatique" icon={BookOpen}>
-            <p className="mb-2">
-              Hypothèse de Michaelis-Menten : E + S ⇌ ES → E + P, avec étape de formation rapide et libération limitante.
-            </p>
-            <div className="font-mono text-[10px] bg-zinc-50 p-2 rounded border border-zinc-200 my-2 text-center">
-              E + S ⇌ ES → E + P
-            </div>
-            <p className="text-[11px] text-zinc-500">
-              Hypothèse de l&apos;<strong>état stationnaire</strong> : d[ES]/dt = 0.
-            </p>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie" noDivider>
+          <div className="space-y-3">
+            <CollapsibleSection title="Mécanisme enzymatique" icon={BookOpen}>
+              <p className="mb-2">
+                Hypothèse de Michaelis-Menten : E + S ⇌ ES → E + P, avec étape de formation rapide et libération limitante.
+              </p>
+              <div className="font-mono text-[10px] bg-zinc-50 p-2 rounded border border-zinc-200 my-2 text-center">
+                E + S ⇌ ES → E + P
+              </div>
+              <p className="text-[11px] opacity-60">
+                Hypothèse de l&apos;<strong>état stationnaire</strong> : d[ES]/dt = 0.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Constantes Vmax et Km" icon={Lightbulb}>
-            <p className="mb-2">
-              <strong>Vmax = kcat · [E]ₜ</strong> : vitesse maximale, atteinte quand toute l&apos;enzyme est saturée en substrat.
-            </p>
-            <p className="mb-2">
-              <strong>Km</strong> : concentration de substrat donnant Vmax/2. Petit Km = grande affinité.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              kcat/Km = constante de spécificité. La perfection enzymatique est limitée par la diffusion (~10⁹ M⁻¹s⁻¹).
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Constantes Vmax et Km" icon={Lightbulb}>
+              <p className="mb-2">
+                <strong>Vmax = kcat · [E]ₜ</strong> : vitesse maximale, atteinte quand toute l&apos;enzyme est saturée en substrat.
+              </p>
+              <p className="mb-2">
+                <strong>Km</strong> : concentration de substrat donnant Vmax/2. Petit Km = grande affinité.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                kcat/Km = constante de spécificité. La perfection enzymatique est limitée par la diffusion (~10⁹ M⁻¹s⁻¹).
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Types d'inhibition" icon={Sparkles}>
-            <ul className="list-disc list-inside space-y-2 text-[11px]">
-              <li><strong>Compétitive</strong> : I ressemble à S, lutte pour le site actif. Augmenter [S] lève l&apos;inhibition.</li>
-              <li><strong>Non-compétitive</strong> : I se lie ailleurs, modifie la conformation. Insensible à [S].</li>
-              <li><strong>Incompétitive</strong> : I ne se lie qu&apos;à ES. Vmax et Km diminuent proportionnellement.</li>
-            </ul>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <CollapsibleSection title="Types d'inhibition" icon={Sparkles}>
+              <ul className="list-disc list-inside space-y-2 text-[11px]">
+                <li><strong>Compétitive</strong> : I ressemble à S, lutte pour le site actif. Augmenter [S] lève l&apos;inhibition.</li>
+                <li><strong>Non-compétitive</strong> : I se lie ailleurs, modifie la conformation. Insensible à [S].</li>
+                <li><strong>Incompétitive</strong> : I ne se lie qu&apos;à ES. Vmax et Km diminuent proportionnellement.</li>
+              </ul>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main className="flex-1 flex flex-col overflow-auto bg-zinc-50 p-6 gap-4">
         {/* Visualisation cinétique */}

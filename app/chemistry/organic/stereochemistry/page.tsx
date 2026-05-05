@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Lightbulb, RotateCcw, Sparkles } from 'lucide-react';
@@ -185,150 +186,159 @@ export default function StereochemistryPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
+      <ExperimentSidebar
+        title="Stéréochimie & Chiralité"
+        storageKey="stereochemistry"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] opacity-60 mb-2" style={{ fontWeight: 700 }}>
+            <Link href="/chemistry" className="hover:opacity-100 transition-opacity">Chimie</Link>
             <span>/</span>
-            <Link href="/chemistry/organic" className="hover:text-emerald-700 transition-colors">Organique</Link>
+            <Link href="/chemistry/organic" className="hover:opacity-100 transition-opacity">Organique</Link>
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Organique · ORG·01
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Stéréochimie & Chiralité</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Tétraèdre, énantiomères et configuration R/S.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-emerald-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Contrôles">
           <div className="flex items-center gap-2">
             <button
               onClick={swapTwo}
-              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors text-[11px] font-bold uppercase tracking-wider"
+              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--color-primary)] text-white hover:opacity-90 transition-opacity text-[11px] font-bold uppercase tracking-wider"
             >
               ↔ Inverser 2 subs.
             </button>
             <button
               onClick={reset}
-              className="px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-zinc-600"
+              className="px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
               title="Réinitialiser la rotation"
             >
               <RotateCcw size={14} />
             </button>
           </div>
+        </ExperimentSidebar.Section>
 
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Préréglages</div>
-            <div className="space-y-1.5">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => applyPreset(p)}
-                  className="w-full text-left px-3 py-2 rounded-md border border-zinc-200 hover:bg-zinc-50 transition-colors"
-                >
-                  <div className="text-[11px] font-bold text-zinc-900">{p.title}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{p.description}</div>
-                </button>
-              ))}
-            </div>
+        <ExperimentSidebar.Section title="Préréglages">
+          <div className="space-y-1.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => applyPreset(p)}
+                className="w-full text-left px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+              >
+                <div className="text-[11px]" style={{ fontWeight: 700 }}>{p.title}</div>
+                <div className="text-[9px] opacity-70 mt-0.5">{p.description}</div>
+              </button>
+            ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Slots */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Substituants</div>
-            <div className="space-y-2">
-              {subKeys.map((k, idx) => (
-                <div key={idx}>
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-[10px] text-zinc-600">Position {idx + 1}</span>
-                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${ranks[idx] === 4 ? 'bg-zinc-100 text-zinc-500' : ranks[idx] === 1 ? 'bg-emerald-100 text-emerald-700 font-bold' : 'bg-amber-50 text-amber-700'}`}>
-                      Priorité {ranks[idx]}
-                    </span>
-                  </div>
-                  <select
-                    value={k}
-                    onChange={(e) => setSlot(idx, e.target.value)}
-                    className="w-full text-[11px] font-mono px-2 py-1.5 border border-zinc-200 rounded bg-white"
-                  >
-                    {SUBSTITUENTS.map((s) => (
-                      <option key={s.key} value={s.key}>{s.label}</option>
-                    ))}
-                  </select>
+        <ExperimentSidebar.Section title="Substituants">
+          <div className="space-y-2">
+            {subKeys.map((k, idx) => (
+              <div key={idx}>
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-[10px] opacity-70">Position {idx + 1}</span>
+                  <span className={`text-[9px] font-mono px-1.5 py-0.5 ${ranks[idx] === 4 ? 'bg-zinc-100 text-zinc-500' : ranks[idx] === 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-50 text-amber-700'}`} style={{ fontWeight: ranks[idx] === 1 ? 700 : 400 }}>
+                    Priorité {ranks[idx]}
+                  </span>
                 </div>
-              ))}
-            </div>
+                <select
+                  value={k}
+                  onChange={(e) => setSlot(idx, e.target.value)}
+                  className="w-full text-[11px] font-mono px-2 py-1.5 border border-[rgba(30,58,95,0.25)] bg-transparent outline-none focus:border-[var(--color-primary)]"
+                >
+                  {SUBSTITUENTS.map((s) => (
+                    <option key={s.key} value={s.key}>{s.label}</option>
+                  ))}
+                </select>
+              </div>
+            ))}
           </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Vue 3D">
           <div className="space-y-3">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Vue 3D</div>
             <Slider label="Rotation Y" value={rotY} setValue={setRotY} min={-Math.PI} max={Math.PI} step={0.05} fmt={(v) => `${((v * 180) / Math.PI).toFixed(0)}°`} />
             <Slider label="Rotation X" value={rotX} setValue={setRotX} min={-Math.PI / 2} max={Math.PI / 2} step={0.05} fmt={(v) => `${((v * 180) / Math.PI).toFixed(0)}°`} />
-            <label className="flex items-center justify-between text-[11px] text-zinc-700 cursor-pointer">
+            <label className="flex items-center justify-between text-[11px] cursor-pointer">
               <span>Afficher l&apos;énantiomère miroir</span>
-              <input type="checkbox" checked={showMirror} onChange={(e) => setShowMirror(e.target.checked)} className="accent-zinc-900" />
+              <input type="checkbox" checked={showMirror} onChange={(e) => setShowMirror(e.target.checked)} className="accent-[var(--color-primary)]" />
             </label>
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Diagnostic</div>
+        <ExperimentSidebar.Section title="Diagnostic">
+          <div className="space-y-2">
             <Stat label="Carbone asymétrique" value={allDistinct ? 'Oui' : 'Non'} highlight={allDistinct} />
             <Stat label="Configuration" value={rs ?? '—'} highlight />
             <Stat label="Énantiomère" value={rs ? (rs === 'R' ? '(S)' : '(R)') : '—'} />
           </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Formules">
           <FormulaBox title="Règle de Cahn-Ingold-Prelog" variant="highlight">
             Z(A) &gt; Z(B) ⇒ A prioritaire
             <div className="mt-2 text-[10px] text-amber-900 font-normal">
               On compare les numéros atomiques du premier atome. En cas d&apos;égalité, on compare les atomes suivants couche par couche.
             </div>
           </FormulaBox>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Qu'est-ce que la chiralité ?" icon={BookOpen}>
-            <p className="mb-2">
-              Une molécule est <strong>chirale</strong> si son image dans un miroir n&apos;est pas superposable à elle-même — comme la main droite et la main gauche.
-            </p>
-            <p className="mb-2">
-              Le cas le plus fréquent : un carbone <strong>asymétrique</strong>, lié à 4 substituants <em>tous différents</em>.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              Curiosité : (S)-limonène sent l&apos;orange, (R)-limonène sent le citron — même formule, odeur différente !
-            </p>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie" noDivider>
+          <div className="space-y-3">
+            <CollapsibleSection title="Qu'est-ce que la chiralité ?" icon={BookOpen}>
+              <p className="mb-2">
+                Une molécule est <strong>chirale</strong> si son image dans un miroir n&apos;est pas superposable à elle-même — comme la main droite et la main gauche.
+              </p>
+              <p className="mb-2">
+                Le cas le plus fréquent : un carbone <strong>asymétrique</strong>, lié à 4 substituants <em>tous différents</em>.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                Curiosité : (S)-limonène sent l&apos;orange, (R)-limonène sent le citron — même formule, odeur différente !
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Détermination R/S — méthode" icon={Lightbulb}>
-            <ol className="list-decimal list-inside space-y-1 mb-2">
-              <li>Classer les 4 substituants par priorité (CIP)</li>
-              <li>Orienter le plus faible (priorité 4) vers l&apos;arrière</li>
-              <li>Lire le sens 1 → 2 → 3 :
-                <ul className="list-disc list-inside ml-4 mt-1">
-                  <li><strong>Sens horaire</strong> = R (rectus)</li>
-                  <li><strong>Sens trigonométrique</strong> = S (sinister)</li>
-                </ul>
-              </li>
-            </ol>
-            <p className="text-[11px] text-zinc-500">
-              Astuce : un échange de 2 substituants inverse la configuration.
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Détermination R/S — méthode" icon={Lightbulb}>
+              <ol className="list-decimal list-inside space-y-1 mb-2">
+                <li>Classer les 4 substituants par priorité (CIP)</li>
+                <li>Orienter le plus faible (priorité 4) vers l&apos;arrière</li>
+                <li>Lire le sens 1 → 2 → 3 :
+                  <ul className="list-disc list-inside ml-4 mt-1">
+                    <li><strong>Sens horaire</strong> = R (rectus)</li>
+                    <li><strong>Sens trigonométrique</strong> = S (sinister)</li>
+                  </ul>
+                </li>
+              </ol>
+              <p className="text-[11px] opacity-60">
+                Astuce : un échange de 2 substituants inverse la configuration.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Énantiomères vs Diastéréomères" icon={Sparkles}>
-            <p className="mb-2">
-              <strong>Énantiomères</strong> : images miroir non superposables. Mêmes propriétés physiques sauf pouvoir rotatoire (+α vs −α).
-            </p>
-            <p className="mb-2">
-              <strong>Diastéréomères</strong> : stéréoisomères non miroir. Propriétés physiques différentes (Tf, Téb, solubilité).
-            </p>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <CollapsibleSection title="Énantiomères vs Diastéréomères" icon={Sparkles}>
+              <p className="mb-2">
+                <strong>Énantiomères</strong> : images miroir non superposables. Mêmes propriétés physiques sauf pouvoir rotatoire (+α vs −α).
+              </p>
+              <p className="mb-2">
+                <strong>Diastéréomères</strong> : stéréoisomères non miroir. Propriétés physiques différentes (Tf, Téb, solubilité).
+              </p>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main className="flex-1 flex flex-col overflow-auto bg-zinc-50 p-6 gap-4">
         <div className="bg-white rounded-lg border border-zinc-200 p-6">

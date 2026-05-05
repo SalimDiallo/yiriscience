@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { ArrowLeftRight, BookOpen, Lightbulb, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
@@ -288,110 +289,111 @@ export default function EquilibriumPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
+      <ExperimentSidebar
+        title="Équilibre Chimique"
+        storageKey="equilibrium"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] opacity-60 mb-2" style={{ fontWeight: 700 }}>
+            <Link href="/chemistry" className="hover:opacity-100 transition-opacity">Chimie</Link>
             <span>/</span>
-            <Link href="/chemistry/physical" className="hover:text-emerald-700 transition-colors">Physique</Link>
+            <Link href="/chemistry/physical" className="hover:opacity-100 transition-opacity">Physique</Link>
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Phys.-Chimie · PHY·02
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Équilibre Chimique</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Loi d&apos;action de masse, Kc et principe de Le Chatelier.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-emerald-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Contrôles">
           <div className="flex items-center gap-2">
             <button
               onClick={() => { setIsPlaying((p) => !p); setInteractionCount((c) => c + 1); }}
-              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors text-[11px] font-bold uppercase tracking-wider"
+              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--color-primary)] text-white hover:opacity-90 transition-opacity text-[11px] font-bold uppercase tracking-wider"
             >
               {isPlaying ? <Pause size={14} /> : <Play size={14} />}
               {isPlaying ? 'Pause' : 'Évoluer'}
             </button>
-            <button onClick={reset} className="px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-zinc-600">
+            <button onClick={reset} className="px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors">
               <RotateCcw size={14} />
             </button>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Mode */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Réaction</div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                onClick={() => { setMode('simple'); reset(); }}
-                className={`px-2 py-2 text-[10px] rounded-md border transition-colors ${mode === 'simple' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-              >
-                <div className="font-bold uppercase tracking-wider">A ⇌ B</div>
-              </button>
-              <button
-                onClick={() => { setMode('haber'); reset(); }}
-                className={`px-2 py-2 text-[10px] rounded-md border transition-colors ${mode === 'haber' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-              >
-                <div className="font-bold uppercase tracking-wider">N₂ + 3H₂ ⇌ 2NH₃</div>
-              </button>
-            </div>
+        <ExperimentSidebar.Section title="Réaction">
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              onClick={() => { setMode('simple'); reset(); }}
+              className={`px-2 py-2 text-[10px] border transition-colors ${mode === 'simple' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+            >
+              <div className="uppercase tracking-wider" style={{ fontWeight: 700 }}>A ⇌ B</div>
+            </button>
+            <button
+              onClick={() => { setMode('haber'); reset(); }}
+              className={`px-2 py-2 text-[10px] border transition-colors ${mode === 'haber' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+            >
+              <div className="uppercase tracking-wider" style={{ fontWeight: 700 }}>N₂ + 3H₂ ⇌ 2NH₃</div>
+            </button>
           </div>
+        </ExperimentSidebar.Section>
 
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Préréglages</div>
-            <div className="space-y-1.5">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => applyPreset(p)}
-                  className="w-full text-left px-3 py-2 rounded-md border border-zinc-200 hover:bg-zinc-50 transition-colors"
-                >
-                  <div className="text-[11px] font-bold text-zinc-900">{p.title}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{p.description}</div>
-                </button>
-              ))}
-            </div>
+        <ExperimentSidebar.Section title="Préréglages">
+          <div className="space-y-1.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => applyPreset(p)}
+                className="w-full text-left px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+              >
+                <div className="text-[11px]" style={{ fontWeight: 700 }}>{p.title}</div>
+                <div className="text-[9px] opacity-70 mt-0.5">{p.description}</div>
+              </button>
+            ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Paramètres</div>
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-3">
             <SliderLog label="K (à 298 K)" value={K298} setValue={(v) => { setK298(v); }} min={-3} max={3} fmt={(v) => v.toFixed(3)} />
             <Slider label="ΔH" unit="kJ/mol" value={deltaH} setValue={(v) => setDeltaH(v)} min={-200} max={200} step={5} fmt={(v) => v.toFixed(0)} />
             <Slider label="Température T" unit="K" value={T} setValue={(v) => setT(v)} min={250} max={800} step={5} fmt={(v) => `${v.toFixed(0)} (${(v - 273).toFixed(0)}°C)`} />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Perturbations Le Chatelier */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Perturbations</div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {mode === 'simple' ? (
-                <>
-                  <button onClick={() => perturb('+A')} className="px-2 py-2 text-[10px] rounded-md border border-zinc-200 hover:bg-zinc-50 font-mono">+ 0,5 [A]</button>
-                  <button onClick={() => perturb('-B')} className="px-2 py-2 text-[10px] rounded-md border border-zinc-200 hover:bg-zinc-50 font-mono">− 0,3 [B]</button>
-                </>
-              ) : (
-                <>
-                  <button onClick={() => perturb('+N2')} className="px-2 py-2 text-[10px] rounded-md border border-zinc-200 hover:bg-zinc-50 font-mono">+ 0,5 [N₂]</button>
-                  <button onClick={() => perturb('+H2')} className="px-2 py-2 text-[10px] rounded-md border border-zinc-200 hover:bg-zinc-50 font-mono">+ 1,0 [H₂]</button>
-                  <button onClick={() => perturb('-NH3')} className="px-2 py-2 text-[10px] rounded-md border border-zinc-200 hover:bg-zinc-50 font-mono col-span-2">− 0,3 [NH₃]</button>
-                </>
-              )}
-            </div>
+        <ExperimentSidebar.Section title="Perturbations">
+          <div className="grid grid-cols-2 gap-1.5">
+            {mode === 'simple' ? (
+              <>
+                <button onClick={() => perturb('+A')} className="px-2 py-2 text-[10px] border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] font-mono">+ 0,5 [A]</button>
+                <button onClick={() => perturb('-B')} className="px-2 py-2 text-[10px] border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] font-mono">− 0,3 [B]</button>
+              </>
+            ) : (
+              <>
+                <button onClick={() => perturb('+N2')} className="px-2 py-2 text-[10px] border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] font-mono">+ 0,5 [N₂]</button>
+                <button onClick={() => perturb('+H2')} className="px-2 py-2 text-[10px] border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] font-mono">+ 1,0 [H₂]</button>
+                <button onClick={() => perturb('-NH3')} className="px-2 py-2 text-[10px] border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] font-mono col-span-2">− 0,3 [NH₃]</button>
+              </>
+            )}
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Mesures</div>
+        <ExperimentSidebar.Section title="Mesures">
+          <div className="space-y-2">
             <Stat label="K(T)" value={K.toExponential(3)} highlight />
             <Stat label="Quotient Q" value={Number.isFinite(Q) ? Q.toExponential(3) : '∞'} />
             <Stat label="Q vs K" value={Math.abs(Q - K) < 0.01 * K ? '≈' : Q < K ? 'Q < K (→)' : 'Q > K (←)'} />
-            <div className="h-px bg-zinc-200 my-1" />
+            <div className="h-px bg-[rgba(30,58,95,0.18)] my-1" />
             {mode === 'simple' ? (
               <>
                 <Stat label="[A]" value={`${A.toFixed(4)} mol/L`} />
@@ -407,55 +409,63 @@ export default function EquilibriumPage() {
               </>
             )}
           </div>
+        </ExperimentSidebar.Section>
 
-          <FormulaBox title="Loi d'action de masse" variant="highlight">
-            {mode === 'simple' ? 'Kc = [B] / [A]' : 'Kc = [NH₃]² / ([N₂] · [H₂]³)'}
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              À l&apos;équilibre, Q = K. Si Q ≠ K, le système évolue jusqu&apos;à l&apos;atteindre.
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Loi d'action de masse" variant="highlight">
+              {mode === 'simple' ? 'Kc = [B] / [A]' : 'Kc = [NH₃]² / ([N₂] · [H₂]³)'}
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                À l&apos;équilibre, Q = K. Si Q ≠ K, le système évolue jusqu&apos;à l&apos;atteindre.
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title="Van't Hoff (effet de T)" variant="subtle">
-            ln(K₂/K₁) = −ΔH/R · (1/T₂ − 1/T₁)
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              ΔH &lt; 0 (exothermique) : K diminue quand T augmente.
-              ΔH &gt; 0 (endothermique) : K augmente avec T.
-            </div>
-          </FormulaBox>
+            <FormulaBox title="Van't Hoff (effet de T)" variant="subtle">
+              ln(K₂/K₁) = −ΔH/R · (1/T₂ − 1/T₁)
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                ΔH &lt; 0 (exothermique) : K diminue quand T augmente.
+                ΔH &gt; 0 (endothermique) : K augmente avec T.
+              </div>
+            </FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Équilibre dynamique" icon={BookOpen}>
-            <p className="mb-2">
-              Un équilibre chimique est <strong>dynamique</strong> : les réactions directe et inverse se produisent simultanément à la même vitesse.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              Macroscopiquement, les concentrations restent constantes — mais à l&apos;échelle moléculaire, ça réagit dans les deux sens.
-            </p>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie" noDivider>
+          <div className="space-y-3">
+            <CollapsibleSection title="Équilibre dynamique" icon={BookOpen}>
+              <p className="mb-2">
+                Un équilibre chimique est <strong>dynamique</strong> : les réactions directe et inverse se produisent simultanément à la même vitesse.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                Macroscopiquement, les concentrations restent constantes — mais à l&apos;échelle moléculaire, ça réagit dans les deux sens.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Principe de Le Chatelier" icon={Lightbulb}>
-            <p className="mb-2">
-              Si l&apos;on perturbe un système à l&apos;équilibre, il évolue dans le sens qui s&apos;oppose à la perturbation.
-            </p>
-            <ul className="list-disc list-inside space-y-1 text-[11px]">
-              <li>Ajout d&apos;un réactif → consommation (sens direct)</li>
-              <li>Retrait d&apos;un produit → production (sens direct)</li>
-              <li>Augmentation de T → sens endothermique</li>
-              <li>Augmentation de P → sens diminuant le nombre de moles gazeuses</li>
-            </ul>
-          </CollapsibleSection>
+            <CollapsibleSection title="Principe de Le Chatelier" icon={Lightbulb}>
+              <p className="mb-2">
+                Si l&apos;on perturbe un système à l&apos;équilibre, il évolue dans le sens qui s&apos;oppose à la perturbation.
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[11px]">
+                <li>Ajout d&apos;un réactif → consommation (sens direct)</li>
+                <li>Retrait d&apos;un produit → production (sens direct)</li>
+                <li>Augmentation de T → sens endothermique</li>
+                <li>Augmentation de P → sens diminuant le nombre de moles gazeuses</li>
+              </ul>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Procédé Haber-Bosch" icon={Sparkles}>
-            <p className="mb-2">
-              N₂ + 3H₂ ⇌ 2NH₃ (ΔH = −92 kJ/mol). Compromis industriel :
-            </p>
-            <ul className="list-disc list-inside space-y-1 text-[11px]">
-              <li>Haute P (200 bar) : favorise NH₃ (4 → 2 moles)</li>
-              <li>Modérée T (450 °C) : compromis entre K élevé (T basse) et cinétique acceptable</li>
-              <li>Catalyseur Fe : abaisse Ea sans déplacer l&apos;équilibre</li>
-            </ul>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <CollapsibleSection title="Procédé Haber-Bosch" icon={Sparkles}>
+              <p className="mb-2">
+                N₂ + 3H₂ ⇌ 2NH₃ (ΔH = −92 kJ/mol). Compromis industriel :
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[11px]">
+                <li>Haute P (200 bar) : favorise NH₃ (4 → 2 moles)</li>
+                <li>Modérée T (450 °C) : compromis entre K élevé (T basse) et cinétique acceptable</li>
+                <li>Catalyseur Fe : abaisse Ea sans déplacer l&apos;équilibre</li>
+              </ul>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main className="flex-1 flex flex-col overflow-auto bg-zinc-50 p-6 gap-4">
         {/* Visualisation des concentrations */}

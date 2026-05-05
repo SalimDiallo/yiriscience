@@ -104,56 +104,57 @@ export default function PeriodicTablePage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
+      <ExperimentSidebar
+        title="Tableau Périodique"
+        storageKey="periodic-table"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] opacity-60 mb-2" style={{ fontWeight: 700 }}>
+            <Link href="/chemistry" className="hover:opacity-100 transition-opacity">Chimie</Link>
             <span>/</span>
-            <Link href="/chemistry/inorganic" className="hover:text-emerald-700 transition-colors">Inorganique</Link>
+            <Link href="/chemistry/inorganic" className="hover:opacity-100 transition-opacity">Inorganique</Link>
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Inorganique · INO·01
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Tableau Périodique</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             118 éléments. Familles, tendances et propriétés.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          {/* Mode de coloration */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Coloration</div>
-            <div className="space-y-1">
-              {COLOR_MODES.map((m) => (
-                <button
-                  key={m.key}
-                  onClick={() => setColorMode(m.key)}
-                  className={`w-full text-left px-3 py-2 rounded-md border transition-colors ${colorMode === m.key ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:bg-zinc-50'}`}
-                >
-                  <div className="text-[11px] font-bold text-zinc-900">{m.label}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{m.description}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
           {trendInfo && (
-            <div className="p-3 rounded-lg border border-amber-100 bg-amber-50/60">
+            <div className="mt-3 p-3 rounded-lg border border-amber-100 bg-amber-50/60">
               <div className="text-[9px] font-bold uppercase tracking-[0.2em] mb-1" style={{ color: trendInfo.color }}>Tendance périodique</div>
               <div className="text-[11px] text-amber-900 font-medium">{trendInfo.dir}</div>
             </div>
           )}
+        </ExperimentSidebar.Section>
 
-          {/* Élément sélectionné */}
-          <div className="p-4 rounded-lg border" style={{ borderColor: elementColor(displayed), backgroundColor: elementColor(displayed) + '20' }}>
+        <ExperimentSidebar.Section title="Coloration">
+          <div className="space-y-1">
+            {COLOR_MODES.map((m) => (
+              <button
+                key={m.key}
+                onClick={() => setColorMode(m.key)}
+                className={`w-full text-left px-3 py-2 border transition-colors ${colorMode === m.key ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+              >
+                <div className="text-[11px]" style={{ fontWeight: 700 }}>{m.label}</div>
+                <div className="text-[9px] opacity-70 mt-0.5">{m.description}</div>
+              </button>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Élément">
+          <div className="p-4 border" style={{ borderColor: elementColor(displayed), backgroundColor: elementColor(displayed) + '20' }}>
             <div className="flex items-baseline justify-between mb-2">
-              <div className="text-[9px] font-mono text-zinc-500">Z = {displayed.Z}</div>
-              <div className="text-[9px] font-mono text-zinc-500">{displayed.mass.toFixed(displayed.mass < 100 ? 3 : 2)} u</div>
+              <div className="text-[9px] font-mono opacity-70">Z = {displayed.Z}</div>
+              <div className="text-[9px] font-mono opacity-70">{displayed.mass.toFixed(displayed.mass < 100 ? 3 : 2)} u</div>
             </div>
-            <div className="text-4xl font-bold font-mono text-zinc-900 mb-1">{displayed.sym}</div>
-            <div className="text-[13px] font-medium text-zinc-800 mb-3">{displayed.name}</div>
-            <div className="text-[10px] uppercase tracking-wider font-bold mb-3" style={{ color: CATEGORY_COLORS[displayed.category] === '#fde68a' ? '#92400e' : '#374151' }}>
+            <div className="text-4xl font-mono text-zinc-900 mb-1" style={{ fontWeight: 700 }}>{displayed.sym}</div>
+            <div className="text-[13px] text-zinc-800 mb-3" style={{ fontWeight: 600 }}>{displayed.name}</div>
+            <div className="text-[10px] uppercase tracking-wider mb-3" style={{ fontWeight: 700, color: CATEGORY_COLORS[displayed.category] === '#fde68a' ? '#92400e' : '#374151' }}>
               {CATEGORY_LABELS[displayed.category]}
             </div>
             <div className="space-y-1 text-[11px]">
@@ -164,80 +165,82 @@ export default function PeriodicTablePage() {
               <Stat label="EI₁" value={displayed.IE !== null ? `${displayed.IE} kJ/mol` : '—'} />
             </div>
             <div className="mt-3 pt-3 border-t border-zinc-200/50">
-              <div className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Configuration</div>
+              <div className="text-[9px] uppercase tracking-wider opacity-70 mb-1" style={{ fontWeight: 700 }}>Configuration</div>
               <div className="text-[11px] font-mono text-zinc-800">{electronConfig(displayed.Z)}</div>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Légende familles (mode catégorie) */}
-          {colorMode === 'category' && (
-            <div>
-              <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Familles</div>
-              <div className="grid grid-cols-2 gap-1">
-                {(Object.keys(CATEGORY_LABELS) as Category[]).map((c) => (
-                  <div key={c} className="flex items-center gap-2 text-[10px]">
-                    <div className="w-3 h-3 rounded" style={{ backgroundColor: CATEGORY_COLORS[c] }} />
-                    <span className="text-zinc-700">{CATEGORY_LABELS[c]}</span>
-                  </div>
-                ))}
-              </div>
+        {colorMode === 'category' && (
+          <ExperimentSidebar.Section title="Familles">
+            <div className="grid grid-cols-2 gap-1">
+              {(Object.keys(CATEGORY_LABELS) as Category[]).map((c) => (
+                <div key={c} className="flex items-center gap-2 text-[10px]">
+                  <div className="w-3 h-3" style={{ backgroundColor: CATEGORY_COLORS[c] }} />
+                  <span>{CATEGORY_LABELS[c]}</span>
+                </div>
+              ))}
             </div>
-          )}
+          </ExperimentSidebar.Section>
+        )}
 
-          {/* Légende numérique */}
-          {colorMode !== 'category' && (
-            <div>
-              <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Échelle</div>
-              <div className="h-4 rounded-md" style={{ background: 'linear-gradient(to right, #22c55e, #facc15, #dc2626)' }} />
-              <div className="flex justify-between text-[9px] font-mono text-zinc-500 mt-1">
-                <span>{ranges[colorMode].min.toFixed(colorMode === 'EN' ? 2 : 0)}</span>
-                <span>{((ranges[colorMode].min + ranges[colorMode].max) / 2).toFixed(colorMode === 'EN' ? 2 : 0)}</span>
-                <span>{ranges[colorMode].max.toFixed(colorMode === 'EN' ? 2 : 0)}</span>
-              </div>
+        {colorMode !== 'category' && (
+          <ExperimentSidebar.Section title="Échelle">
+            <div className="h-4" style={{ background: 'linear-gradient(to right, #22c55e, #facc15, #dc2626)' }} />
+            <div className="flex justify-between text-[9px] font-mono opacity-70 mt-1">
+              <span>{ranges[colorMode].min.toFixed(colorMode === 'EN' ? 2 : 0)}</span>
+              <span>{((ranges[colorMode].min + ranges[colorMode].max) / 2).toFixed(colorMode === 'EN' ? 2 : 0)}</span>
+              <span>{ranges[colorMode].max.toFixed(colorMode === 'EN' ? 2 : 0)}</span>
             </div>
-          )}
+          </ExperimentSidebar.Section>
+        )}
 
+        <ExperimentSidebar.Section title="Formules">
           <FormulaBox title="Loi de Moseley" variant="subtle">
             √ν = a · (Z − σ)
             <div className="mt-2 text-[10px] text-zinc-600 font-normal">
               La fréquence des raies X est liée au numéro atomique Z (et non à la masse), démontrant que c&apos;est Z qui ordonne les éléments.
             </div>
           </FormulaBox>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Structure du tableau" icon={BookOpen}>
-            <p className="mb-2">
-              Les éléments sont rangés par <strong>Z croissant</strong>. Les colonnes (groupes) regroupent les éléments à configuration externe similaire → propriétés voisines.
-            </p>
-            <ul className="list-disc list-inside space-y-1 text-[11px]">
-              <li>Bloc s : groupes 1-2 (alcalins, alcalino-terreux)</li>
-              <li>Bloc d : groupes 3-12 (transitions)</li>
-              <li>Bloc p : groupes 13-18 (non-métaux, halogènes, gaz nobles)</li>
-              <li>Bloc f : lanthanides + actinides</li>
-            </ul>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie" noDivider>
+          <div className="space-y-3">
+            <CollapsibleSection title="Structure du tableau" icon={BookOpen}>
+              <p className="mb-2">
+                Les éléments sont rangés par <strong>Z croissant</strong>. Les colonnes (groupes) regroupent les éléments à configuration externe similaire → propriétés voisines.
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[11px]">
+                <li>Bloc s : groupes 1-2 (alcalins, alcalino-terreux)</li>
+                <li>Bloc d : groupes 3-12 (transitions)</li>
+                <li>Bloc p : groupes 13-18 (non-métaux, halogènes, gaz nobles)</li>
+                <li>Bloc f : lanthanides + actinides</li>
+              </ul>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Tendances périodiques" icon={Lightbulb}>
-            <p className="mb-2">
-              <strong>Rayon atomique</strong> : ↘ dans une période (Z augmente, charge effective ↑), ↙ dans un groupe (couches supplémentaires).
-            </p>
-            <p className="mb-2">
-              <strong>Électronégativité & EI</strong> : ↗ dans une période, ↖ dans un groupe.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              Le fluor est le plus électronégatif (3,98). Le césium est l&apos;un des moins (0,79).
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Tendances périodiques" icon={Lightbulb}>
+              <p className="mb-2">
+                <strong>Rayon atomique</strong> : ↘ dans une période (Z augmente, charge effective ↑), ↙ dans un groupe (couches supplémentaires).
+              </p>
+              <p className="mb-2">
+                <strong>Électronégativité & EI</strong> : ↗ dans une période, ↖ dans un groupe.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                Le fluor est le plus électronégatif (3,98). Le césium est l&apos;un des moins (0,79).
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Anomalies remarquables" icon={Sparkles}>
-            <p className="mb-2">
-              <strong>Lanthanide contraction</strong> : à cause du remplissage 4f peu efficace, les éléments 5d ont des rayons proches des 4d (ex : Hf ≈ Zr).
-            </p>
-            <p className="mb-2">
-              <strong>Hydrogène</strong> : placé en groupe 1 par convention, il a aussi des propriétés non-métalliques (formation de H⁻, gaz diatomique).
-            </p>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <CollapsibleSection title="Anomalies remarquables" icon={Sparkles}>
+              <p className="mb-2">
+                <strong>Lanthanide contraction</strong> : à cause du remplissage 4f peu efficace, les éléments 5d ont des rayons proches des 4d (ex : Hf ≈ Zr).
+              </p>
+              <p className="mb-2">
+                <strong>Hydrogène</strong> : placé en groupe 1 par convention, il a aussi des propriétés non-métalliques (formation de H⁻, gaz diatomique).
+              </p>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main className="flex-1 flex flex-col overflow-auto bg-zinc-50 p-6">
         <div className="bg-white rounded-lg border border-zinc-200 p-4 mb-4">

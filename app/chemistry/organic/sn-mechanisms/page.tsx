@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Lightbulb, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
@@ -210,114 +211,116 @@ export default function SNMechanismsPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
+      <ExperimentSidebar
+        title="Mécanismes SN1 / SN2"
+        storageKey="sn-mechanisms"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] opacity-60 mb-2" style={{ fontWeight: 700 }}>
+            <Link href="/chemistry" className="hover:opacity-100 transition-opacity">Chimie</Link>
             <span>/</span>
-            <Link href="/chemistry/organic" className="hover:text-emerald-700 transition-colors">Organique</Link>
+            <Link href="/chemistry/organic" className="hover:opacity-100 transition-opacity">Organique</Link>
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Organique · ORG·02
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Mécanismes SN1 / SN2</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Substitution nucléophile : cinétique, stéréochimie, profil énergétique.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-emerald-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="flex items-center gap-2">
+        <ExperimentSidebar.Section title="Contrôles">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => { setIsPlaying((p) => !p); setInteractionCount((c) => c + 1); }}
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--color-primary)] text-white hover:opacity-90 transition-opacity text-[11px] font-bold uppercase tracking-wider"
+              >
+                {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+                {isPlaying ? 'Pause' : 'Animer'}
+              </button>
+              <button onClick={reset} className="px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors" title="Réinitialiser">
+                <RotateCcw size={14} />
+              </button>
+            </div>
+            <Slider label="Avancement" value={progress} setValue={(v) => { setProgress(v); setIsPlaying(false); setInteractionCount((c) => c + 1); }} min={0} max={1} step={0.005} fmt={(v) => `${(v * 100).toFixed(0)} %`} />
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Substrat (R-X)">
+          <div className="space-y-1.5">
+            {(Object.keys(SUBSTRATE_LABELS) as Substrate[]).map((s) => (
+              <button
+                key={s}
+                onClick={() => { setSubstrate(s); setInteractionCount((c) => c + 1); }}
+                className={`w-full text-left px-3 py-2 border transition-colors ${substrate === s ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+              >
+                <div className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{SUBSTRATE_LABELS[s].label}</div>
+                <div className="text-[9px] opacity-70 mt-0.5">{SUBSTRATE_LABELS[s].description}</div>
+              </button>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Nucléophile">
+          <div className="grid grid-cols-2 gap-1.5">
             <button
-              onClick={() => { setIsPlaying((p) => !p); setInteractionCount((c) => c + 1); }}
-              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors text-[11px] font-bold uppercase tracking-wider"
+              onClick={() => { setNucleophile('strong'); setInteractionCount((c) => c + 1); }}
+              className={`px-2 py-2 text-[10px] border transition-colors ${nucleophile === 'strong' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
             >
-              {isPlaying ? <Pause size={14} /> : <Play size={14} />}
-              {isPlaying ? 'Pause' : 'Animer'}
+              <div className="uppercase tracking-wider" style={{ fontWeight: 700 }}>Fort</div>
+              <div className="text-[9px] opacity-70 font-mono mt-0.5">OH⁻, CN⁻, RS⁻</div>
             </button>
-            <button onClick={reset} className="px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-zinc-600" title="Réinitialiser">
-              <RotateCcw size={14} />
+            <button
+              onClick={() => { setNucleophile('weak'); setInteractionCount((c) => c + 1); }}
+              className={`px-2 py-2 text-[10px] border transition-colors ${nucleophile === 'weak' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+            >
+              <div className="uppercase tracking-wider" style={{ fontWeight: 700 }}>Faible</div>
+              <div className="text-[9px] opacity-70 font-mono mt-0.5">H₂O, ROH</div>
             </button>
           </div>
+        </ExperimentSidebar.Section>
 
-          <Slider label="Avancement" value={progress} setValue={(v) => { setProgress(v); setIsPlaying(false); setInteractionCount((c) => c + 1); }} min={0} max={1} step={0.005} fmt={(v) => `${(v * 100).toFixed(0)} %`} />
-
-          {/* Substrat */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Substrat (R-X)</div>
-            <div className="space-y-1.5">
-              {(Object.keys(SUBSTRATE_LABELS) as Substrate[]).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => { setSubstrate(s); setInteractionCount((c) => c + 1); }}
-                  className={`w-full text-left px-3 py-2 rounded-md border transition-colors ${substrate === s ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:bg-zinc-50'}`}
-                >
-                  <div className="text-[11px] font-bold text-zinc-900 font-mono">{SUBSTRATE_LABELS[s].label}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{SUBSTRATE_LABELS[s].description}</div>
-                </button>
-              ))}
-            </div>
+        <ExperimentSidebar.Section title="Solvant">
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              onClick={() => { setSolvent('aprotic'); setInteractionCount((c) => c + 1); }}
+              className={`px-2 py-2 text-[10px] border transition-colors ${solvent === 'aprotic' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+            >
+              <div className="uppercase tracking-wider" style={{ fontWeight: 700 }}>Aprotique</div>
+              <div className="text-[9px] opacity-70 font-mono mt-0.5">DMSO, DMF</div>
+            </button>
+            <button
+              onClick={() => { setSolvent('protic'); setInteractionCount((c) => c + 1); }}
+              className={`px-2 py-2 text-[10px] border transition-colors ${solvent === 'protic' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+            >
+              <div className="uppercase tracking-wider" style={{ fontWeight: 700 }}>Protique</div>
+              <div className="text-[9px] opacity-70 font-mono mt-0.5">H₂O, ROH</div>
+            </button>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Nucléophile */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Nucléophile</div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                onClick={() => { setNucleophile('strong'); setInteractionCount((c) => c + 1); }}
-                className={`px-2 py-2 text-[10px] rounded-md border transition-colors ${nucleophile === 'strong' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-              >
-                <div className="font-bold uppercase tracking-wider">Fort</div>
-                <div className="text-[9px] opacity-70 font-mono mt-0.5">OH⁻, CN⁻, RS⁻</div>
-              </button>
-              <button
-                onClick={() => { setNucleophile('weak'); setInteractionCount((c) => c + 1); }}
-                className={`px-2 py-2 text-[10px] rounded-md border transition-colors ${nucleophile === 'weak' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-              >
-                <div className="font-bold uppercase tracking-wider">Faible</div>
-                <div className="text-[9px] opacity-70 font-mono mt-0.5">H₂O, ROH</div>
-              </button>
-            </div>
-          </div>
-
-          {/* Solvant */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Solvant</div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                onClick={() => { setSolvent('aprotic'); setInteractionCount((c) => c + 1); }}
-                className={`px-2 py-2 text-[10px] rounded-md border transition-colors ${solvent === 'aprotic' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-              >
-                <div className="font-bold uppercase tracking-wider">Aprotique</div>
-                <div className="text-[9px] opacity-70 font-mono mt-0.5">DMSO, DMF</div>
-              </button>
-              <button
-                onClick={() => { setSolvent('protic'); setInteractionCount((c) => c + 1); }}
-                className={`px-2 py-2 text-[10px] rounded-md border transition-colors ${solvent === 'protic' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-              >
-                <div className="font-bold uppercase tracking-wider">Protique</div>
-                <div className="text-[9px] opacity-70 font-mono mt-0.5">H₂O, ROH</div>
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Diagnostic</div>
+        <ExperimentSidebar.Section title="Diagnostic">
+          <div className="space-y-2">
             <Stat label="Mécanisme" value={mech} highlight />
             <Stat label="Probabilité" value={`${(result.confidence * 100).toFixed(0)} %`} />
-            <div className="h-px bg-zinc-200 my-1" />
+            <div className="h-px bg-[rgba(30,58,95,0.18)] my-1" />
             <Stat label="Cinétique" value={mech === 'SN2' ? 'v = k[R-X][Nu]' : 'v = k[R-X]'} />
             <Stat label="Stéréochimie" value={mech === 'SN2' ? 'Inversion (Walden)' : 'Racémisation'} />
             <Stat label="États de transition" value={mech === 'SN2' ? '1' : '2'} />
           </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Formules">
           <FormulaBox title={mech === 'SN2' ? 'Cinétique d\'ordre 2' : 'Cinétique d\'ordre 1'} variant="highlight">
             {mech === 'SN2' ? 'v = k · [R-X] · [Nu]' : 'v = k · [R-X]'}
             <div className="mt-2 text-[10px] text-amber-900 font-normal">
@@ -326,42 +329,46 @@ export default function SNMechanismsPage() {
                 : 'Étape lente = ionisation R-X → R⁺. Le nucléophile n\'intervient pas dans la limitante.'}
             </div>
           </FormulaBox>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="SN2 — Substitution bimoléculaire" icon={BookOpen}>
-            <p className="mb-2">
-              Le nucléophile attaque le carbone par <strong>l&apos;arrière</strong>, opposé au groupe partant. La liaison se forme en même temps que l&apos;autre se rompt.
-            </p>
-            <ul className="list-disc list-inside space-y-1 text-[11px]">
-              <li>Concertée → 1 seul TS</li>
-              <li><strong>Inversion de Walden</strong> (parapluie qui se retourne)</li>
-              <li>Favorisée par : substrat peu encombré, Nu fort, solvant aprotique polaire</li>
-            </ul>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie" noDivider>
+          <div className="space-y-3">
+            <CollapsibleSection title="SN2 — Substitution bimoléculaire" icon={BookOpen}>
+              <p className="mb-2">
+                Le nucléophile attaque le carbone par <strong>l&apos;arrière</strong>, opposé au groupe partant. La liaison se forme en même temps que l&apos;autre se rompt.
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[11px]">
+                <li>Concertée → 1 seul TS</li>
+                <li><strong>Inversion de Walden</strong> (parapluie qui se retourne)</li>
+                <li>Favorisée par : substrat peu encombré, Nu fort, solvant aprotique polaire</li>
+              </ul>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="SN1 — Substitution unimoléculaire" icon={Lightbulb}>
-            <p className="mb-2">
-              Mécanisme en 2 étapes : (1) ionisation lente formant un <strong>carbocation</strong> plan, (2) attaque rapide du Nu sur les deux faces.
-            </p>
-            <ul className="list-disc list-inside space-y-1 text-[11px]">
-              <li>2 états de transition avec puits intermédiaire</li>
-              <li><strong>Racémisation</strong> (mélange 50/50 R + S)</li>
-              <li>Favorisée par : substrat encombré (3°), solvant protique polaire qui solvate les ions</li>
-            </ul>
-          </CollapsibleSection>
+            <CollapsibleSection title="SN1 — Substitution unimoléculaire" icon={Lightbulb}>
+              <p className="mb-2">
+                Mécanisme en 2 étapes : (1) ionisation lente formant un <strong>carbocation</strong> plan, (2) attaque rapide du Nu sur les deux faces.
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[11px]">
+                <li>2 états de transition avec puits intermédiaire</li>
+                <li><strong>Racémisation</strong> (mélange 50/50 R + S)</li>
+                <li>Favorisée par : substrat encombré (3°), solvant protique polaire qui solvate les ions</li>
+              </ul>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Stabilité des carbocations" icon={Sparkles}>
-            <p className="mb-2">
-              Un carbocation est d&apos;autant plus stable qu&apos;il est <strong>substitué</strong> (effet inductif donneur des groupes alkyles + hyperconjugaison).
-            </p>
-            <div className="font-mono text-[11px] bg-zinc-50 p-2 rounded border border-zinc-200 my-1 text-center">
-              3° &gt; 2° &gt; 1° &gt; méthyle
-            </div>
-            <p className="text-[11px] text-zinc-500">
-              Cette hiérarchie explique pourquoi SN1 est l&apos;apanage des substrats tertiaires.
-            </p>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <CollapsibleSection title="Stabilité des carbocations" icon={Sparkles}>
+              <p className="mb-2">
+                Un carbocation est d&apos;autant plus stable qu&apos;il est <strong>substitué</strong> (effet inductif donneur des groupes alkyles + hyperconjugaison).
+              </p>
+              <div className="font-mono text-[11px] bg-zinc-50 p-2 rounded border border-zinc-200 my-1 text-center">
+                3° &gt; 2° &gt; 1° &gt; méthyle
+              </div>
+              <p className="text-[11px] opacity-60">
+                Cette hiérarchie explique pourquoi SN1 est l&apos;apanage des substrats tertiaires.
+              </p>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main className="flex-1 flex flex-col overflow-auto bg-zinc-50 p-6 gap-4">
         {/* Animation moléculaire */}

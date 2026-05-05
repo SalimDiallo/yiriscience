@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Lightbulb, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
@@ -162,97 +163,100 @@ export default function ProteinStructurePage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
+      <ExperimentSidebar
+        title="Structure Protéique"
+        storageKey="protein-structure"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] opacity-60 mb-2" style={{ fontWeight: 700 }}>
+            <Link href="/chemistry" className="hover:opacity-100 transition-opacity">Chimie</Link>
             <span>/</span>
-            <Link href="/chemistry/biochemistry" className="hover:text-emerald-700 transition-colors">Biochimie</Link>
+            <Link href="/chemistry/biochemistry" className="hover:opacity-100 transition-opacity">Biochimie</Link>
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Biochimie · BIO·02
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Structure Protéique</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Hélices α, feuillets β et niveaux de structure.
           </p>
-        </div>
+        </ExperimentSidebar.Section>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+        <ExperimentSidebar.Section title="Contrôles">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setAutoRotate((r) => !r)}
-              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors text-[11px] font-bold uppercase tracking-wider"
+              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--color-primary)] text-white hover:opacity-90 transition-opacity text-[11px] font-bold uppercase tracking-wider"
             >
               {autoRotate ? <Pause size={14} /> : <Play size={14} />}
               {autoRotate ? 'Stop rotation' : 'Auto-rotation'}
             </button>
-            <button onClick={reset} className="px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-zinc-600">
+            <button onClick={reset} className="px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors">
               <RotateCcw size={14} />
             </button>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Structure */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Structure secondaire</div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(['helix', 'sheet', 'coil'] as Structure[]).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setStructure(s)}
-                  className={`px-2 py-2 text-[10px] rounded-md border transition-colors ${structure === s ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-                >
-                  <div className="font-bold uppercase tracking-wider">{s === 'helix' ? 'Hélice α' : s === 'sheet' ? 'Feuillet β' : 'Pelote'}</div>
-                </button>
-              ))}
-            </div>
+        <ExperimentSidebar.Section title="Structure secondaire">
+          <div className="grid grid-cols-3 gap-1.5">
+            {(['helix', 'sheet', 'coil'] as Structure[]).map((s) => (
+              <button
+                key={s}
+                onClick={() => setStructure(s)}
+                className={`px-2 py-2 text-[10px] border transition-colors ${structure === s ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+              >
+                <div className="uppercase tracking-wider" style={{ fontWeight: 700 }}>{s === 'helix' ? 'Hélice α' : s === 'sheet' ? 'Feuillet β' : 'Pelote'}</div>
+              </button>
+            ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Préréglages</div>
-            <div className="space-y-1.5">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => applyPreset(p)}
-                  className="w-full text-left px-3 py-2 rounded-md border border-zinc-200 hover:bg-zinc-50 transition-colors"
-                >
-                  <div className="text-[11px] font-bold text-zinc-900">{p.title}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{p.description}</div>
-                </button>
-              ))}
-            </div>
+        <ExperimentSidebar.Section title="Préréglages">
+          <div className="space-y-1.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => applyPreset(p)}
+                className="w-full text-left px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+              >
+                <div className="text-[11px]" style={{ fontWeight: 700 }}>{p.title}</div>
+                <div className="text-[9px] opacity-70 mt-0.5">{p.description}</div>
+              </button>
+            ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Paramètres</div>
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-3">
             <Slider label="Nombre de résidus" value={N} setValue={(v) => setN(Math.round(v))} min={5} max={50} step={1} fmt={(v) => v.toFixed(0)} />
             <Slider label="Rotation Y" value={rotY} setValue={(v) => { setRotY(v); setAutoRotate(false); }} min={-Math.PI * 2} max={Math.PI * 2} step={0.05} fmt={(v) => `${((v * 180) / Math.PI % 360).toFixed(0)}°`} />
             <Slider label="Rotation X" value={rotX} setValue={(v) => { setRotX(v); setAutoRotate(false); }} min={-Math.PI / 2} max={Math.PI / 2} step={0.05} fmt={(v) => `${((v * 180) / Math.PI).toFixed(0)}°`} />
-            <label className="flex items-center justify-between text-[11px] text-zinc-700 cursor-pointer">
+            <label className="flex items-center justify-between text-[11px] cursor-pointer">
               <span>Liaisons hydrogène</span>
-              <input type="checkbox" checked={showHBonds} onChange={(e) => setShowHBonds(e.target.checked)} className="accent-zinc-900" />
+              <input type="checkbox" checked={showHBonds} onChange={(e) => setShowHBonds(e.target.checked)} className="accent-[var(--color-primary)]" />
             </label>
-            <label className="flex items-center justify-between text-[11px] text-zinc-700 cursor-pointer">
+            <label className="flex items-center justify-between text-[11px] cursor-pointer">
               <span>Étiquettes (acides aminés)</span>
-              <input type="checkbox" checked={showSidechains} onChange={(e) => setShowSidechains(e.target.checked)} className="accent-zinc-900" />
+              <input type="checkbox" checked={showSidechains} onChange={(e) => setShowSidechains(e.target.checked)} className="accent-[var(--color-primary)]" />
             </label>
           </div>
+        </ExperimentSidebar.Section>
 
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Séquence</div>
-            <input
-              type="text"
-              value={sequence}
-              onChange={(e) => setSequence(e.target.value.toUpperCase().replace(/[^ACDEFGHIKLMNPQRSTVWY]/g, ''))}
-              className="w-full text-[11px] font-mono px-2 py-1.5 border border-zinc-200 rounded bg-white"
-              placeholder="ACDEFG..."
-            />
-            <div className="text-[9px] text-zinc-400 mt-1 font-mono">Code à une lettre (ACDEFGHIKLMNPQRSTVWY)</div>
-          </div>
+        <ExperimentSidebar.Section title="Séquence">
+          <input
+            type="text"
+            value={sequence}
+            onChange={(e) => setSequence(e.target.value.toUpperCase().replace(/[^ACDEFGHIKLMNPQRSTVWY]/g, ''))}
+            className="w-full text-[11px] font-mono px-2 py-1.5 border border-[rgba(30,58,95,0.25)] bg-transparent outline-none focus:border-[var(--color-primary)]"
+            placeholder="ACDEFG..."
+          />
+          <div className="text-[9px] opacity-50 mt-1 font-mono">Code à une lettre (ACDEFGHIKLMNPQRSTVWY)</div>
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Caractéristiques</div>
+        <ExperimentSidebar.Section title="Caractéristiques">
+          <div className="space-y-2">
             <Stat label="Type" value={structure === 'helix' ? 'Hélice α' : structure === 'sheet' ? 'Feuillet β' : 'Pelote'} highlight />
             {structure === 'helix' && (
               <>
@@ -276,52 +280,58 @@ export default function ProteinStructurePage() {
             )}
             <Stat label="Longueur" value={`${N} résidus`} />
           </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Formules">
           <FormulaBox title="Liaison peptidique" variant="highlight">
             R₁-COOH + H₂N-R₂ → R₁-CO-NH-R₂ + H₂O
             <div className="mt-2 text-[10px] text-amber-900 font-normal">
               La liaison amide est <strong>plane et rigide</strong> (caractère partiel de double liaison). Les rotations se font autour des angles φ et ψ.
             </div>
           </FormulaBox>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Niveaux de structure" icon={BookOpen}>
-            <ol className="list-decimal list-inside space-y-1 text-[11px]">
-              <li><strong>Primaire</strong> : séquence d&apos;acides aminés (liée par liaisons peptidiques)</li>
-              <li><strong>Secondaire</strong> : motifs locaux (hélices α, feuillets β) stabilisés par liaisons H</li>
-              <li><strong>Tertiaire</strong> : repliement 3D global (interactions hydrophobes, ponts disulfure)</li>
-              <li><strong>Quaternaire</strong> : assemblage de plusieurs sous-unités (hémoglobine, F1-ATPase)</li>
-            </ol>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie" noDivider>
+          <div className="space-y-3">
+            <CollapsibleSection title="Niveaux de structure" icon={BookOpen}>
+              <ol className="list-decimal list-inside space-y-1 text-[11px]">
+                <li><strong>Primaire</strong> : séquence d&apos;acides aminés (liée par liaisons peptidiques)</li>
+                <li><strong>Secondaire</strong> : motifs locaux (hélices α, feuillets β) stabilisés par liaisons H</li>
+                <li><strong>Tertiaire</strong> : repliement 3D global (interactions hydrophobes, ponts disulfure)</li>
+                <li><strong>Quaternaire</strong> : assemblage de plusieurs sous-unités (hémoglobine, F1-ATPase)</li>
+              </ol>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Hélice α" icon={Lightbulb}>
-            <p className="mb-2">
-              Spirale droite avec <strong>3,6 résidus par tour</strong>, pas axial de 5,4 Å. Stabilisée par liaisons H entre C=O du résidu i et N-H du résidu i+4.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              Découverte par Pauling et Corey (1951). Présente dans la myoglobine, la kératine, la collagène (triple hélice).
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Hélice α" icon={Lightbulb}>
+              <p className="mb-2">
+                Spirale droite avec <strong>3,6 résidus par tour</strong>, pas axial de 5,4 Å. Stabilisée par liaisons H entre C=O du résidu i et N-H du résidu i+4.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                Découverte par Pauling et Corey (1951). Présente dans la myoglobine, la kératine, la collagène (triple hélice).
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Feuillet β" icon={Sparkles}>
-            <p className="mb-2">
-              Brins étendus formant un zigzag (Cα-Cα à 7 Å). Liaisons H entre brins adjacents (parallèles ou antiparallèles).
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              La soie (fibroïne) est presque entièrement en feuillet β antiparallèle, ce qui lui confère sa résistance.
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Feuillet β" icon={Sparkles}>
+              <p className="mb-2">
+                Brins étendus formant un zigzag (Cα-Cα à 7 Å). Liaisons H entre brins adjacents (parallèles ou antiparallèles).
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                La soie (fibroïne) est presque entièrement en feuillet β antiparallèle, ce qui lui confère sa résistance.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Code couleur" icon={Sparkles}>
-            <p className="mb-2">Acides aminés colorés selon leur polarité :</p>
-            <ul className="list-none space-y-1 text-[11px]">
-              <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#fbbf24' }} /> Apolaires hydrophobes (A, V, L, I, P, M, F, W, G)</li>
-              <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#a3e635' }} /> Polaires neutres (S, T, C, Y, N, Q)</li>
-              <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#dc2626' }} /> Acides (D, E)</li>
-              <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#0369a1' }} /> Basiques (K, R, H)</li>
-            </ul>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <CollapsibleSection title="Code couleur" icon={Sparkles}>
+              <p className="mb-2">Acides aminés colorés selon leur polarité :</p>
+              <ul className="list-none space-y-1 text-[11px]">
+                <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#fbbf24' }} /> Apolaires hydrophobes (A, V, L, I, P, M, F, W, G)</li>
+                <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#a3e635' }} /> Polaires neutres (S, T, C, Y, N, Q)</li>
+                <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#dc2626' }} /> Acides (D, E)</li>
+                <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#0369a1' }} /> Basiques (K, R, H)</li>
+              </ul>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main className="flex-1 flex flex-col overflow-auto bg-zinc-50 p-6 gap-4">
         <div className="bg-white rounded-lg border border-zinc-200 p-6">

@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Lightbulb, RotateCcw, Sparkles, Zap } from 'lucide-react';
@@ -199,131 +200,139 @@ export default function SpectrophotometryPage() {
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
       {/* ============ SIDEBAR ============ */}
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
+      <ExperimentSidebar
+        title="Spectrophotométrie"
+        storageKey="spectrophotometry"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] opacity-60 mb-2" style={{ fontWeight: 700 }}>
+            <Link href="/chemistry" className="hover:opacity-100 transition-opacity">Chimie</Link>
             <span>/</span>
-            <Link href="/chemistry/analytical" className="hover:text-emerald-700 transition-colors">Analytique</Link>
+            <Link href="/chemistry/analytical" className="hover:opacity-100 transition-opacity">Analytique</Link>
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Analytique · ANA·02
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Spectrophotométrie</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Loi de Beer-Lambert et spectres d&apos;absorption.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-emerald-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={reset}
-              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-[11px] font-bold uppercase tracking-wider text-zinc-700"
-            >
-              <RotateCcw size={14} />
-              Réinitialiser
-            </button>
+        <ExperimentSidebar.Section title="Contrôles">
+          <button
+            onClick={reset}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors text-[11px] font-bold uppercase tracking-wider"
+          >
+            <RotateCcw size={14} />
+            Réinitialiser
+          </button>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Échantillon">
+          <div className="space-y-1.5">
+            {SAMPLES.map((s) => (
+              <button
+                key={s.key}
+                onClick={() => onSelectSample(s.key)}
+                className={`w-full text-left px-3 py-2 border transition-colors ${sampleKey === s.key ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+              >
+                <div className="flex justify-between items-center">
+                  <div className="text-[11px]" style={{ fontWeight: 700 }}>{s.name}</div>
+                  <div className="w-4 h-4 rounded-full border border-zinc-300" style={{ backgroundColor: solutionColor(s, 0.001, 1) }} />
+                </div>
+                <div className="text-[9px] font-mono opacity-70 mt-0.5">{s.formula} · λmax = {s.lambdaMax} nm</div>
+              </button>
+            ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Échantillon */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Échantillon</div>
-            <div className="space-y-1.5">
-              {SAMPLES.map((s) => (
-                <button
-                  key={s.key}
-                  onClick={() => onSelectSample(s.key)}
-                  className={`w-full text-left px-3 py-2 rounded-md border transition-colors ${sampleKey === s.key ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:bg-zinc-50'}`}
-                >
-                  <div className="flex justify-between items-center">
-                    <div className="text-[11px] font-bold text-zinc-900">{s.name}</div>
-                    <div className="w-4 h-4 rounded-full border border-zinc-300" style={{ backgroundColor: solutionColor(s, 0.001, 1) }} />
-                  </div>
-                  <div className="text-[9px] font-mono text-zinc-500 mt-0.5">{s.formula} · λmax = {s.lambdaMax} nm</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Paramètres */}
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Paramètres</div>
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-3">
             <Slider label="Concentration c" unit="mol/L" value={c} setValue={(v) => { setC(v); setInteractionCount((x) => x + 1); }} min={0} max={cMaxPlot} step={0.0001} fmt={(v) => v.toFixed(4)} />
             <Slider label="Trajet optique l" unit="cm" value={l} setValue={(v) => { setL(v); setInteractionCount((x) => x + 1); }} min={0.1} max={5} step={0.1} fmt={(v) => v.toFixed(2)} />
             <Slider label="Longueur d&apos;onde λ" unit="nm" value={lambda} setValue={(v) => { setLambda(v); setInteractionCount((x) => x + 1); }} min={380} max={780} step={1} fmt={(v) => v.toFixed(0)} />
             <button
               onClick={() => { setLambda(sample.lambdaMax); setInteractionCount((x) => x + 1); }}
-              className="w-full text-[10px] font-bold uppercase tracking-wider px-2 py-1.5 border border-emerald-200 text-emerald-700 rounded-md hover:bg-emerald-50 transition-colors"
+              className="w-full text-[10px] font-bold uppercase tracking-wider px-2 py-1.5 border border-emerald-200 text-emerald-700 hover:bg-emerald-50 transition-colors"
             >
               ⤳ Aller à λmax ({sample.lambdaMax} nm)
             </button>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Stats */}
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Mesures</div>
+        <ExperimentSidebar.Section title="Mesures">
+          <div className="space-y-2">
             <Stat label="ε(λ)" value={`${epsilon.toFixed(0)} L·mol⁻¹·cm⁻¹`} />
             <Stat label="Absorbance A" value={A.toFixed(3)} highlight />
             <Stat label="Transmittance T" value={`${(T * 100).toFixed(2)} %`} />
             <Stat label="A = ε·l·c" value={`${epsilon.toFixed(0)} · ${l.toFixed(2)} · ${c.toFixed(4)}`} />
           </div>
+        </ExperimentSidebar.Section>
 
-          <FormulaBox title="Loi de Beer-Lambert" variant="highlight">
-            A = ε · l · c
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              Linéaire en c pour A &lt; 1. Au-delà, déviations dues aux interactions soluté-soluté.
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Loi de Beer-Lambert" variant="highlight">
+              A = ε · l · c
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                Linéaire en c pour A &lt; 1. Au-delà, déviations dues aux interactions soluté-soluté.
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title="Transmittance" variant="subtle">
-            T = I/I₀ = 10⁻ᴬ
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              A = -log T. Si A = 1, T = 10 % ; si A = 2, T = 1 %.
-            </div>
-          </FormulaBox>
+            <FormulaBox title="Transmittance" variant="subtle">
+              T = I/I₀ = 10⁻ᴬ
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                A = -log T. Si A = 1, T = 10 % ; si A = 2, T = 1 %.
+              </div>
+            </FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Principe de la spectrophotométrie" icon={BookOpen}>
-            <p className="mb-2">
-              Un faisceau lumineux monochromatique d&apos;intensité I₀ traverse une cuve contenant une solution. Le détecteur mesure l&apos;intensité transmise I.
-            </p>
-            <p className="mb-2">
-              L&apos;<strong>absorbance</strong> A = log(I₀/I) est proportionnelle à la concentration et au trajet optique.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">{sample.description}</p>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie" noDivider>
+          <div className="space-y-3">
+            <CollapsibleSection title="Principe de la spectrophotométrie" icon={BookOpen}>
+              <p className="mb-2">
+                Un faisceau lumineux monochromatique d&apos;intensité I₀ traverse une cuve contenant une solution. Le détecteur mesure l&apos;intensité transmise I.
+              </p>
+              <p className="mb-2">
+                L&apos;<strong>absorbance</strong> A = log(I₀/I) est proportionnelle à la concentration et au trajet optique.
+              </p>
+              <p className="text-[11px] opacity-60 italic">{sample.description}</p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Couleur perçue & couleur complémentaire" icon={Lightbulb}>
-            <p className="mb-2">
-              La <strong>couleur de la solution</strong> est la <em>complémentaire</em> de la couleur absorbée. KMnO₄ absorbe le vert (525 nm) → apparaît violet.
-            </p>
-            <ul className="list-disc list-inside space-y-1 text-[11px]">
-              <li>Absorbe violet → apparaît jaune</li>
-              <li>Absorbe vert → apparaît rouge/violet</li>
-              <li>Absorbe rouge → apparaît bleu</li>
-            </ul>
-          </CollapsibleSection>
+            <CollapsibleSection title="Couleur perçue & couleur complémentaire" icon={Lightbulb}>
+              <p className="mb-2">
+                La <strong>couleur de la solution</strong> est la <em>complémentaire</em> de la couleur absorbée. KMnO₄ absorbe le vert (525 nm) → apparaît violet.
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[11px]">
+                <li>Absorbe violet → apparaît jaune</li>
+                <li>Absorbe vert → apparaît rouge/violet</li>
+                <li>Absorbe rouge → apparaît bleu</li>
+              </ul>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Dosage par étalonnage" icon={Sparkles}>
-            <p className="mb-2">
-              On trace la droite A = f(c) avec des solutions étalons à λmax. La pente vaut ε·l (constante).
-            </p>
-            <p className="mb-2">
-              Pour un échantillon inconnu, on mesure A et on lit c sur la droite : c = A / (ε·l).
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              Domaine de validité : généralement 0,1 &lt; A &lt; 2.
-            </p>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <CollapsibleSection title="Dosage par étalonnage" icon={Sparkles}>
+              <p className="mb-2">
+                On trace la droite A = f(c) avec des solutions étalons à λmax. La pente vaut ε·l (constante).
+              </p>
+              <p className="mb-2">
+                Pour un échantillon inconnu, on mesure A et on lit c sur la droite : c = A / (ε·l).
+              </p>
+              <p className="text-[11px] opacity-60">
+                Domaine de validité : généralement 0,1 &lt; A &lt; 2.
+              </p>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* ============ CANVAS ============ */}
       <main className="flex-1 flex flex-col overflow-auto bg-zinc-50 p-6 gap-4">

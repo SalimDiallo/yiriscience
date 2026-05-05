@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Droplet, FlaskConical, Lightbulb, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
@@ -261,93 +262,89 @@ export default function TitrationPage() {
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
       {/* ============ SIDEBAR ============ */}
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
+      <ExperimentSidebar
+        title="Titrage Acide-Base"
+        storageKey="titration"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] opacity-60 mb-2" style={{ fontWeight: 700 }}>
+            <Link href="/chemistry" className="hover:opacity-100 transition-opacity">Chimie</Link>
             <span>/</span>
-            <Link href="/chemistry/analytical" className="hover:text-emerald-700 transition-colors">Analytique</Link>
+            <Link href="/chemistry/analytical" className="hover:opacity-100 transition-opacity">Analytique</Link>
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Analytique · ANA·01
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Titrage Acide-Base</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Suivi pH-métrique et choix de l&apos;indicateur coloré.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-emerald-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Contrôles */}
+        <ExperimentSidebar.Section title="Contrôles">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setIsPouring((p) => !p);
+                setInteractionCount((c) => c + 1);
+              }}
+              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--color-primary)] text-white hover:opacity-90 transition-opacity text-[11px] font-bold uppercase tracking-wider"
+            >
+              {isPouring ? <Pause size={14} /> : <Play size={14} />}
+              {isPouring ? 'Pause' : 'Verser'}
+            </button>
+            <button
+              onClick={resetSim}
+              className="px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+              title="Réinitialiser"
+            >
+              <RotateCcw size={14} />
+            </button>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Type de titrage">
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              onClick={() => { setMode('strong'); setVb(0); }}
+              className={`px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider border transition-all ${mode === 'strong' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+            >
+              Fort + Fort
+            </button>
+            <button
+              onClick={() => { setMode('weak'); setVb(0); }}
+              className={`px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider border transition-all ${mode === 'weak' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+            >
+              Faible + Fort
+            </button>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Préréglages">
+          <div className="space-y-1.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => applyPreset(p)}
+                className="w-full text-left px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+              >
+                <div className="text-[11px]" style={{ fontWeight: 700 }}>{p.title}</div>
+                <div className="text-[9px] opacity-70 mt-0.5">{p.description}</div>
+              </button>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Paramètres">
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => {
-                  setIsPouring((p) => !p);
-                  setInteractionCount((c) => c + 1);
-                }}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors text-[11px] font-bold uppercase tracking-wider"
-              >
-                {isPouring ? <Pause size={14} /> : <Play size={14} />}
-                {isPouring ? 'Pause' : 'Verser'}
-              </button>
-              <button
-                onClick={resetSim}
-                className="px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-zinc-600"
-                title="Réinitialiser"
-              >
-                <RotateCcw size={14} />
-              </button>
-            </div>
-          </div>
-
-          {/* Mode */}
-          <div>
-            <div className="text-[10px] font-medium text-zinc-600 mb-1.5">Type de titrage</div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                onClick={() => { setMode('strong'); setVb(0); }}
-                className={`px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-all ${mode === 'strong' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-              >
-                Fort + Fort
-              </button>
-              <button
-                onClick={() => { setMode('weak'); setVb(0); }}
-                className={`px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-all ${mode === 'weak' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-              >
-                Faible + Fort
-              </button>
-            </div>
-          </div>
-
-          {/* Préréglages */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Préréglages</div>
-            <div className="space-y-1.5">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => applyPreset(p)}
-                  className="w-full text-left px-3 py-2 rounded-md border border-zinc-200 hover:bg-zinc-50 transition-colors"
-                >
-                  <div className="text-[11px] font-bold text-zinc-900">{p.title}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{p.description}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Paramètres */}
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Paramètres</div>
-
             <Slider label="Ca (acide)" unit="mol/L" value={Ca} setValue={(v) => { setCa(v); setVb(0); }} min={0.005} max={0.5} step={0.005} fmt={(v) => v.toFixed(3)} />
             <Slider label="Cb (base)" unit="mol/L" value={Cb} setValue={(v) => { setCb(v); setVb(0); }} min={0.005} max={0.5} step={0.005} fmt={(v) => v.toFixed(3)} />
             <Slider label="Va (acide)" unit="mL" value={Va} setValue={(v) => { setVa(v); setVb(0); }} min={5} max={50} step={1} fmt={(v) => v.toFixed(0)} />
@@ -356,97 +353,102 @@ export default function TitrationPage() {
             )}
             <Slider label="Vb versé" unit="mL" value={Vb} setValue={(v) => { setVb(v); setIsPouring(false); setInteractionCount((c) => c + 1); }} min={0} max={Vmax} step={0.1} fmt={(v) => v.toFixed(1)} />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Indicateur */}
-          <div>
-            <div className="text-[10px] font-medium text-zinc-600 mb-1.5 flex items-center justify-between">
-              <span>Indicateur coloré</span>
-              {!indicatorOK && <span className="text-[8px] font-bold text-red-600 uppercase">⚠ inadapté</span>}
-            </div>
-            <div className="space-y-1">
-              {INDICATORS.map((ind) => (
-                <button
-                  key={ind.key}
-                  onClick={() => setIndicatorKey(ind.key)}
-                  className={`w-full flex items-center gap-2 px-2 py-1.5 text-[10px] rounded-md border transition-all ${indicatorKey === ind.key ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:bg-zinc-50'}`}
-                >
-                  <div className="flex">
-                    <div className="w-3 h-3 rounded-full border border-zinc-300" style={{ backgroundColor: ind.acidColor }} />
-                    <div className="w-3 h-3 rounded-full border border-zinc-300 -ml-1" style={{ backgroundColor: ind.baseColor }} />
-                  </div>
-                  <span className="flex-1 text-left text-zinc-800">{ind.name}</span>
-                  <span className="font-mono text-zinc-400 text-[9px]">{ind.range[0]}–{ind.range[1]}</span>
-                </button>
-              ))}
-            </div>
+        <ExperimentSidebar.Section title="Indicateur coloré">
+          <div className="text-[10px] opacity-70 mb-1.5 flex items-center justify-between">
+            <span>Sélection</span>
+            {!indicatorOK && <span className="text-[8px] font-bold text-red-600 uppercase">⚠ inadapté</span>}
           </div>
+          <div className="space-y-1">
+            {INDICATORS.map((ind) => (
+              <button
+                key={ind.key}
+                onClick={() => setIndicatorKey(ind.key)}
+                className={`w-full flex items-center gap-2 px-2 py-1.5 text-[10px] border transition-all ${indicatorKey === ind.key ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+              >
+                <div className="flex">
+                  <div className="w-3 h-3 rounded-full border border-zinc-300" style={{ backgroundColor: ind.acidColor }} />
+                  <div className="w-3 h-3 rounded-full border border-zinc-300 -ml-1" style={{ backgroundColor: ind.baseColor }} />
+                </div>
+                <span className="flex-1 text-left">{ind.name}</span>
+                <span className="font-mono opacity-70 text-[9px]">{ind.range[0]}–{ind.range[1]}</span>
+              </button>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Stats */}
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Mesures</div>
+        <ExperimentSidebar.Section title="Mesures">
+          <div className="space-y-2">
             <Stat label="Vb versé" value={`${Vb.toFixed(2)} mL`} />
             <Stat label="Veq (théorique)" value={`${Veq.toFixed(2)} mL`} highlight />
             <Stat label="pH" value={pH.toFixed(2)} />
             <Stat label="Avancement" value={`${Math.min(100, (Vb / Veq) * 100).toFixed(0)} %`} />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Formules */}
-          <FormulaBox title="Équivalence" variant="subtle">
-            Ca · Va = Cb · Veq
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              Veq = Ca·Va / Cb = {Veq.toFixed(2)} mL
-            </div>
-          </FormulaBox>
-
-          {mode === 'weak' && (
-            <FormulaBox title="Zone tampon (Henderson-Hasselbalch)" variant="highlight">
-              pH = pKa + log([A⁻]/[HA])
-              <div className="mt-2 text-[10px] text-amber-900 font-normal">
-                À la demi-équivalence (Vb = Veq/2), [A⁻] = [HA] donc <strong>pH = pKa</strong>.
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Équivalence" variant="subtle">
+              Ca · Va = Cb · Veq
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                Veq = Ca·Va / Cb = {Veq.toFixed(2)} mL
               </div>
             </FormulaBox>
-          )}
 
-          {/* Théorie */}
-          <CollapsibleSection title="Qu'est-ce qu'un titrage ?" icon={BookOpen}>
-            <p className="mb-2">
-              Un <strong>titrage</strong> consiste à doser une espèce inconnue (ici un acide) en lui ajoutant progressivement un réactif de concentration connue (la base).
-            </p>
-            <p className="mb-2">
-              Au <strong>point d&apos;équivalence</strong>, les quantités de matière d&apos;acide et de base réagissent en proportions stœchiométriques.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              La courbe pH = f(Vb) présente un saut brutal autour de Veq, qui permet la détection.
-            </p>
-          </CollapsibleSection>
+            {mode === 'weak' && (
+              <FormulaBox title="Zone tampon (Henderson-Hasselbalch)" variant="highlight">
+                pH = pKa + log([A⁻]/[HA])
+                <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                  À la demi-équivalence (Vb = Veq/2), [A⁻] = [HA] donc <strong>pH = pKa</strong>.
+                </div>
+              </FormulaBox>
+            )}
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Choix de l'indicateur" icon={Lightbulb}>
-            <p className="mb-2">
-              L&apos;indicateur coloré change de teinte dans une plage de pH. Pour une bonne précision, sa <strong>zone de virage doit contenir le pH d&apos;équivalence</strong>.
-            </p>
-            <ul className="list-disc list-inside space-y-1 mb-2">
-              <li>Acide fort + base forte → pHeq = 7 → bleu de bromothymol</li>
-              <li>Acide faible + base forte → pHeq &gt; 7 → phénolphtaléine</li>
-              <li>Base faible + acide fort → pHeq &lt; 7 → hélianthine</li>
-            </ul>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie" noDivider>
+          <div className="space-y-3">
+            <CollapsibleSection title="Qu'est-ce qu'un titrage ?" icon={BookOpen}>
+              <p className="mb-2">
+                Un <strong>titrage</strong> consiste à doser une espèce inconnue (ici un acide) en lui ajoutant progressivement un réactif de concentration connue (la base).
+              </p>
+              <p className="mb-2">
+                Au <strong>point d&apos;équivalence</strong>, les quantités de matière d&apos;acide et de base réagissent en proportions stœchiométriques.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                La courbe pH = f(Vb) présente un saut brutal autour de Veq, qui permet la détection.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Calcul du pH par zones" icon={Sparkles}>
-            <p className="mb-2"><strong>Avant l&apos;équivalence (acide faible) :</strong></p>
-            <div className="font-mono text-[10px] bg-zinc-50 p-2 rounded border border-zinc-200 mb-2">
-              pH = pKa + log(nB / (nA − nB))
-            </div>
-            <p className="mb-2"><strong>À l&apos;équivalence :</strong></p>
-            <div className="font-mono text-[10px] bg-zinc-50 p-2 rounded border border-zinc-200 mb-2">
-              pH = ½(14 + pKa + log Cs)
-            </div>
-            <p className="mb-2"><strong>Après l&apos;équivalence :</strong></p>
-            <div className="font-mono text-[10px] bg-zinc-50 p-2 rounded border border-zinc-200">
-              pH = 14 − pOH (excès de NaOH)
-            </div>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <CollapsibleSection title="Choix de l'indicateur" icon={Lightbulb}>
+              <p className="mb-2">
+                L&apos;indicateur coloré change de teinte dans une plage de pH. Pour une bonne précision, sa <strong>zone de virage doit contenir le pH d&apos;équivalence</strong>.
+              </p>
+              <ul className="list-disc list-inside space-y-1 mb-2">
+                <li>Acide fort + base forte → pHeq = 7 → bleu de bromothymol</li>
+                <li>Acide faible + base forte → pHeq &gt; 7 → phénolphtaléine</li>
+                <li>Base faible + acide fort → pHeq &lt; 7 → hélianthine</li>
+              </ul>
+            </CollapsibleSection>
+
+            <CollapsibleSection title="Calcul du pH par zones" icon={Sparkles}>
+              <p className="mb-2"><strong>Avant l&apos;équivalence (acide faible) :</strong></p>
+              <div className="font-mono text-[10px] bg-zinc-50 p-2 rounded border border-zinc-200 mb-2">
+                pH = pKa + log(nB / (nA − nB))
+              </div>
+              <p className="mb-2"><strong>À l&apos;équivalence :</strong></p>
+              <div className="font-mono text-[10px] bg-zinc-50 p-2 rounded border border-zinc-200 mb-2">
+                pH = ½(14 + pKa + log Cs)
+              </div>
+              <p className="mb-2"><strong>Après l&apos;équivalence :</strong></p>
+              <div className="font-mono text-[10px] bg-zinc-50 p-2 rounded border border-zinc-200">
+                pH = 14 − pOH (excès de NaOH)
+              </div>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* ============ CANVAS ============ */}
       <main className="flex-1 flex flex-col overflow-hidden bg-zinc-50">

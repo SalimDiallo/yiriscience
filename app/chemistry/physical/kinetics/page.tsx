@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Flame, Lightbulb, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
@@ -216,144 +217,154 @@ export default function KineticsPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
+      <ExperimentSidebar
+        title="Cinétique Chimique"
+        storageKey="kinetics"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] opacity-60 mb-2" style={{ fontWeight: 700 }}>
+            <Link href="/chemistry" className="hover:opacity-100 transition-opacity">Chimie</Link>
             <span>/</span>
-            <Link href="/chemistry/physical" className="hover:text-emerald-700 transition-colors">Physique</Link>
+            <Link href="/chemistry/physical" className="hover:opacity-100 transition-opacity">Physique</Link>
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Phys.-Chimie · PHY·01
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Cinétique Chimique</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Loi d&apos;Arrhenius et lois de vitesse intégrées.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-emerald-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Contrôles">
           <div className="flex items-center gap-2">
             <button
               onClick={() => { setIsPlaying((p) => !p); setInteractionCount((c) => c + 1); }}
-              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors text-[11px] font-bold uppercase tracking-wider"
+              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--color-primary)] text-white hover:opacity-90 transition-opacity text-[11px] font-bold uppercase tracking-wider"
             >
               {isPlaying ? <Pause size={14} /> : <Play size={14} />}
               {isPlaying ? 'Pause' : 'Lancer'}
             </button>
-            <button onClick={reset} className="px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-zinc-600">
+            <button onClick={reset} className="px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors">
               <RotateCcw size={14} />
             </button>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Ordre */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Ordre de la réaction</div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {[0, 1, 2].map((o) => (
-                <button
-                  key={o}
-                  onClick={() => { setOrder(o as Order); setTime(0); setInteractionCount((c) => c + 1); }}
-                  className={`px-2 py-2 text-[10px] rounded-md border transition-colors ${order === o ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'}`}
-                >
-                  <div className="font-bold uppercase tracking-wider">Ordre {o}</div>
-                  <div className="text-[9px] opacity-70 font-mono mt-0.5">{o === 0 ? 'v = k' : o === 1 ? 'v = k[A]' : 'v = k[A]²'}</div>
-                </button>
-              ))}
-            </div>
+        <ExperimentSidebar.Section title="Ordre de la réaction">
+          <div className="grid grid-cols-3 gap-1.5">
+            {[0, 1, 2].map((o) => (
+              <button
+                key={o}
+                onClick={() => { setOrder(o as Order); setTime(0); setInteractionCount((c) => c + 1); }}
+                className={`px-2 py-2 text-[10px] border transition-colors ${order === o ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+              >
+                <div className="uppercase tracking-wider" style={{ fontWeight: 700 }}>Ordre {o}</div>
+                <div className="text-[9px] opacity-70 font-mono mt-0.5">{o === 0 ? 'v = k' : o === 1 ? 'v = k[A]' : 'v = k[A]²'}</div>
+              </button>
+            ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Préréglages */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Préréglages</div>
-            <div className="space-y-1.5">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => applyPreset(p)}
-                  className="w-full text-left px-3 py-2 rounded-md border border-zinc-200 hover:bg-zinc-50 transition-colors"
-                >
-                  <div className="text-[11px] font-bold text-zinc-900">{p.title}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{p.description}</div>
-                </button>
-              ))}
-            </div>
+        <ExperimentSidebar.Section title="Préréglages">
+          <div className="space-y-1.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => applyPreset(p)}
+                className="w-full text-left px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+              >
+                <div className="text-[11px]" style={{ fontWeight: 700 }}>{p.title}</div>
+                <div className="text-[9px] opacity-70 mt-0.5">{p.description}</div>
+              </button>
+            ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Paramètres</div>
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-3">
             <Slider label="Température T" unit="K" value={T} setValue={(v) => { setT(v); setTime(0); setInteractionCount((c) => c + 1); }} min={250} max={500} step={1} fmt={(v) => `${v.toFixed(0)} (${(v - 273).toFixed(0)} °C)`} />
             <Slider label="Énergie d'activation Ea" unit="kJ/mol" value={Ea} setValue={(v) => { setEa(v); setTime(0); }} min={10} max={200} step={1} fmt={(v) => v.toFixed(0)} />
             <SliderLog label="Facteur A" unit="s⁻¹" value={A} setValue={(v) => { setA(v); setTime(0); }} min={6} max={14} fmt={(v) => v.toExponential(1)} />
             <Slider label="[A]₀ initiale" unit="mol/L" value={C0} setValue={(v) => { setC0(v); setTime(0); }} min={0.1} max={2} step={0.05} fmt={(v) => v.toFixed(2)} />
             <Slider label="Temps t" unit="s" value={t} setValue={(v) => { setTime(v); setIsPlaying(false); setInteractionCount((c) => c + 1); }} min={0} max={tMax} step={tMax / 500} fmt={formatTime} />
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Mesures</div>
+        <ExperimentSidebar.Section title="Mesures">
+          <div className="space-y-2">
             <Stat label="k(T)" value={`${k.toExponential(2)}`} highlight />
             <Stat label="Demi-vie t₁/₂" value={formatTime(tHalf)} />
             <Stat label="[A](t)" value={`${C.toFixed(4)} mol/L`} />
             <Stat label="Vitesse v" value={`${v.toExponential(2)} mol·L⁻¹·s⁻¹`} />
             <Stat label="Avancement" value={`${(((C0 - C) / C0) * 100).toFixed(1)} %`} />
-            <div className="h-px bg-zinc-200 my-1" />
+            <div className="h-px bg-[rgba(30,58,95,0.18)] my-1" />
             <Stat label="Effet +10 K" value={`× ${accelRatio.toFixed(2)}`} />
           </div>
+        </ExperimentSidebar.Section>
 
-          <FormulaBox title="Loi d'Arrhenius" variant="highlight">
-            k = A · exp(-Ea / RT)
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              ln(k) = ln(A) − Ea/R · 1/T → tracé linéaire de pente −Ea/R.
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Loi d'Arrhenius" variant="highlight">
+              k = A · exp(-Ea / RT)
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                ln(k) = ln(A) − Ea/R · 1/T → tracé linéaire de pente −Ea/R.
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title={`Ordre ${order} — loi intégrée`} variant="subtle">
-            {order === 0 && '[A] = [A]₀ − k·t'}
-            {order === 1 && '[A] = [A]₀ · exp(−k·t)'}
-            {order === 2 && '1/[A] = 1/[A]₀ + k·t'}
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              t₁/₂ = {order === 0 ? '[A]₀/(2k)' : order === 1 ? 'ln(2)/k' : '1/(k·[A]₀)'}
-            </div>
-          </FormulaBox>
+            <FormulaBox title={`Ordre ${order} — loi intégrée`} variant="subtle">
+              {order === 0 && '[A] = [A]₀ − k·t'}
+              {order === 1 && '[A] = [A]₀ · exp(−k·t)'}
+              {order === 2 && '1/[A] = 1/[A]₀ + k·t'}
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                t₁/₂ = {order === 0 ? '[A]₀/(2k)' : order === 1 ? 'ln(2)/k' : '1/(k·[A]₀)'}
+              </div>
+            </FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Vitesse de réaction" icon={BookOpen}>
-            <p className="mb-2">
-              La <strong>vitesse</strong> mesure la disparition d&apos;un réactif (ou l&apos;apparition d&apos;un produit) par unité de temps.
-            </p>
-            <p className="mb-2">
-              Pour A → P : v = −d[A]/dt = k · [A]ⁿ où <strong>n</strong> est l&apos;ordre de la réaction (souvent expérimental).
-            </p>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie" noDivider>
+          <div className="space-y-3">
+            <CollapsibleSection title="Vitesse de réaction" icon={BookOpen}>
+              <p className="mb-2">
+                La <strong>vitesse</strong> mesure la disparition d&apos;un réactif (ou l&apos;apparition d&apos;un produit) par unité de temps.
+              </p>
+              <p className="mb-2">
+                Pour A → P : v = −d[A]/dt = k · [A]ⁿ où <strong>n</strong> est l&apos;ordre de la réaction (souvent expérimental).
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Effet de la température" icon={Lightbulb}>
-            <p className="mb-2">
-              La constante <strong>k</strong> dépend exponentiellement de T. Une élévation de seulement 10 K peut doubler ou tripler la vitesse.
-            </p>
-            <p className="mb-2">
-              <strong>Ea</strong> est la barrière énergétique : seules les molécules suffisamment énergétiques (au-dessus de Ea) peuvent réagir.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              Distribution de Maxwell-Boltzmann : la fraction de molécules avec E ≥ Ea croît rapidement avec T.
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Effet de la température" icon={Lightbulb}>
+              <p className="mb-2">
+                La constante <strong>k</strong> dépend exponentiellement de T. Une élévation de seulement 10 K peut doubler ou tripler la vitesse.
+              </p>
+              <p className="mb-2">
+                <strong>Ea</strong> est la barrière énergétique : seules les molécules suffisamment énergétiques (au-dessus de Ea) peuvent réagir.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                Distribution de Maxwell-Boltzmann : la fraction de molécules avec E ≥ Ea croît rapidement avec T.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Catalyse" icon={Sparkles}>
-            <p className="mb-2">
-              Un <strong>catalyseur</strong> abaisse Ea sans être consommé. Il offre un chemin réactionnel alternatif d&apos;énergie plus basse.
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              Diviser Ea par 2 multiplie typiquement k par plusieurs ordres de grandeur.
-            </p>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <CollapsibleSection title="Catalyse" icon={Sparkles}>
+              <p className="mb-2">
+                Un <strong>catalyseur</strong> abaisse Ea sans être consommé. Il offre un chemin réactionnel alternatif d&apos;énergie plus basse.
+              </p>
+              <p className="text-[11px] opacity-60">
+                Diviser Ea par 2 multiplie typiquement k par plusieurs ordres de grandeur.
+              </p>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main className="flex-1 flex flex-col overflow-auto bg-zinc-50 p-6 gap-4">
         {/* Visualisation moléculaire */}

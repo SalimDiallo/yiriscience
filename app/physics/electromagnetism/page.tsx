@@ -52,7 +52,7 @@ export default function ElectromagnetismOverviewPage() {
         </p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px overflow-hidden rounded-sm" style={{ backgroundColor: 'var(--color-border)', border: '1px solid var(--color-border)' }}>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px  rounded-sm" style={{ backgroundColor: 'var(--color-border)', border: '1px solid var(--color-border)' }}>
         {experiences.map((exp) => (
           <Link
             key={exp.id}

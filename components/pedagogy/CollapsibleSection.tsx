@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
 import { ChevronDown, LucideIcon } from 'lucide-react';
+import React, { useState } from 'react';
 
 interface CollapsibleSectionProps {
   title: string;
@@ -21,7 +21,7 @@ export default function CollapsibleSection({
   const Icon = !isStringIcon ? icon : null;
 
   return (
-    <div className="border rounded-lg overflow-hidden bg-white" style={{ borderColor: 'var(--color-border)' }}>
+    <div className="border rounded-lg  bg-white" style={{ borderColor: 'var(--color-border)' }}>
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full px-4 py-3 flex items-center justify-between hover:bg-opacity-80 cursor-pointer"

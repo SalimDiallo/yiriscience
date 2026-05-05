@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import React from 'react';
 
 const navItems = [
   { name: 'Vue d\'ensemble', path: '/math/algebra' },
@@ -23,7 +23,7 @@ export default function AlgebraLayout({
   const isOverview = pathname === '/math/algebra';
 
   return (
-    <div className={`flex flex-col ${isOverview ? 'min-h-[calc(100vh-6rem)]' : 'h-[calc(100vh-6rem)]'} overflow-hidden`}>
+    <div className={`flex flex-col ${isOverview ? 'min-h-[calc(100vh-6rem)]' : 'h-[calc(100vh-6rem)]'} `}>
       {/* Top Algebra Navigation Bar - Hidden on Overview */}
       {!isOverview && (
         <nav className="h-12 border-b border-gray-100 bg-white flex items-center px-6 z-30 shrink-0">
@@ -55,7 +55,7 @@ export default function AlgebraLayout({
       )}
 
       {/* Main Content Area */}
-      <div className={`flex-1 relative ${isOverview ? 'overflow-y-auto' : 'overflow-hidden'}`}>
+      <div className={`flex-1 relative ${isOverview ? 'overflow-y-auto' : ''}`}>
         {children}
       </div>
     </div>

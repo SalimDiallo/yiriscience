@@ -199,7 +199,7 @@ export default function RefractionPage() {
   }, [interactionCount, totalReflection, theta1Deg, criticalAngle, n1, n2, theta2Deg]);
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       {/* SIDEBAR */}
       <ExperimentSidebar
         title="Réfraction — Snell-Descartes"
@@ -396,7 +396,7 @@ export default function RefractionPage() {
       {/* CANVAS */}
       <main
         ref={canvasRef}
-        className="flex-1 relative overflow-hidden"
+        className="flex-1 relative "
         style={{ cursor: dragging ? 'grabbing' : 'default' }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}

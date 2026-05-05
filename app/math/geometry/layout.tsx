@@ -43,7 +43,7 @@ export default function GeometryLayout({
       </nav>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 ">
         {children}
       </div>
     </div>

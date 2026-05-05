@@ -5,7 +5,7 @@ import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Droplet, FlaskConical, Lightbulb, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type Mode = 'strong' | 'weak';
 
@@ -260,7 +260,7 @@ export default function TitrationPage() {
   }, [mode, Ca, Cb, Va, Veq, pKa, indicator]);
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans select-none text-zinc-900">
       {/* ============ SIDEBAR ============ */}
       <ExperimentSidebar
         title="Titrage Acide-Base"
@@ -451,8 +451,8 @@ export default function TitrationPage() {
       </ExperimentSidebar>
 
       {/* ============ CANVAS ============ */}
-      <main className="flex-1 flex flex-col overflow-hidden bg-zinc-50">
-        <div className="flex-1 grid grid-cols-[280px_1fr] gap-4 p-6 overflow-hidden">
+      <main className="flex-1 flex flex-col  bg-zinc-50">
+        <div className="flex-1 grid grid-cols-[280px_1fr] gap-4 p-6">
           {/* Bécher + burette */}
           <div className="flex flex-col items-center justify-center bg-white rounded-lg border border-zinc-200 p-6">
             <div className="text-[9px] font-bold uppercase tracking-[0.25em] text-zinc-400 mb-4">

@@ -14,7 +14,7 @@ export default function PythagoreanTheoremPage() {
   const scale = 40; // pixels per unit
 
   return (
-    <div className="flex h-full bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
+    <div className="flex h-full bg-white " style={{ color: 'var(--color-foreground)' }}>
       {/* Sidebar sobre, redimensionnable et masquable */}
       <ExperimentSidebar title="Pythagore" storageKey="pythagorean" defaultWidth={340} minWidth={280} maxWidth={520}>
         <ExperimentSidebar.Section title="Le théorème">
@@ -59,7 +59,7 @@ export default function PythagoreanTheoremPage() {
       </ExperimentSidebar>
 
       {/* Main Canvas */}
-      <main className="flex-1 relative overflow-hidden flex items-center justify-center" style={{ backgroundColor: 'var(--color-background)' }}>
+      <main className="flex-1 relative  flex items-center justify-center" style={{ backgroundColor: 'var(--color-background)' }}>
         <svg width="700" height="600" viewBox="0 0 700 600">
           {/* Grid background */}
           <defs>

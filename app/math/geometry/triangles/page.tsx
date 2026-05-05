@@ -127,7 +127,7 @@ export default function TrianglesPage() {
   })();
 
   return (
-    <div className="flex h-full bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
+    <div className="flex h-full bg-white " style={{ color: 'var(--color-foreground)' }}>
       {/* Sidebar sobre, redimensionnable et masquable */}
       <ExperimentSidebar title="Triangles" storageKey="triangles" defaultWidth={340} minWidth={280} maxWidth={520}>
         <ExperimentSidebar.Section title="Propriétés">
@@ -206,7 +206,7 @@ export default function TrianglesPage() {
       </ExperimentSidebar>
 
       {/* Main Canvas */}
-      <main className="flex-1 relative overflow-hidden flex items-center justify-center" style={{ backgroundColor: 'var(--color-background)' }}>
+      <main className="flex-1 relative  flex items-center justify-center" style={{ backgroundColor: 'var(--color-background)' }}>
         <svg className="w-full h-full" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet">
           {/* Fond cahier Seyes (lignes horizontales réalistes) */}
           <defs>

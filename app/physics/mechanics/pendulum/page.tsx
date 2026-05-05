@@ -310,7 +310,7 @@ export default function PendulumPage() {
   const theta0Deg = (theta0 * 180) / Math.PI;
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       {/* ============ SIDEBAR ============ */}
       <ExperimentSidebar
         title="Pendule Simple"
@@ -578,7 +578,7 @@ export default function PendulumPage() {
       {/* ============ CANVAS SVG IMMERSIF ============ */}
       <main
         ref={canvasRef}
-        className="flex-1 relative overflow-hidden"
+        className="flex-1 relative "
         style={{ cursor: dragging ? 'grabbing' : 'default' }}
         onMouseDown={handleCanvasMouseDown}
         onMouseMove={handleCanvasMouseMove}
@@ -679,7 +679,7 @@ function EnergyBar({ label, value, max, color }: { label: string; value: number;
         <span className="text-[10px] text-zinc-600">{label}</span>
         <span className="text-[10px] font-mono font-bold text-zinc-900">{value.toFixed(3)} J</span>
       </div>
-      <div className="h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+      <div className="h-1.5 bg-zinc-100 rounded-full ">
         <div
           className="h-full rounded-full transition-all duration-75"
           style={{ width: `${pct}%`, backgroundColor: color }}

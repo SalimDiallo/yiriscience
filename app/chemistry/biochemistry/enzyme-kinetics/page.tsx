@@ -5,7 +5,7 @@ import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { Activity, BookOpen, Lightbulb, RotateCcw, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 type InhibitionMode = 'none' | 'competitive' | 'noncompetitive' | 'uncompetitive';
 
@@ -145,7 +145,7 @@ export default function EnzymeKineticsPage() {
   }, [interactionCount, S, Km, v, VmaxApp]);
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       <ExperimentSidebar
         title="Cinétique Enzymatique"
         storageKey="enzyme-kinetics"
@@ -461,13 +461,13 @@ function EnzymeVisual({ S, Km, v, Vmax, mode, I }: { S: number; Km: number; v: n
       </div>
       <div className="flex flex-col justify-center">
         <div className="text-[10px] text-zinc-500 mb-2">Taux d&apos;occupation</div>
-        <div className="h-6 bg-zinc-100 rounded-full overflow-hidden mb-1">
+        <div className="h-6 bg-zinc-100 rounded-full  mb-1">
           <div className="h-full bg-emerald-500 transition-all" style={{ width: `${occupied * 100}%` }} />
         </div>
         <div className="text-[11px] font-mono text-zinc-700 mb-4">{(occupied * 100).toFixed(1)} % saturation</div>
 
         <div className="text-[10px] text-zinc-500 mb-2">Vitesse normalisée</div>
-        <div className="h-6 bg-zinc-100 rounded-full overflow-hidden mb-1">
+        <div className="h-6 bg-zinc-100 rounded-full  mb-1">
           <div className="h-full bg-blue-500 transition-all" style={{ width: `${(v / Vmax) * 100}%` }} />
         </div>
         <div className="text-[11px] font-mono text-zinc-700">v / Vmax = {((v / Vmax) * 100).toFixed(1)} %</div>

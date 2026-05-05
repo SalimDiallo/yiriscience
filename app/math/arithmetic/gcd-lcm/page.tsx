@@ -72,7 +72,7 @@ export default function GCDLCMPage() {
   };
 
   return (
-    <div className="flex h-full bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
+    <div className="flex h-full bg-white " style={{ color: 'var(--color-foreground)' }}>
       {/* Sidebar sobre, redimensionnable et masquable */}
       <ExperimentSidebar title="PGCD & PPCM" storageKey="gcd-lcm" defaultWidth={340} minWidth={280} maxWidth={520}>
         <ExperimentSidebar.Section title="Algorithme d'Euclide">

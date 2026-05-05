@@ -5,7 +5,7 @@ import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Flame, Lightbulb, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const R = 8.314; // J/(mol·K)
 
@@ -216,7 +216,7 @@ export default function KineticsPage() {
   const arrhPath = useMemo(() => arrheniusCurve.map((p, i) => `${i === 0 ? 'M' : 'L'}${xA(p.invT).toFixed(1)},${yA(p.lnk).toFixed(1)}`).join(' '), [arrheniusCurve]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       <ExperimentSidebar
         title="Cinétique Chimique"
         storageKey="kinetics"

@@ -25,6 +25,14 @@ interface Gate {
   y: number;
 }
 
+interface Connection {
+  id: string;
+  fromGateId: string;
+  fromOutput: 'output';
+  toGateId: string;
+  toInput: 'inputA' | 'inputB';
+}
+
 // Logic gate truth functions
 const gateLogic: Record<GateType, (a: boolean, b: boolean) => boolean> = {
   'AND': (a, b) => a && b,
@@ -52,7 +60,15 @@ export default function LogicGatesPage() {
   const [inputA, setInputA] = useState(false);
   const [inputB, setInputB] = useState(false);
   const [circuit, setCircuit] = useState<Gate[]>([]);
+  const [connections, setConnections] = useState<Connection[]>([]);
   const [showTruthTable, setShowTruthTable] = useState(true);
+  const [draggingGate, setDraggingGate] = useState<string | null>(null);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [connectingFrom, setConnectingFrom] = useState<{ gateId: string; type: 'output' } | null>(null);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [isPanning, setIsPanning] = useState(false);
+  const [panStart, setPanStart] = useState({ x: 0, y: 0 });
 
   // Calculate output for selected gate
   const currentOutput = useMemo(() => {
@@ -93,11 +109,165 @@ export default function LogicGatesPage() {
 
   const clearCircuit = useCallback(() => {
     setCircuit([]);
+    setConnections([]);
   }, []);
+
+  const addConnection = useCallback((fromGateId: string, toGateId: string, toInput: 'inputA' | 'inputB') => {
+    const newConnection: Connection = {
+      id: `conn-${Date.now()}`,
+      fromGateId,
+      fromOutput: 'output',
+      toGateId,
+      toInput
+    };
+    setConnections(prev => [...prev, newConnection]);
+  }, []);
+
+  const removeConnection = useCallback((connectionId: string) => {
+    setConnections(prev => prev.filter(c => c.id !== connectionId));
+  }, []);
+
+  const toggleGateInput = useCallback((gateId: string, input: 'inputA' | 'inputB') => {
+    setCircuit(prev => {
+      const updated = prev.map(gate => {
+        if (gate.id === gateId) {
+          const newValue = input === 'inputA' ? !gate.inputA : !gate.inputB;
+          const newGate = { ...gate, [input]: newValue };
+          newGate.output = gateLogic[gate.type](newGate.inputA, newGate.inputB);
+          return newGate;
+        }
+        return gate;
+      });
+
+      // Propagate signals through connections
+      let changed = true;
+      let iterations = 0;
+      const maxIterations = 50;
+
+      while (changed && iterations < maxIterations) {
+        changed = false;
+        iterations++;
+
+        updated.forEach(gate => {
+          // Find connections to this gate's inputs
+          const inputAConn = connections.find(c => c.toGateId === gate.id && c.toInput === 'inputA');
+          const inputBConn = connections.find(c => c.toGateId === gate.id && c.toInput === 'inputB');
+
+          const fromGateA = inputAConn ? updated.find(g => g.id === inputAConn.fromGateId) : null;
+          const fromGateB = inputBConn ? updated.find(g => g.id === inputBConn.fromGateId) : null;
+
+          const newInputA = fromGateA ? fromGateA.output : gate.inputA;
+          const newInputB = fromGateB ? fromGateB.output : gate.inputB;
+
+          if (newInputA !== gate.inputA || newInputB !== gate.inputB) {
+            gate.inputA = newInputA;
+            gate.inputB = newInputB;
+            const newOutput = gateLogic[gate.type](gate.inputA, gate.inputB);
+            if (newOutput !== gate.output) {
+              gate.output = newOutput;
+              changed = true;
+            }
+          }
+        });
+      }
+
+      return [...updated];
+    });
+  }, [connections]);
+
+  const handleMouseDown = useCallback((gateId: string, e: React.MouseEvent) => {
+    const target = e.target as SVGElement;
+    if (target.tagName === 'circle' && target.classList.contains('terminal')) {
+      return; // Let the terminal handler handle it
+    }
+    
+    e.preventDefault();
+    const gate = circuit.find(g => g.id === gateId);
+    if (!gate) return;
+    
+    const svg = (e.currentTarget as SVGElement).closest('svg');
+    if (!svg) return;
+    
+    const rect = svg.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    setDraggingGate(gateId);
+    setDragOffset({ x: x - gate.x, y: y - gate.y });
+  }, [circuit]);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    if (!draggingGate) return;
+    
+    const svg = (e.currentTarget as SVGElement).closest('svg');
+    if (!svg) return;
+    
+    const rect = svg.getBoundingClientRect();
+    const x = e.clientX - rect.left - dragOffset.x;
+    const y = e.clientY - rect.top - dragOffset.y;
+    
+    setCircuit(prev => prev.map(gate => 
+      gate.id === draggingGate 
+        ? { ...gate, x: Math.max(30, Math.min(570, x)), y: Math.max(30, Math.min(270, y)) }
+        : gate
+    ));
+  }, [draggingGate, dragOffset]);
+
+  const handleMouseUp = useCallback(() => {
+    setDraggingGate(null);
+    setIsPanning(false);
+  }, []);
+
+  const handleWheel = useCallback((e: React.WheelEvent) => {
+    if (circuit.length === 0) return;
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? 0.9 : 1.1;
+    setZoom(prev => Math.max(0.5, Math.min(3, prev * delta)));
+  }, [circuit.length]);
+
+  const handlePanStart = useCallback((e: React.MouseEvent) => {
+    if (e.button === 1 || (e.button === 0 && e.altKey)) {
+      e.preventDefault();
+      setIsPanning(true);
+      setPanStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+    }
+  }, [pan]);
+
+  const handlePanMove = useCallback((e: React.MouseEvent) => {
+    if (isPanning) {
+      setPan({ x: e.clientX - panStart.x, y: e.clientY - panStart.y });
+    }
+  }, [isPanning, panStart]);
+
+  const resetView = useCallback(() => {
+    setPan({ x: 0, y: 0 });
+    setZoom(1);
+  }, []);
+
+  const handleTerminalClick = useCallback((gateId: string, terminalType: 'output' | 'inputA' | 'inputB') => {
+    setConnectingFrom(prev => {
+      if (terminalType === 'output') {
+        return { gateId, type: 'output' };
+      } else if (prev) {
+        addConnection(prev.gateId, gateId, terminalType);
+        return null;
+      } else {
+        // Toggle input if not connecting
+        setConnections(conns => {
+          const hasConnection = conns.some(c => c.toGateId === gateId && c.toInput === terminalType);
+          if (!hasConnection) {
+            toggleGateInput(gateId, terminalType);
+          }
+          return conns;
+        });
+        return null;
+      }
+    });
+  }, [addConnection, toggleGateInput]);
 
   // Example circuits
   const halfAdder = useCallback(() => {
-    setCircuit([
+    const gates: Gate[] = [
       {
         id: 'xor-sum',
         type: 'XOR',
@@ -116,11 +286,14 @@ export default function LogicGatesPage() {
         x: 200,
         y: 200
       }
-    ]);
+    ];
+    const conns: Connection[] = [];
+    setCircuit(gates);
+    setConnections(conns);
   }, []);
 
   const fullAdder = useCallback(() => {
-    setCircuit([
+    const gates: Gate[] = [
       {
         id: 'xor1',
         type: 'XOR',
@@ -166,11 +339,19 @@ export default function LogicGatesPage() {
         x: 450,
         y: 190
       }
-    ]);
+    ];
+    const conns: Connection[] = [
+      { id: 'conn-1', fromGateId: 'xor1', fromOutput: 'output', toGateId: 'xor2', toInput: 'inputA' },
+      { id: 'conn-2', fromGateId: 'and1', fromOutput: 'output', toGateId: 'and2', toInput: 'inputA' },
+      { id: 'conn-3', fromGateId: 'and2', fromOutput: 'output', toGateId: 'or-carry', toInput: 'inputA' },
+      { id: 'conn-4', fromGateId: 'and1', fromOutput: 'output', toGateId: 'or-carry', toInput: 'inputB' }
+    ];
+    setCircuit(gates);
+    setConnections(conns);
   }, []);
 
   const multiplexer = useCallback(() => {
-    setCircuit([
+    const gates: Gate[] = [
       {
         id: 'not-sel',
         type: 'NOT',
@@ -207,23 +388,48 @@ export default function LogicGatesPage() {
         x: 400,
         y: 150
       }
-    ]);
+    ];
+    const conns: Connection[] = [
+      { id: 'conn-1', fromGateId: 'not-sel', fromOutput: 'output', toGateId: 'and1-input0', toInput: 'inputA' },
+      { id: 'conn-2', fromGateId: 'and1-input0', fromOutput: 'output', toGateId: 'or-output', toInput: 'inputA' },
+      { id: 'conn-3', fromGateId: 'and2-input1', fromOutput: 'output', toGateId: 'or-output', toInput: 'inputB' }
+    ];
+    setCircuit(gates);
+    setConnections(conns);
   }, []);
 
   // SVG gate symbols
-  const GateSymbol = ({ type, x, y, inputA, inputB, output }: { type: GateType; x: number; y: number; inputA: boolean; inputB: boolean; output: boolean }) => {
+  const GateSymbol = ({ 
+    type, x, y, inputA, inputB, output, gateId, isCircuit = false, connectingFrom 
+  }: { 
+    type: GateType; x: number; y: number; inputA: boolean; inputB: boolean; output: boolean; 
+    gateId?: string; isCircuit?: boolean; connectingFrom?: { gateId: string; type: 'output' } | null;
+  }) => {
     const inputColorA = inputA ? 'var(--color-accent)' : 'var(--color-muted-foreground)';
     const inputColorB = inputB ? 'var(--color-accent)' : 'var(--color-muted-foreground)';
     const outputColor = output ? 'var(--color-accent)' : 'var(--color-muted-foreground)';
+
+    const terminalSize = 8;
 
     switch (type) {
       case 'AND':
         return (
           <g transform={`translate(${x}, ${y})`}>
             <path d="M 0 -20 L 0 20 L 15 20 Q 30 20 30 0 Q 30 -20 15 -20 Z" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
-            <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
-            <circle cx="-5" cy="10" r="3" fill={inputColorB} />
-            <circle cx="35" cy="0" r="3" fill={outputColor} />
+            {isCircuit && gateId && (
+              <>
+                <circle cx="-5" cy="-10" r={terminalSize} fill={inputColorA} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputA')} />
+                <circle cx="-5" cy="10" r={terminalSize} fill={inputColorB} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputB')} />
+                <circle cx="35" cy="0" r={terminalSize} fill={outputColor} className="terminal" stroke={connectingFrom?.gateId === gateId ? 'var(--color-primary)' : 'none'} strokeWidth={connectingFrom?.gateId === gateId ? 3 : 0} style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'output')} />
+              </>
+            )}
+            {!isCircuit && (
+              <>
+                <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
+                <circle cx="-5" cy="10" r="3" fill={inputColorB} />
+                <circle cx="35" cy="0" r="3" fill={outputColor} />
+              </>
+            )}
             <text x="15" y="5" textAnchor="middle" fontSize="10" fill="var(--color-foreground)" fontWeight="600">AND</text>
           </g>
         );
@@ -232,9 +438,20 @@ export default function LogicGatesPage() {
         return (
           <g transform={`translate(${x}, ${y})`}>
             <path d="M 0 -20 Q 10 -20 15 0 Q 10 20 0 20 Q 15 15 30 0 Q 15 -15 0 -20" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
-            <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
-            <circle cx="-5" cy="10" r="3" fill={inputColorB} />
-            <circle cx="35" cy="0" r="3" fill={outputColor} />
+            {isCircuit && gateId && (
+              <>
+                <circle cx="-5" cy="-10" r={terminalSize} fill={inputColorA} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputA')} />
+                <circle cx="-5" cy="10" r={terminalSize} fill={inputColorB} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputB')} />
+                <circle cx="35" cy="0" r={terminalSize} fill={outputColor} className="terminal" stroke={connectingFrom?.gateId === gateId ? 'var(--color-primary)' : 'none'} strokeWidth={connectingFrom?.gateId === gateId ? 3 : 0} style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'output')} />
+              </>
+            )}
+            {!isCircuit && (
+              <>
+                <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
+                <circle cx="-5" cy="10" r="3" fill={inputColorB} />
+                <circle cx="35" cy="0" r="3" fill={outputColor} />
+              </>
+            )}
             <text x="15" y="5" textAnchor="middle" fontSize="10" fill="var(--color-foreground)" fontWeight="600">OR</text>
           </g>
         );
@@ -244,8 +461,18 @@ export default function LogicGatesPage() {
           <g transform={`translate(${x}, ${y})`}>
             <path d="M 0 -15 L 0 15 L 25 0 Z" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
             <circle cx="28" cy="0" r="3" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
-            <circle cx="-5" cy="0" r="3" fill={inputColorA} />
-            <circle cx="35" cy="0" r="3" fill={outputColor} />
+            {isCircuit && gateId && (
+              <>
+                <circle cx="-5" cy="0" r={terminalSize} fill={inputColorA} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputA')} />
+                <circle cx="35" cy="0" r={terminalSize} fill={outputColor} className="terminal" stroke={connectingFrom?.gateId === gateId ? 'var(--color-primary)' : 'none'} strokeWidth={connectingFrom?.gateId === gateId ? 3 : 0} style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'output')} />
+              </>
+            )}
+            {!isCircuit && (
+              <>
+                <circle cx="-5" cy="0" r="3" fill={inputColorA} />
+                <circle cx="35" cy="0" r="3" fill={outputColor} />
+              </>
+            )}
             <text x="12" y="25" textAnchor="middle" fontSize="10" fill="var(--color-foreground)" fontWeight="600">NOT</text>
           </g>
         );
@@ -255,9 +482,20 @@ export default function LogicGatesPage() {
           <g transform={`translate(${x}, ${y})`}>
             <path d="M 0 -20 L 0 20 L 15 20 Q 30 20 30 0 Q 30 -20 15 -20 Z" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
             <circle cx="33" cy="0" r="3" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
-            <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
-            <circle cx="-5" cy="10" r="3" fill={inputColorB} />
-            <circle cx="40" cy="0" r="3" fill={outputColor} />
+            {isCircuit && gateId && (
+              <>
+                <circle cx="-5" cy="-10" r={terminalSize} fill={inputColorA} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputA')} />
+                <circle cx="-5" cy="10" r={terminalSize} fill={inputColorB} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputB')} />
+                <circle cx="40" cy="0" r={terminalSize} fill={outputColor} className="terminal" stroke={connectingFrom?.gateId === gateId ? 'var(--color-primary)' : 'none'} strokeWidth={connectingFrom?.gateId === gateId ? 3 : 0} style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'output')} />
+              </>
+            )}
+            {!isCircuit && (
+              <>
+                <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
+                <circle cx="-5" cy="10" r="3" fill={inputColorB} />
+                <circle cx="40" cy="0" r="3" fill={outputColor} />
+              </>
+            )}
             <text x="15" y="5" textAnchor="middle" fontSize="9" fill="var(--color-foreground)" fontWeight="600">NAND</text>
           </g>
         );
@@ -267,9 +505,20 @@ export default function LogicGatesPage() {
           <g transform={`translate(${x}, ${y})`}>
             <path d="M 0 -20 Q 10 -20 15 0 Q 10 20 0 20 Q 15 15 30 0 Q 15 -15 0 -20" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
             <circle cx="33" cy="0" r="3" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
-            <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
-            <circle cx="-5" cy="10" r="3" fill={inputColorB} />
-            <circle cx="40" cy="0" r="3" fill={outputColor} />
+            {isCircuit && gateId && (
+              <>
+                <circle cx="-5" cy="-10" r={terminalSize} fill={inputColorA} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputA')} />
+                <circle cx="-5" cy="10" r={terminalSize} fill={inputColorB} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputB')} />
+                <circle cx="40" cy="0" r={terminalSize} fill={outputColor} className="terminal" stroke={connectingFrom?.gateId === gateId ? 'var(--color-primary)' : 'none'} strokeWidth={connectingFrom?.gateId === gateId ? 3 : 0} style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'output')} />
+              </>
+            )}
+            {!isCircuit && (
+              <>
+                <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
+                <circle cx="-5" cy="10" r="3" fill={inputColorB} />
+                <circle cx="40" cy="0" r="3" fill={outputColor} />
+              </>
+            )}
             <text x="15" y="5" textAnchor="middle" fontSize="10" fill="var(--color-foreground)" fontWeight="600">NOR</text>
           </g>
         );
@@ -279,9 +528,20 @@ export default function LogicGatesPage() {
           <g transform={`translate(${x}, ${y})`}>
             <path d="M -3 -20 Q 7 -20 12 0 Q 7 20 -3 20" fill="none" stroke="var(--color-primary)" strokeWidth="2" />
             <path d="M 0 -20 Q 10 -20 15 0 Q 10 20 0 20 Q 15 15 30 0 Q 15 -15 0 -20" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
-            <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
-            <circle cx="-5" cy="10" r="3" fill={inputColorB} />
-            <circle cx="35" cy="0" r="3" fill={outputColor} />
+            {isCircuit && gateId && (
+              <>
+                <circle cx="-5" cy="-10" r={terminalSize} fill={inputColorA} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputA')} />
+                <circle cx="-5" cy="10" r={terminalSize} fill={inputColorB} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputB')} />
+                <circle cx="35" cy="0" r={terminalSize} fill={outputColor} className="terminal" stroke={connectingFrom?.gateId === gateId ? 'var(--color-primary)' : 'none'} strokeWidth={connectingFrom?.gateId === gateId ? 3 : 0} style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'output')} />
+              </>
+            )}
+            {!isCircuit && (
+              <>
+                <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
+                <circle cx="-5" cy="10" r="3" fill={inputColorB} />
+                <circle cx="35" cy="0" r="3" fill={outputColor} />
+              </>
+            )}
             <text x="15" y="5" textAnchor="middle" fontSize="10" fill="var(--color-foreground)" fontWeight="600">XOR</text>
           </g>
         );
@@ -292,9 +552,20 @@ export default function LogicGatesPage() {
             <path d="M -3 -20 Q 7 -20 12 0 Q 7 20 -3 20" fill="none" stroke="var(--color-primary)" strokeWidth="2" />
             <path d="M 0 -20 Q 10 -20 15 0 Q 10 20 0 20 Q 15 15 30 0 Q 15 -15 0 -20" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
             <circle cx="33" cy="0" r="3" fill="white" stroke="var(--color-primary)" strokeWidth="2" />
-            <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
-            <circle cx="-5" cy="10" r="3" fill={inputColorB} />
-            <circle cx="40" cy="0" r="3" fill={outputColor} />
+            {isCircuit && gateId && (
+              <>
+                <circle cx="-5" cy="-10" r={terminalSize} fill={inputColorA} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputA')} />
+                <circle cx="-5" cy="10" r={terminalSize} fill={inputColorB} className="terminal" style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'inputB')} />
+                <circle cx="40" cy="0" r={terminalSize} fill={outputColor} className="terminal" stroke={connectingFrom?.gateId === gateId ? 'var(--color-primary)' : 'none'} strokeWidth={connectingFrom?.gateId === gateId ? 3 : 0} style={{ cursor: 'pointer' }} onMouseDown={() => handleTerminalClick(gateId, 'output')} />
+              </>
+            )}
+            {!isCircuit && (
+              <>
+                <circle cx="-5" cy="-10" r="3" fill={inputColorA} />
+                <circle cx="-5" cy="10" r="3" fill={inputColorB} />
+                <circle cx="40" cy="0" r="3" fill={outputColor} />
+              </>
+            )}
             <text x="15" y="5" textAnchor="middle" fontSize="9" fill="var(--color-foreground)" fontWeight="600">XNOR</text>
           </g>
         );
@@ -465,13 +736,13 @@ export default function LogicGatesPage() {
                   {circuit.length > 0 ? 'Circuit' : 'Porte logique'}
                 </h3>
 
-                {circuit.length === 0 && (
+                {circuit.length > 0 && (
                   <button
-                    onClick={() => setShowTruthTable(!showTruthTable)}
+                    onClick={resetView}
                     style={{
                       padding: 'var(--space-xs) var(--space-md)',
-                      backgroundColor: showTruthTable ? 'var(--color-primary)' : 'transparent',
-                      color: showTruthTable ? 'var(--color-on-primary)' : 'var(--color-primary)',
+                      backgroundColor: 'transparent',
+                      color: 'var(--color-primary)',
                       border: `1px solid var(--color-primary)`,
                       borderRadius: 'var(--radius-md)',
                       cursor: 'pointer',
@@ -480,22 +751,29 @@ export default function LogicGatesPage() {
                       transition: `all var(--transition-base)`
                     }}
                   >
-                    {showTruthTable ? 'Masquer' : 'Afficher'} table de vérité
+                    Réinitialiser la vue
                   </button>
                 )}
               </div>
 
               <svg
-                viewBox="0 0 600 300"
+                viewBox={`-100 -100 800 500`}
                 style={{
                   width: '100%',
                   height: 'auto',
-                  minHeight: '300px',
+                  minHeight: circuit.length > 0 ? '400px' : '300px',
                   backgroundColor: 'white',
                   borderRadius: 'var(--radius-md)',
-                  border: `1px solid var(--color-border)`
+                  border: `1px solid var(--color-border)`,
+                  cursor: isPanning ? 'grabbing' : 'grab'
                 }}
+                onMouseMove={(e) => { handleMouseMove(e); handlePanMove(e); }}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseUp}
+                onMouseDown={handlePanStart}
+                onWheel={handleWheel}
               >
+                <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
                 {circuit.length === 0 ? (
                   <>
                     {/* Single gate display */}
@@ -526,17 +804,79 @@ export default function LogicGatesPage() {
                   </>
                 ) : (
                   <>
+                    {/* Connection lines */}
+                    {connections.map(conn => {
+                      const fromGate = circuit.find(g => g.id === conn.fromGateId);
+                      const toGate = circuit.find(g => g.id === conn.toGateId);
+                      if (!fromGate || !toGate) return null;
+
+                      const fromX = fromGate.type === 'NOT' || fromGate.type === 'NAND' || fromGate.type === 'NOR' || fromGate.type === 'XNOR' ? fromGate.x + 40 : fromGate.x + 35;
+                      const fromY = fromGate.y;
+                      const toYOffset = conn.toInput === 'inputA' ? -10 : 10;
+                      const toX = toGate.x - 5;
+                      const toY = toGate.y + toYOffset;
+
+                      const signalColor = fromGate.output ? 'var(--color-accent)' : '#94a3b8';
+
+                      return (
+                        <g key={conn.id}>
+                          <line x1={fromX} y1={fromY} x2={toX} y2={toY} stroke={signalColor} strokeWidth="2" />
+                          {fromGate.output && (
+                            <>
+                              <circle cx={fromX} cy={fromY} r="4" fill={signalColor}>
+                                <animate
+                                  attributeName="r"
+                                  values="4;6;4"
+                                  dur="1s"
+                                  repeatCount="indefinite"
+                                />
+                              </circle>
+                              <circle cx={toX} cy={toY} r="4" fill={signalColor}>
+                                <animate
+                                  attributeName="r"
+                                  values="4;6;4"
+                                  dur="1s"
+                                  repeatCount="indefinite"
+                                />
+                              </circle>
+                              <circle r="3" fill="var(--color-accent)">
+                                <animateMotion
+                                  dur="0.8s"
+                                  repeatCount="indefinite"
+                                  path={`M ${fromX} ${fromY} L ${toX} ${toY}`}
+                                />
+                              </circle>
+                            </>
+                          )}
+                          {!fromGate.output && (
+                            <>
+                              <circle cx={fromX} cy={fromY} r="4" fill={signalColor} />
+                              <circle cx={toX} cy={toY} r="4" fill={signalColor} />
+                            </>
+                          )}
+                        </g>
+                      );
+                    })}
+
                     {/* Circuit display */}
                     {circuit.map((gate, idx) => (
                       <g key={gate.id}>
-                        <GateSymbol
-                          type={gate.type}
-                          x={gate.x}
-                          y={gate.y}
-                          inputA={gate.inputA}
-                          inputB={gate.inputB}
-                          output={gate.output}
-                        />
+                        <g
+                          style={{ cursor: draggingGate === gate.id ? 'grabbing' : 'grab' }}
+                          onMouseDown={(e) => handleMouseDown(gate.id, e)}
+                        >
+                          <GateSymbol
+                            type={gate.type}
+                            x={gate.x}
+                            y={gate.y}
+                            inputA={gate.inputA}
+                            inputB={gate.inputB}
+                            output={gate.output}
+                            gateId={gate.id}
+                            isCircuit
+                            connectingFrom={connectingFrom}
+                          />
+                        </g>
 
                         {/* Remove button */}
                         <g
@@ -556,6 +896,7 @@ export default function LogicGatesPage() {
                     ))}
                   </>
                 )}
+                </g>
               </svg>
             </div>
 

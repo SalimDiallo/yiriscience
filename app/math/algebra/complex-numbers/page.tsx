@@ -120,8 +120,8 @@ export default function ComplexNumbersPage() {
   };
 
   return (
-    <div className="flex h-full bg-white font-sans overflow-hidden select-none">
-      <div className="flex flex-1 relative overflow-hidden">
+    <div className="flex h-full bg-white font-sans  select-none">
+      <div className="flex flex-1 relative ">
         
         {/* Sidebar sobre, redimensionnable et masquable */}
         <ExperimentSidebar
@@ -368,7 +368,7 @@ export default function ComplexNumbersPage() {
         {/* Zone graphique - Fond cahier blanc */}
         <main
           ref={containerRef}
-          className="flex-1 relative overflow-hidden"
+          className="flex-1 relative "
           style={{ backgroundColor: '#fefefe' }}
           onMouseDown={(e) => { if(!hovered) { setIsPanning(true); setLastMousePos({ x: e.clientX, y: e.clientY }); } }}
           onMouseMove={handleMouseMove}

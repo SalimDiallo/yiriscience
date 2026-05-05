@@ -93,7 +93,7 @@ export default function DicePage() {
   };
 
   return (
-    <div className="flex h-screen bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
+    <div className="flex h-screen bg-white " style={{ color: 'var(--color-foreground)' }}>
       {/* Sidebar sobre, redimensionnable et masquable */}
       <ExperimentSidebar title="Dés & Probabilités" storageKey="dice" defaultWidth={340} minWidth={280} maxWidth={520}>
         <ExperimentSidebar.Section title="Comprendre">
@@ -224,7 +224,7 @@ export default function DicePage() {
       </ExperimentSidebar>
 
       {/* Main Canvas */}
-      <main className="flex-1 relative overflow-hidden p-8" style={{ backgroundColor: 'var(--color-background)' }}>
+      <main className="flex-1 relative  p-8" style={{ backgroundColor: 'var(--color-background)' }}>
         <div className="h-full flex flex-col">
           {/* Current roll display with animated dice */}
           <div className="mb-8">

@@ -5,7 +5,7 @@ import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Box, Lightbulb, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type Lattice = 'sc' | 'bcc' | 'fcc' | 'hcp';
 
@@ -152,7 +152,7 @@ export default function CrystallographyPage() {
   const reset = useCallback(() => { setRotY(0.5); setRotX(-0.4); }, []);
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       <ExperimentSidebar
         title="Cristallographie"
         storageKey="crystallography"

@@ -154,7 +154,7 @@ export default function LensesPage() {
   // Foyer image F' : (+|f|, 0) pour converging, ou (-|f|, 0) pour diverging
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       <ExperimentSidebar
         title="Lentilles Minces"
         storageKey="lenses"
@@ -335,7 +335,7 @@ export default function LensesPage() {
 
       <main
         ref={canvasRef}
-        className="flex-1 relative overflow-hidden"
+        className="flex-1 relative "
         style={{ cursor: dragging ? 'grabbing' : 'default' }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}

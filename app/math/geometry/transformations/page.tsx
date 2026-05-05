@@ -1,19 +1,20 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
 import {
-    BookOpen,
-    Calculator,
-    FlipHorizontal,
-    Lightbulb,
-    Maximize2,
-    Minus,
-    Move,
-    Plus,
-    RotateCw,
-    Target,
-    Trash2
+  BookOpen,
+  Calculator,
+  FlipHorizontal,
+  Lightbulb,
+  Maximize2,
+  Minus,
+  Move,
+  Plus,
+  RotateCw,
+  Target,
+  Trash2
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -374,368 +375,132 @@ export default function GeometricTransformationsPage() {
           width: '100%',
           gap: 'var(--space-lg)'
         }}>
-          {/* Sidebar */}
-          <aside style={{
-            width: '320px',
-            flexShrink: 0,
-            overflowY: 'auto',
-            padding: 'var(--space-lg)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--space-md)'
-          }}>
-            {/* Shape Selection */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Forme de base
-              </h3>
-              <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-                {(['triangle', 'square', 'pentagon'] as ShapeType[]).map(shape => (
+          {/* Sidebar sobre, redimensionnable et masquable */}
+          <ExperimentSidebar title="Transformations" storageKey="transformations" defaultWidth={340} minWidth={280} maxWidth={520}>
+            <ExperimentSidebar.Section title="Forme de base">
+              <div className="flex border border-[rgba(30,58,95,0.25)]">
+                {(['triangle', 'square', 'pentagon'] as ShapeType[]).map((shape, i) => (
                   <button
                     key={shape}
                     onClick={() => setShapeType(shape)}
-                    style={{
-                      flex: 1,
-                      padding: 'var(--space-sm)',
-                      backgroundColor: shapeType === shape ? 'var(--color-primary)' : 'transparent',
-                      color: shapeType === shape ? 'var(--color-on-primary)' : 'var(--color-foreground)',
-                      border: `1px solid ${shapeType === shape ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'pointer',
-                      fontSize: '0.85rem',
-                      fontWeight: 500,
-                      transition: `all var(--transition-base)`
-                    }}
+                    className={`flex-1 py-1.5 text-xs border-l transition-colors ${i > 0 ? 'border-l border-[rgba(30,58,95,0.25)]' : ''} ${shapeType === shape ? 'bg-[var(--color-primary)] text-white' : 'hover:bg-[rgba(30,58,95,0.06)]'}`}
+                    style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
                   >
                     {shape === 'triangle' ? 'Triangle' : shape === 'square' ? 'Carré' : 'Pentagone'}
                   </button>
                 ))}
               </div>
-            </div>
+            </ExperimentSidebar.Section>
 
-            {/* Transformation Type */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Type de transformation
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+            <ExperimentSidebar.Section title="Type de transformation">
+              <div className="space-y-1">
                 {[
                   { type: 'translation' as TransformationType, label: 'Translation', icon: Move },
                   { type: 'rotation' as TransformationType, label: 'Rotation', icon: RotateCw },
                   { type: 'scaling' as TransformationType, label: 'Homothétie', icon: Maximize2 },
-                  { type: 'reflection' as TransformationType, label: 'Réflexion', icon: FlipHorizontal }
+                  { type: 'reflection' as TransformationType, label: 'Réflexion', icon: FlipHorizontal },
                 ].map(({ type, label, icon: Icon }) => (
                   <button
                     key={type}
                     onClick={() => setSelectedTransform(type)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 'var(--space-sm)',
-                      padding: 'var(--space-sm) var(--space-md)',
-                      backgroundColor: selectedTransform === type ? 'var(--color-accent)' : 'transparent',
-                      color: selectedTransform === type ? 'white' : 'var(--color-foreground)',
-                      border: `1px solid ${selectedTransform === type ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                      fontWeight: 500,
-                      transition: `all var(--transition-base)`,
-                      textAlign: 'left'
-                    }}
+                    className={`w-full px-2 py-1.5 text-xs text-left flex items-center gap-2 border transition-colors ${selectedTransform === type ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+                    style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
                   >
-                    <Icon size={16} />
-                    {label}
+                    <Icon size={14} /> {label}
                   </button>
                 ))}
               </div>
-            </div>
+            </ExperimentSidebar.Section>
 
-            {/* Transformation Parameters */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Paramètres
-              </h3>
-
+            <ExperimentSidebar.Section title="Paramètres">
               {selectedTransform === 'translation' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+                <div className="space-y-3">
                   <div>
-                    <label style={{
-                      display: 'block',
-                      fontSize: '0.85rem',
-                      fontWeight: 500,
-                      marginBottom: 'var(--space-xs)',
-                      color: 'var(--color-muted-foreground)'
-                    }}>
-                      Translation X: {translateX}
-                    </label>
-                    <input
-                      type="range"
-                      min="-150"
-                      max="150"
-                      value={translateX}
+                    <label className="text-xs flex justify-between mb-1">Translation X <span className="font-mono" style={{ fontWeight: 700 }}>{translateX}</span></label>
+                    <input type="range" min="-150" max="150" value={translateX}
                       onChange={(e) => setTranslateX(Number(e.target.value))}
-                      style={{ width: '100%' }}
-                    />
+                      className="w-full accent-[var(--color-primary)]" />
                   </div>
                   <div>
-                    <label style={{
-                      display: 'block',
-                      fontSize: '0.85rem',
-                      fontWeight: 500,
-                      marginBottom: 'var(--space-xs)',
-                      color: 'var(--color-muted-foreground)'
-                    }}>
-                      Translation Y: {translateY}
-                    </label>
-                    <input
-                      type="range"
-                      min="-150"
-                      max="150"
-                      value={translateY}
+                    <label className="text-xs flex justify-between mb-1">Translation Y <span className="font-mono" style={{ fontWeight: 700 }}>{translateY}</span></label>
+                    <input type="range" min="-150" max="150" value={translateY}
                       onChange={(e) => setTranslateY(Number(e.target.value))}
-                      style={{ width: '100%' }}
-                    />
+                      className="w-full accent-[var(--color-primary)]" />
                   </div>
                 </div>
               )}
-
               {selectedTransform === 'rotation' && (
                 <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.85rem',
-                    fontWeight: 500,
-                    marginBottom: 'var(--space-xs)',
-                    color: 'var(--color-muted-foreground)'
-                  }}>
-                    Angle: {rotationAngle}°
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="360"
-                    value={rotationAngle}
+                  <label className="text-xs flex justify-between mb-1">Angle <span className="font-mono" style={{ fontWeight: 700 }}>{rotationAngle}°</span></label>
+                  <input type="range" min="0" max="360" value={rotationAngle}
                     onChange={(e) => setRotationAngle(Number(e.target.value))}
-                    style={{ width: '100%' }}
-                  />
+                    className="w-full accent-[var(--color-primary)]" />
                 </div>
               )}
-
               {selectedTransform === 'scaling' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+                <div className="space-y-3">
                   <div>
-                    <label style={{
-                      display: 'block',
-                      fontSize: '0.85rem',
-                      fontWeight: 500,
-                      marginBottom: 'var(--space-xs)',
-                      color: 'var(--color-muted-foreground)'
-                    }}>
-                      Facteur X: {scaleFactorX.toFixed(2)}
-                    </label>
-                    <input
-                      type="range"
-                      min="0.25"
-                      max="3"
-                      step="0.25"
-                      value={scaleFactorX}
+                    <label className="text-xs flex justify-between mb-1">Facteur X <span className="font-mono" style={{ fontWeight: 700 }}>{scaleFactorX.toFixed(2)}</span></label>
+                    <input type="range" min="0.25" max="3" step="0.25" value={scaleFactorX}
                       onChange={(e) => setScaleFactorX(Number(e.target.value))}
-                      style={{ width: '100%' }}
-                    />
+                      className="w-full accent-[var(--color-primary)]" />
                   </div>
                   <div>
-                    <label style={{
-                      display: 'block',
-                      fontSize: '0.85rem',
-                      fontWeight: 500,
-                      marginBottom: 'var(--space-xs)',
-                      color: 'var(--color-muted-foreground)'
-                    }}>
-                      Facteur Y: {scaleFactorY.toFixed(2)}
-                    </label>
-                    <input
-                      type="range"
-                      min="0.25"
-                      max="3"
-                      step="0.25"
-                      value={scaleFactorY}
+                    <label className="text-xs flex justify-between mb-1">Facteur Y <span className="font-mono" style={{ fontWeight: 700 }}>{scaleFactorY.toFixed(2)}</span></label>
+                    <input type="range" min="0.25" max="3" step="0.25" value={scaleFactorY}
                       onChange={(e) => setScaleFactorY(Number(e.target.value))}
-                      style={{ width: '100%' }}
-                    />
+                      className="w-full accent-[var(--color-primary)]" />
                   </div>
                 </div>
               )}
-
               {selectedTransform === 'reflection' && (
-                <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.85rem',
-                    fontWeight: 500,
-                    marginBottom: 'var(--space-sm)',
-                    color: 'var(--color-muted-foreground)'
-                  }}>
-                    Axe de réflexion
-                  </label>
-                  <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
-                    {(['x', 'y'] as const).map(axis => (
-                      <button
-                        key={axis}
-                        onClick={() => setReflectionAxis(axis)}
-                        style={{
-                          flex: 1,
-                          padding: 'var(--space-sm)',
-                          backgroundColor: reflectionAxis === axis ? 'var(--color-accent)' : 'transparent',
-                          color: reflectionAxis === axis ? 'white' : 'var(--color-foreground)',
-                          border: `1px solid ${reflectionAxis === axis ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                          borderRadius: 'var(--radius-md)',
-                          cursor: 'pointer',
-                          fontSize: '0.9rem',
-                          fontWeight: 500,
-                          transition: `all var(--transition-base)`
-                        }}
-                      >
-                        Axe {axis.toUpperCase()}
-                      </button>
-                    ))}
-                  </div>
+                <div className="flex border border-[rgba(30,58,95,0.25)]">
+                  {(['x', 'y'] as const).map((axis, i) => (
+                    <button
+                      key={axis}
+                      onClick={() => setReflectionAxis(axis)}
+                      className={`flex-1 py-1.5 text-xs border-l transition-colors ${i > 0 ? 'border-l border-[rgba(30,58,95,0.25)]' : ''} ${reflectionAxis === axis ? 'bg-[var(--color-primary)] text-white' : 'hover:bg-[rgba(30,58,95,0.06)]'}`}
+                      style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+                    >
+                      Axe {axis.toUpperCase()}
+                    </button>
+                  ))}
                 </div>
               )}
-
               <button
                 onClick={addTransformation}
-                style={{
-                  marginTop: 'var(--space-md)',
-                  width: '100%',
-                  padding: 'var(--space-sm) var(--space-md)',
-                  backgroundColor: 'var(--color-primary)',
-                  color: 'var(--color-on-primary)',
-                  border: 'none',
-                  borderRadius: 'var(--radius-md)',
-                  cursor: 'pointer',
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 'var(--space-sm)',
-                  transition: `all var(--transition-base)`
-                }}
+                className="mt-3 w-full py-1.5 text-xs border border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90 transition-colors flex items-center justify-center gap-1.5"
+                style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
               >
-                <Plus size={16} />
-                Ajouter la transformation
+                <Plus size={12} /> Ajouter la transformation
               </button>
-            </div>
+            </ExperimentSidebar.Section>
 
-            {/* Applied Transformations */}
             {transformations.length > 0 && (
-              <div style={{
-                backgroundColor: 'var(--color-surface)',
-                borderRadius: 'var(--radius-lg)',
-                padding: 'var(--space-lg)',
-                boxShadow: 'var(--shadow-sm)'
-              }}>
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: 'var(--space-md)'
-                }}>
-                  <h3 style={{
-                    fontSize: '1rem',
-                    fontWeight: 600,
-                    margin: 0,
-                    fontFamily: 'var(--font-fira-code)'
-                  }}>
-                    Transformations appliquées
-                  </h3>
+              <ExperimentSidebar.Section title="Transformations appliquées" noDivider>
+                <div className="flex items-center justify-between mb-2">
                   <button
                     onClick={clearTransformations}
-                    style={{
-                      padding: 'var(--space-xs) var(--space-sm)',
-                      backgroundColor: 'transparent',
-                      color: 'var(--color-destructive)',
-                      border: `1px solid var(--color-destructive)`,
-                      borderRadius: 'var(--radius-sm)',
-                      cursor: 'pointer',
-                      fontSize: '0.8rem',
-                      fontWeight: 500,
-                      transition: `all var(--transition-base)`
-                    }}
-                  >
-                    Tout effacer
-                  </button>
+                    className="text-[11px] text-red-700 border border-red-600 px-2 py-0.5 hover:bg-red-50 transition-colors"
+                    style={{ fontFamily: 'var(--font-pencil)' }}
+                  >Tout effacer</button>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+                <div className="space-y-1">
                   {transformations.map((transform, index) => (
-                    <div
-                      key={transform.id}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        padding: 'var(--space-sm)',
-                        backgroundColor: 'var(--color-muted)',
-                        borderRadius: 'var(--radius-md)',
-                        fontSize: '0.85rem'
-                      }}
-                    >
-                      <span>
-                        {index + 1}. {getTransformLabel(transform)}
-                      </span>
+                    <div key={transform.id} className="flex items-center justify-between px-2 py-1 border border-[rgba(30,58,95,0.25)] text-xs">
+                      <span>{index + 1}. {getTransformLabel(transform)}</span>
                       <button
                         onClick={() => removeTransformation(transform.id)}
-                        style={{
-                          padding: 'var(--space-xs)',
-                          backgroundColor: 'transparent',
-                          color: 'var(--color-destructive)',
-                          border: 'none',
-                          borderRadius: 'var(--radius-sm)',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          transition: `opacity var(--transition-base)`
-                        }}
+                        className="text-red-700 hover:text-red-800 p-0.5"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={12} />
                       </button>
                     </div>
                   ))}
                 </div>
-              </div>
+              </ExperimentSidebar.Section>
             )}
-          </aside>
+          </ExperimentSidebar>
 
           {/* Main Canvas Area */}
           <div style={{

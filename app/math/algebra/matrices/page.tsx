@@ -141,7 +141,7 @@ export default function MatricesPage() {
   };
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       {/* Sidebar sobre, redimensionnable et masquable */}
       <ExperimentSidebar
         title="Produit matriciel"
@@ -356,7 +356,7 @@ export default function MatricesPage() {
       {/* Main Canvas */}
       <main
         ref={containerRef}
-        className="flex-1 relative overflow-hidden bg-[#fefefe]"
+        className="flex-1 relative  bg-[#fefefe]"
         onMouseDown={(e) => { setLastMousePos({ x: e.clientX, y: e.clientY }); setIsPanning(true); }}
         onMouseMove={handleMouseMove}
         onMouseUp={() => { setIsPanning(false); setDraggedVector(null); }}

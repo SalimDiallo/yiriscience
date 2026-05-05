@@ -5,14 +5,14 @@ import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
 import {
-  AlertTriangle,
-  BookOpen,
-  Grid3x3,
-  Lightbulb,
-  RotateCcw,
-  Ruler,
-  TrendingDown,
-  TrendingUp
+    AlertTriangle,
+    BookOpen,
+    Grid3x3,
+    Lightbulb,
+    RotateCcw,
+    Ruler,
+    TrendingDown,
+    TrendingUp
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -186,7 +186,7 @@ export default function DeterminantsPage() {
   }, [det]);
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none">
       {/* Sidebar sobre, redimensionnable et masquable */}
       <ExperimentSidebar
         title="Déterminants"
@@ -456,7 +456,7 @@ export default function DeterminantsPage() {
       {/* Main Canvas */}
       <main
         ref={containerRef}
-        className="flex-1 relative overflow-hidden bg-[#fefefe] cursor-move"
+        className="flex-1 relative  bg-[#fefefe] cursor-move"
         onMouseDown={(e) => { setLastMousePos({ x: e.clientX, y: e.clientY }); setIsPanning(true); }}
         onMouseMove={handleMouseMove}
         onMouseUp={() => { setIsPanning(false); setDraggedVector(null); }}
@@ -890,7 +890,7 @@ export default function DeterminantsPage() {
         </div>
 
         {/* Contrôles de zoom */}
-        <div className="absolute bottom-6 right-6 bg-white/90 backdrop-blur-md border border-zinc-200 rounded-lg shadow-lg overflow-hidden">
+        <div className="absolute bottom-6 right-6 bg-white/90 backdrop-blur-md border border-zinc-200 rounded-lg shadow-lg ">
           <button
             onClick={() => setViewState(p => ({ ...p, zoom: Math.min(300, p.zoom * 1.2) }))}
             className="w-10 h-10 flex items-center justify-center border-b border-zinc-200 hover:bg-zinc-50 transition-colors"

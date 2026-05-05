@@ -29,7 +29,7 @@ export default function CirclesPage() {
   const polygonPath = polygonPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
 
   return (
-    <div className="flex h-full bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
+    <div className="flex h-full bg-white " style={{ color: 'var(--color-foreground)' }}>
       {/* Sidebar sobre, redimensionnable et masquable */}
       <ExperimentSidebar title="Cercles & π" storageKey="circles" defaultWidth={340} minWidth={280} maxWidth={520}>
         <ExperimentSidebar.Section title="Le cercle">
@@ -95,7 +95,7 @@ export default function CirclesPage() {
       </ExperimentSidebar>
 
       {/* Main Canvas */}
-      <main className="flex-1 relative overflow-hidden flex items-center justify-center" style={{ backgroundColor: 'var(--color-background)' }}>
+      <main className="flex-1 relative  flex items-center justify-center" style={{ backgroundColor: 'var(--color-background)' }}>
         <svg width="600" height="600" viewBox="0 0 600 600">
           {/* Grid background */}
           <defs>

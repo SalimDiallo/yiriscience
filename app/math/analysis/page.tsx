@@ -54,7 +54,7 @@ export default function AnalysisOverviewPage() {
       </div>
 
       {/* Experience Selection Grid */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-px bg-zinc-100 border border-zinc-100 overflow-hidden">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-px bg-zinc-100 border border-zinc-100 ">
         {experiences.map((exp) => (
           <Link key={exp.id} href={exp.path} className="group relative bg-white p-7 transition-all duration-500 hover:bg-zinc-50">
             <div className="flex flex-col h-full">

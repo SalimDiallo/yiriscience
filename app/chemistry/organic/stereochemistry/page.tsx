@@ -5,7 +5,7 @@ import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Lightbulb, RotateCcw, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 type Substituent = {
   key: string;
@@ -185,7 +185,7 @@ export default function StereochemistryPage() {
   }, [subs]);
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       <ExperimentSidebar
         title="Stéréochimie & Chiralité"
         storageKey="stereochemistry"

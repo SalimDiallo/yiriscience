@@ -103,7 +103,7 @@ export default function PeriodicTablePage() {
   const displayed = hovered ?? selected;
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       <ExperimentSidebar
         title="Tableau Périodique"
         storageKey="periodic-table"

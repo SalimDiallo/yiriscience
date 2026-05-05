@@ -110,7 +110,7 @@ export default function NormalDistributionPage() {
   const message = getContextualMessage();
 
   return (
-    <div className="flex h-screen bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
+    <div className="flex h-screen bg-white " style={{ color: 'var(--color-foreground)' }}>
       {/* Sidebar sobre, redimensionnable et masquable */}
       <ExperimentSidebar title="Distribution normale" storageKey="normal-distribution" defaultWidth={340} minWidth={280} maxWidth={520}>
         <ExperimentSidebar.Section title="Comprendre">
@@ -267,7 +267,7 @@ export default function NormalDistributionPage() {
       </ExperimentSidebar>
 
       {/* Main Canvas */}
-      <main className="flex-1 relative overflow-hidden p-8" style={{ backgroundColor: 'var(--color-background)' }}>
+      <main className="flex-1 relative  p-8" style={{ backgroundColor: 'var(--color-background)' }}>
         <div className="h-full flex flex-col justify-center items-center">
           <svg width={svgWidth} height={svgHeight} viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="drop-shadow-lg">
             {/* Background */}

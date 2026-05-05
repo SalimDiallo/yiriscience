@@ -47,7 +47,7 @@ export default function PhysicsOverviewPage() {
       </div>
 
       {/* Experience Selection Grid */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px overflow-hidden rounded-sm" style={{ backgroundColor: 'var(--color-border)', border: '1px solid var(--color-border)' }}>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px  rounded-sm" style={{ backgroundColor: 'var(--color-border)', border: '1px solid var(--color-border)' }}>
         {sections.map((section) => (
           <Link
             key={section.id}

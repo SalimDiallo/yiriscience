@@ -288,7 +288,7 @@ export default function EquilibriumPage() {
   })), [history, series, tWindow, cMax]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       <ExperimentSidebar
         title="Équilibre Chimique"
         storageKey="equilibrium"

@@ -5,7 +5,7 @@ import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Lightbulb, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type Substrate = 'methyl' | 'primary' | 'secondary' | 'tertiary';
 type Nucleophile = 'strong' | 'weak';
@@ -210,7 +210,7 @@ export default function SNMechanismsPage() {
   }, [progress, energyProfile]);
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       <ExperimentSidebar
         title="Mécanismes SN1 / SN2"
         storageKey="sn-mechanisms"

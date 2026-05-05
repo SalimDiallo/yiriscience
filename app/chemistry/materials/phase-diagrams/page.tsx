@@ -1,10 +1,10 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import { BookOpen, Lightbulb, Sparkles, Thermometer } from 'lucide-react';
-import Link from 'next/link';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 type System = 'isomorphous' | 'eutectic';
 
@@ -324,126 +324,84 @@ export default function PhaseDiagramsPage() {
   const solvusBetaPath = useMemo(() => solvusBetaPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xS(p.x).toFixed(1)},${yS(p.T).toFixed(1)}`).join(' '), [solvusBetaPts]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="flex items-center space-x-2 text-[9px] uppercase tracking-[0.25em] text-zinc-400 mb-2 font-bold">
-            <Link href="/chemistry" className="hover:text-emerald-700 transition-colors">Chimie</Link>
-            <span>/</span>
-            <Link href="/chemistry/materials" className="hover:text-emerald-700 transition-colors">Matériaux</Link>
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
+      <ExperimentSidebar title="Diagrammes de Phase" storageKey="phase-diagrams" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Système binaire">
+          <div className="space-y-1">
+            {(Object.keys(SYSTEMS) as System[]).map((s) => (
+              <button
+                key={s}
+                onClick={() => {
+                  setSystemKey(s);
+                  setT(SYSTEMS[s].key === 'eutectic' ? 300 : 1300);
+                  setX(0.4);
+                }}
+                className={`w-full px-2 py-1.5 text-xs text-left border transition-colors ${systemKey === s ? 'border-[var(--color-primary)] bg-[rgba(30,58,95,0.06)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+              >
+                <div style={{ fontWeight: 700 }}>{SYSTEMS[s].name}</div>
+                <div className="text-[10px] opacity-60 mt-0.5">{SYSTEMS[s].description}</div>
+              </button>
+            ))}
           </div>
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
-            Matériaux · MAT·02
-          </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Diagrammes de Phase</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
-            Liquidus, solidus, eutectique et règle des leviers.
-          </p>
-        </div>
+        </ExperimentSidebar.Section>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-emerald-100 bg-emerald-50/60">
-            <div className="flex items-start gap-2">
-              <span className="text-base leading-none mt-0.5">🌡️</span>
-              <p className="text-[11px] leading-relaxed text-emerald-900">
-                Région : <strong>{phaseInfo.region}</strong>. {phaseInfo.description}
-              </p>
-            </div>
-          </div>
-
-          {/* Choix du système */}
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Système binaire</div>
-            <div className="space-y-1.5">
-              {(Object.keys(SYSTEMS) as System[]).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => {
-                    setSystemKey(s);
-                    setT(SYSTEMS[s].key === 'eutectic' ? 300 : 1300);
-                    setX(0.4);
-                  }}
-                  className={`w-full text-left px-3 py-2 rounded-md border transition-colors ${systemKey === s ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:bg-zinc-50'}`}
-                >
-                  <div className="text-[11px] font-bold text-zinc-900">{SYSTEMS[s].name}</div>
-                  <div className="text-[9px] text-zinc-500 mt-0.5">{SYSTEMS[s].description}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Coordonnées</div>
+        <ExperimentSidebar.Section title="Coordonnées">
+          <div className="space-y-3">
             <Slider label={`Composition (% ${def.B})`} unit="%" value={x * 100} setValue={(v) => setX(v / 100)} min={0} max={100} step={0.5} fmt={(v) => v.toFixed(1)} />
             <Slider label="Température" unit="°C" value={T} setValue={(v) => setT(v)} min={Tmin} max={Tmax} step={1} fmt={(v) => v.toFixed(0)} />
           </div>
+        </ExperimentSidebar.Section>
 
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">État actuel</div>
-            <Stat label="Région" value={phaseInfo.region} highlight />
-            <Stat label="Phases présentes" value={phaseInfo.phases.join(' + ')} />
-            <div className="h-px bg-zinc-200 my-1" />
+        <ExperimentSidebar.Section title="État actuel">
+          <div className="px-2 py-1.5 border-l-2 border-emerald-600 text-[11px]">
+            <div className="flex justify-between"><span className="opacity-70">Région</span><span style={{ fontWeight: 700 }}>{phaseInfo.region}</span></div>
+            <div className="flex justify-between mt-1"><span className="opacity-70">Phases</span><span>{phaseInfo.phases.join(' + ')}</span></div>
+          </div>
+          <div className="mt-1.5 space-y-1">
             {phaseInfo.fractions.map((f) => (
-              <React.Fragment key={f.phase}>
-                <Stat label={`f(${f.phase})`} value={`${(f.fraction * 100).toFixed(1)} %`} />
-                <Stat label={`Compo. ${f.phase}`} value={`${(f.composition * 100).toFixed(1)} % ${def.B}`} />
-              </React.Fragment>
+              <div key={f.phase} className="px-2 py-1 border border-[rgba(30,58,95,0.25)] text-[10px]">
+                <div className="flex justify-between"><span className="opacity-70">f({f.phase})</span><span style={{ fontWeight: 700 }}>{(f.fraction * 100).toFixed(1)} %</span></div>
+                <div className="flex justify-between mt-0.5"><span className="opacity-70">Compo.</span><span>{(f.composition * 100).toFixed(1)} % {def.B}</span></div>
+              </div>
             ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          {def.key === 'eutectic' && def.Teut && def.Xeut && (
-            <div className="p-3 rounded-lg border border-amber-100 bg-amber-50/60">
-              <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-amber-800 mb-2">Point eutectique</div>
-              <div className="space-y-1 text-[11px]">
-                <div className="flex justify-between"><span className="text-amber-700">Teut</span><span className="font-mono font-bold text-amber-900">{def.Teut} °C</span></div>
-                <div className="flex justify-between"><span className="text-amber-700">Composition</span><span className="font-mono font-bold text-amber-900">{(def.Xeut * 100).toFixed(1)} % {def.B}</span></div>
-                <div className="text-[10px] text-amber-700 mt-1 italic">L → α + β (3 phases en équilibre)</div>
-              </div>
+        {def.key === 'eutectic' && def.Teut && def.Xeut && (
+          <ExperimentSidebar.Section title="Point eutectique">
+            <div className="px-2 py-1.5 border-l-2 border-amber-600 text-[11px]">
+              <div className="flex justify-between"><span className="opacity-70">Teut</span><span className="font-mono text-amber-900" style={{ fontWeight: 700 }}>{def.Teut} °C</span></div>
+              <div className="flex justify-between mt-1"><span className="opacity-70">Composition</span><span className="font-mono text-amber-900" style={{ fontWeight: 700 }}>{(def.Xeut * 100).toFixed(1)} % {def.B}</span></div>
+              <div className="text-[10px] opacity-60 mt-1 italic">L → α + β (3 phases)</div>
             </div>
-          )}
+          </ExperimentSidebar.Section>
+        )}
 
-          <FormulaBox title="Règle des leviers" variant="highlight">
-            f(α) = (xL − x) / (xL − xα)
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              Pour une zone biphasée à T donnée, les fractions de chaque phase sont inversement proportionnelles aux longueurs des bras du levier passant par x.
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Règle des leviers" noDivider>
+          <FormulaBox variant="highlight">f(α) = (xL − x) / (xL − xα)</FormulaBox>
+          <div className="mt-2 px-2 py-1.5 border-l-2 border-amber-600 text-[10px]">
+            Fractions inversement proportionnelles aux bras du levier passant par x.
+          </div>
+        </ExperimentSidebar.Section>
 
-          <FormulaBox title="Règle des phases (Gibbs)" variant="subtle">
-            v = c − φ + 2
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              c = nb constituants, φ = nb phases. À P fixée : v = c − φ + 1. Au point eutectique : v = 0 (T et compos. fixées).
-            </div>
-          </FormulaBox>
+        <CollapsibleSection title="Liquidus et solidus" icon={BookOpen}>
+          <p className="mb-2">
+            <strong>Liquidus</strong> : tout liquide au-dessus. <strong>Solidus</strong> : tout solide en dessous. Entre : L + solide.
+          </p>
+        </CollapsibleSection>
 
-          <CollapsibleSection title="Liquidus et solidus" icon={BookOpen}>
-            <p className="mb-2">
-              <strong>Liquidus</strong> : courbe au-dessus de laquelle tout est liquide. <strong>Solidus</strong> : en dessous tout est solide. Entre les deux : mélange L + solide.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              La fusion d&apos;un alliage n&apos;est pas isotherme (sauf à la composition eutectique).
-            </p>
-          </CollapsibleSection>
+        <CollapsibleSection title="Eutectique" icon={Lightbulb}>
+          <p className="mb-2">
+            Point invariant : <strong>L → α + β</strong> simultanément. Température de fusion la plus basse.
+          </p>
+        </CollapsibleSection>
 
-          <CollapsibleSection title="Eutectique" icon={Lightbulb}>
-            <p className="mb-2">
-              Point invariant à composition et température fixées : <strong>L → α + β</strong> simultanément. C&apos;est la température de fusion la plus basse de l&apos;alliage.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              L&apos;eutectique Pb-Sn (61,9 % Sn, 183 °C) est utilisé en brasure tendre (point de fusion bas, microstructure fine).
-            </p>
-          </CollapsibleSection>
-
-          <CollapsibleSection title="Solvus" icon={Sparkles}>
-            <p className="mb-2">
-              Le <strong>solvus</strong> est la limite de solubilité d&apos;un élément dans une phase solide. La solubilité diminue généralement quand T baisse.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              Cela permet le <strong>durcissement par précipitation</strong> : refroidir rapidement, puis réchauffer à T modérée pour faire précipiter une phase fine et durcissante.
-            </p>
-          </CollapsibleSection>
-        </div>
-      </aside>
+        <CollapsibleSection title="Solvus" icon={Sparkles}>
+          <p className="mb-2">
+            Limite de solubilité dans une phase solide. Solubilité ↓ quand T ↓. Permet le <strong>durcissement par précipitation</strong>.
+          </p>
+        </CollapsibleSection>
+      </ExperimentSidebar>
 
       <main className="flex-1 flex flex-col overflow-auto bg-zinc-50 p-6 gap-4">
         <div className="bg-white rounded-lg border border-zinc-200 p-4">

@@ -254,7 +254,7 @@ export default function CoulombPage() {
   }, [interactionCount, r, isAttractive, F]);
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       <ExperimentSidebar
         title="Loi de Coulomb"
         storageKey="coulomb"
@@ -433,7 +433,7 @@ export default function CoulombPage() {
 
       <main
         ref={canvasRef}
-        className="flex-1 relative overflow-hidden"
+        className="flex-1 relative "
         style={{ cursor: dragging ? 'grabbing' : 'default' }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}

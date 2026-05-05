@@ -289,7 +289,7 @@ export default function ProjectilePage() {
   }, [interactionCount, landed, angleDeg, drag, range, idealRange, idealMaxH, isPlaying, currentHeight, currentSpeed]);
 
   return (
-    <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
+    <div className="flex h-full bg-[#fefefe] font-sans  select-none text-zinc-900">
       {/* ============ SIDEBAR ============ */}
       <ExperimentSidebar
         title="Tir Balistique"
@@ -583,7 +583,7 @@ export default function ProjectilePage() {
       {/* ============ CANVAS ============ */}
       <main
         ref={canvasRef}
-        className="flex-1 relative overflow-hidden"
+        className="flex-1 relative "
         style={{ cursor: draggingVector ? 'grabbing' : 'default' }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}

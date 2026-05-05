@@ -37,7 +37,7 @@ export default function OpticsLayout({
         </div>
       </nav>
 
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 ">
         {children}
       </div>
     </div>

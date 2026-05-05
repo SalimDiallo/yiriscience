@@ -462,7 +462,7 @@ export default function SeriesPage() {
       {/* Main Canvas */}
       <main
         ref={containerRef}
-        className="flex-1 relative overflow-hidden bg-[#fefefe]"
+        className="flex-1 relative  bg-[#fefefe]"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}

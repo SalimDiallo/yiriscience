@@ -67,7 +67,7 @@ export default function PrimeNumbersPage() {
   const gridRows = Math.ceil(limit / gridCols);
 
   return (
-    <div className="flex h-full bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
+    <div className="flex h-full bg-white " style={{ color: 'var(--color-foreground)' }}>
       {/* Sidebar sobre, redimensionnable et masquable */}
       <ExperimentSidebar title="Nombres premiers" storageKey="prime-numbers" defaultWidth={340} minWidth={280} maxWidth={520}>
         <ExperimentSidebar.Section title="Crible d'Ératosthène">

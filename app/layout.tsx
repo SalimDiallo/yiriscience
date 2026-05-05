@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import type { Metadata } from "next";
-import { Fira_Sans, Fira_Code } from "next/font/google";
+import { Fira_Code, Fira_Sans } from "next/font/google";
 import "./globals.css";
 
 const firaSans = Fira_Sans({
@@ -35,7 +35,7 @@ export default function RootLayout({
         <main className="flex-1">
           {children}
         </main>
-        <div className="w-full flex justify-center items-center py-8">
+        {/* <div className="w-full flex justify-center items-center py-8">
           <img
             src="/images/logo.png"
             alt="Logo Yiri Science bas de page"
@@ -44,7 +44,7 @@ export default function RootLayout({
             className="object-contain"
             style={{ maxHeight: 44 }}
           />
-        </div>
+        </div> */}
 
       </body>
     </html>

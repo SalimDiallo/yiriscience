@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 type FunctionDef = {
   name: string;
@@ -298,186 +299,103 @@ export default function LimitsPage() {
 
   return (
     <div className="flex h-screen bg-zinc-50">
-      {/* Sidebar */}
-      <aside className="w-80 bg-white border-r border-zinc-200 overflow-y-auto">
-        <div className="p-6 space-y-6">
-          <header>
-            <h1 className="text-2xl font-bold text-zinc-900">Limites</h1>
-            <p className="text-sm text-zinc-500 mt-1">Visualisation epsilon-delta</p>
-          </header>
-
-          {/* Function selector */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Fonction
-            </h3>
-            <div className="space-y-2">
-              {functions.map((f, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSelectedFunction(i)}
-                  className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${
-                    selectedFunction === i
-                      ? 'bg-blue-50 border-blue-300 text-blue-900'
-                      : 'bg-white border-zinc-200 text-zinc-600 hover:border-blue-200'
-                  }`}
-                >
-                  <div className="font-mono text-sm">{f.formula}</div>
-                  <div className="text-xs text-zinc-500 mt-1">{f.description}</div>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Epsilon slider */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-                Epsilon (ε)
-              </h3>
-              <span className="text-sm font-mono text-zinc-900 font-bold">
-                ε = {epsilon.toFixed(2)}
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0.1"
-              max="2"
-              step="0.05"
-              value={epsilon}
-              onChange={(e) => setEpsilon(parseFloat(e.target.value))}
-              className="w-full"
-            />
-            <p className="text-[9px] text-zinc-400 italic">
-              Marge d'erreur acceptable autour de la limite
-            </p>
-          </section>
-
-          {/* Custom function */}
-          <section className="space-y-3 p-4 bg-zinc-50 rounded-lg border border-zinc-200">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Fonction personnalisée
-            </h3>
-            <div className="space-y-2">
-              <div>
-                <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
-                  Expression f(x)
-                </label>
-                <input
-                  type="text"
-                  value={customExpression}
-                  onChange={(e) => setCustomExpression(e.target.value)}
-                  placeholder="ex: x^2 - 1"
-                  className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
-                    Point x₀
-                  </label>
-                  <input
-                    type="text"
-                    value={customX0}
-                    onChange={(e) => setCustomX0(e.target.value)}
-                    placeholder="2"
-                    className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
-                    Limite L (opt.)
-                  </label>
-                  <input
-                    type="text"
-                    value={customLimit}
-                    onChange={(e) => setCustomLimit(e.target.value)}
-                    placeholder="auto"
-                    className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="Limites" storageKey="limits" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Fonction">
+          <div className="space-y-1">
+            {functions.map((f, i) => (
               <button
-                onClick={addCustomFunction}
-                className="w-full px-3 py-2 bg-blue-600 text-white text-xs font-bold uppercase tracking-wider rounded hover:bg-blue-700 transition-colors"
+                key={i}
+                onClick={() => setSelectedFunction(i)}
+                className={`w-full text-left px-2 py-1.5 text-xs border transition-colors ${
+                  selectedFunction === i
+                    ? 'border-[var(--color-primary)] bg-[rgba(30,58,95,0.06)]'
+                    : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+                }`}
               >
-                Ajouter
+                <div className="font-mono text-[12px]" style={{ fontWeight: 700 }}>{f.formula}</div>
+                <div className="text-[11px] opacity-70 mt-0.5">{f.description}</div>
               </button>
-              {customError && (
-                <p className="text-xs text-red-600">{customError}</p>
-              )}
-              <p className="text-[9px] text-zinc-400 italic">
-                Syntaxe : x^2, sin(x), exp(x), sqrt(x), x² etc.
-              </p>
-            </div>
-          </section>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Display options */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Affichage
-            </h3>
-            <div className="space-y-2">
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showBands}
-                  onChange={(e) => setShowBands(e.target.checked)}
-                  className="rounded"
-                />
-                <span className="text-sm text-zinc-700">Bandes epsilon (L ± ε)</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showDelta}
-                  onChange={(e) => setShowDelta(e.target.checked)}
-                  className="rounded"
-                />
-                <span className="text-sm text-zinc-700">Zone delta (x₀ ± δ)</span>
-              </label>
-            </div>
-          </section>
+        <ExperimentSidebar.Section title="Epsilon (ε)">
+          <label className="text-xs flex justify-between mb-1">Marge ε <span className="font-mono" style={{ fontWeight: 700 }}>{epsilon.toFixed(2)}</span></label>
+          <input type="range" min="0.1" max="2" step="0.05" value={epsilon}
+            onChange={(e) => setEpsilon(parseFloat(e.target.value))}
+            className="w-full accent-[var(--color-primary)]" />
+          <p className="text-[11px] opacity-60 italic mt-1">Marge d'erreur acceptable autour de la limite</p>
+        </ExperimentSidebar.Section>
 
-          {/* Results */}
-          <section className="space-y-3 p-4 bg-green-50 rounded-lg border border-green-200">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-green-700">
-              Résultats
-            </h3>
-            <div className="space-y-2">
+        <ExperimentSidebar.Section title="Fonction personnalisée">
+          <div className="space-y-2">
+            <div>
+              <label className="text-[11px] opacity-70 block mb-1">Expression f(x)</label>
+              <input
+                type="text"
+                value={customExpression}
+                onChange={(e) => setCustomExpression(e.target.value)}
+                placeholder="ex: x^2 - 1"
+                className="w-full px-2 py-1 text-xs bg-transparent border border-[rgba(30,58,95,0.25)] focus:border-[var(--color-primary)] focus:outline-none font-mono"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
               <div>
-                <div className="text-[9px] font-bold text-green-400 uppercase mb-1">
-                  Point x₀
-                </div>
-                <div className="font-mono text-lg text-green-900 font-bold">
-                  x₀ = {func.x0}
-                </div>
+                <label className="text-[11px] opacity-70 block mb-1">Point x₀</label>
+                <input
+                  type="text" value={customX0}
+                  onChange={(e) => setCustomX0(e.target.value)}
+                  placeholder="2"
+                  className="w-full px-2 py-1 text-xs bg-transparent border border-[rgba(30,58,95,0.25)] focus:border-[var(--color-primary)] focus:outline-none font-mono"
+                />
               </div>
               <div>
-                <div className="text-[9px] font-bold text-green-400 uppercase mb-1">
-                  Limite L
-                </div>
-                <div className="font-mono text-lg text-green-900 font-bold">
-                  L = {func.limit}
-                </div>
-              </div>
-              <div>
-                <div className="text-[9px] font-bold text-green-400 uppercase mb-1">
-                  Delta (δ)
-                </div>
-                <div className="font-mono text-sm text-green-700">
-                  δ = {delta.toFixed(3)}
-                </div>
+                <label className="text-[11px] opacity-70 block mb-1">Limite L</label>
+                <input
+                  type="text" value={customLimit}
+                  onChange={(e) => setCustomLimit(e.target.value)}
+                  placeholder="auto"
+                  className="w-full px-2 py-1 text-xs bg-transparent border border-[rgba(30,58,95,0.25)] focus:border-[var(--color-primary)] focus:outline-none font-mono"
+                />
               </div>
             </div>
-            <div className="mt-3 p-2 bg-white rounded border border-green-300">
-              <div className="text-[10px] font-mono text-green-800">
-                ∀ε &gt; 0, ∃δ &gt; 0 : |x - {func.x0}| &lt; δ ⇒ |f(x) - {func.limit}| &lt; ε
-              </div>
-            </div>
-          </section>
-        </div>
-      </aside>
+            <button
+              onClick={addCustomFunction}
+              className="w-full py-1.5 text-xs border border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90 transition-colors"
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >
+              Ajouter
+            </button>
+            {customError && <p className="text-[11px] text-red-700">{customError}</p>}
+            <p className="text-[11px] opacity-60 italic">Syntaxe : x^2, sin(x), exp(x), sqrt(x)…</p>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Affichage">
+          <div className="space-y-1.5 text-xs">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={showBands} onChange={(e) => setShowBands(e.target.checked)} className="w-3.5 h-3.5 accent-[var(--color-primary)]" />
+              <span>Bandes epsilon (L ± ε)</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={showDelta} onChange={(e) => setShowDelta(e.target.checked)} className="w-3.5 h-3.5 accent-[var(--color-primary)]" />
+              <span>Zone delta (x₀ ± δ)</span>
+            </label>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Résultats" noDivider>
+          <div className="space-y-1.5 text-xs font-mono">
+            <div className="flex justify-between"><span className="opacity-70">Point x₀</span><span className="text-base text-green-700" style={{ fontWeight: 700 }}>{func.x0}</span></div>
+            <div className="flex justify-between"><span className="opacity-70">Limite L</span><span className="text-base text-green-700" style={{ fontWeight: 700 }}>{func.limit}</span></div>
+            <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]"><span className="opacity-70">Delta δ</span><span style={{ fontWeight: 700 }}>{delta.toFixed(3)}</span></div>
+          </div>
+          <div className="mt-2 px-2 py-1.5 border-l-2 border-green-600 text-[11px] font-mono">
+            ∀ε &gt; 0, ∃δ &gt; 0 : |x − {func.x0}| &lt; δ ⇒ |f(x) − {func.limit}| &lt; ε
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main

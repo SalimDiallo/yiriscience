@@ -1,17 +1,17 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import Link from 'next/link';
-import {
-  ArrowLeft,
-  BookOpen,
-  Clock,
-  Plus,
-  X,
-  Play
-} from 'lucide-react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
+import {
+    ArrowLeft,
+    BookOpen,
+    Play,
+    Plus,
+    X
+} from 'lucide-react';
+import Link from 'next/link';
+import { useCallback, useMemo, useState } from 'react';
 
 export default function ModularArithmeticPage() {
   const [modulus, setModulus] = useState(12);
@@ -180,323 +180,110 @@ export default function ModularArithmeticPage() {
           gap: 'var(--space-xl)',
           alignItems: 'start'
         }}>
-          {/* Sidebar */}
-          <aside>
-            {/* Modulus Selection */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 'var(--space-sm)'
-              }}>
-                <Clock size={18} />
-                Modulo
-              </h3>
-
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: 'var(--space-sm)',
-                marginBottom: 'var(--space-md)'
-              }}>
+          {/* Sidebar sobre, redimensionnable et masquable */}
+          <ExperimentSidebar title="Arithmétique modulaire" storageKey="modular" defaultWidth={340} minWidth={280} maxWidth={520}>
+            <ExperimentSidebar.Section title="Modulo">
+              <div className="grid grid-cols-3 gap-1 mb-2">
                 {[12, 24, 7].map(mod => (
                   <button
                     key={mod}
                     onClick={() => presetModulus(mod)}
-                    style={{
-                      padding: 'var(--space-sm)',
-                      backgroundColor: modulus === mod ? 'var(--color-primary)' : 'transparent',
-                      color: modulus === mod ? 'var(--color-on-primary)' : 'var(--color-foreground)',
-                      border: `1px solid ${modulus === mod ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                      fontWeight: 600,
-                      fontFamily: 'var(--font-fira-code)',
-                      transition: `all var(--transition-base)`
-                    }}
+                    className={`py-1.5 text-sm font-mono border transition-colors ${modulus === mod ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+                    style={{ fontWeight: 700 }}
                   >
                     {mod}
                   </button>
                 ))}
               </div>
-
-              <label style={{
-                display: 'block',
-                fontSize: '0.85rem',
-                fontWeight: 500,
-                marginBottom: 'var(--space-xs)',
-                color: 'var(--color-muted-foreground)'
-              }}>
-                Personnalisé : {modulus}
-              </label>
-              <input
-                type="range"
-                min="2"
-                max="30"
-                value={modulus}
+              <label className="text-xs flex justify-between mb-1">Personnalisé <span className="font-mono">{modulus}</span></label>
+              <input type="range" min="2" max="30" value={modulus}
                 onChange={(e) => {
                   const newMod = Number(e.target.value);
                   setModulus(newMod);
                   if (operandA >= newMod) setOperandA(0);
                   if (operandB >= newMod) setOperandB(0);
                 }}
-                style={{ width: '100%' }}
-              />
-            </div>
+                className="w-full accent-[var(--color-primary)]" />
+            </ExperimentSidebar.Section>
 
-            {/* Operation Selection */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Opération
-              </h3>
-
-              <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+            <ExperimentSidebar.Section title="Opération">
+              <div className="flex border border-[rgba(30,58,95,0.25)]">
                 {[
                   { op: 'add' as const, label: 'Addition', icon: Plus },
-                  { op: 'multiply' as const, label: 'Multiplication', icon: X }
-                ].map(({ op, label, icon: Icon }) => (
+                  { op: 'multiply' as const, label: 'Multiplication', icon: X },
+                ].map(({ op, label, icon: Icon }, i) => (
                   <button
                     key={op}
                     onClick={() => setOperation(op)}
-                    style={{
-                      flex: 1,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: 'var(--space-xs)',
-                      padding: 'var(--space-md)',
-                      backgroundColor: operation === op ? 'var(--color-accent)' : 'transparent',
-                      color: operation === op ? 'white' : 'var(--color-foreground)',
-                      border: `1px solid ${operation === op ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'pointer',
-                      fontSize: '0.85rem',
-                      fontWeight: 600,
-                      transition: `all var(--transition-base)`
-                    }}
+                    className={`flex-1 py-2 text-xs flex items-center justify-center gap-1.5 transition-colors ${i > 0 ? 'border-l border-[rgba(30,58,95,0.25)]' : ''} ${operation === op ? 'bg-[var(--color-primary)] text-white' : 'hover:bg-[rgba(30,58,95,0.06)]'}`}
+                    style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
                   >
-                    <Icon size={20} />
-                    {label}
+                    <Icon size={14} /> {label}
                   </button>
                 ))}
               </div>
-            </div>
+            </ExperimentSidebar.Section>
 
-            {/* Operands */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Opérandes
-              </h3>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
-                {/* Operand A */}
+            <ExperimentSidebar.Section title="Opérandes">
+              <div className="space-y-3">
                 <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.85rem',
-                    fontWeight: 500,
-                    marginBottom: 'var(--space-xs)',
-                    color: 'var(--color-muted-foreground)'
-                  }}>
-                    A = {operandA}
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max={modulus - 1}
-                    value={operandA}
+                  <label className="text-xs flex justify-between mb-1">A <span className="font-mono" style={{ fontWeight: 700 }}>{operandA}</span></label>
+                  <input type="range" min="0" max={modulus - 1} value={operandA}
                     onChange={(e) => setOperandA(Number(e.target.value))}
-                    style={{ width: '100%' }}
-                  />
+                    className="w-full accent-[var(--color-primary)]" />
                 </div>
-
-                {/* Operand B */}
                 <div>
-                  <label style={{
-                    display: 'block',
-                    fontSize: '0.85rem',
-                    fontWeight: 500,
-                    marginBottom: 'var(--space-xs)',
-                    color: 'var(--color-muted-foreground)'
-                  }}>
-                    B = {operandB}
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max={modulus - 1}
-                    value={operandB}
+                  <label className="text-xs flex justify-between mb-1">B <span className="font-mono" style={{ fontWeight: 700 }}>{operandB}</span></label>
+                  <input type="range" min="0" max={modulus - 1} value={operandB}
                     onChange={(e) => setOperandB(Number(e.target.value))}
-                    style={{ width: '100%' }}
-                  />
+                    className="w-full accent-[var(--color-primary)]" />
                 </div>
               </div>
-            </div>
+            </ExperimentSidebar.Section>
 
-            {/* Result */}
-            <div style={{
-              backgroundColor: 'var(--color-accent)',
-              color: 'white',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-md)',
-              marginBottom: 'var(--space-lg)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)',
-                opacity: 0.95
-              }}>
-                Résultat
-              </h3>
-
-              <div style={{
-                fontFamily: 'var(--font-fira-code)',
-                fontSize: '1.1rem',
-                marginBottom: 'var(--space-md)',
-                lineHeight: 1.6
-              }}>
+            <ExperimentSidebar.Section title="Résultat" noDivider={operation !== 'multiply'}>
+              <div className="font-mono text-xs mb-2 leading-relaxed">
                 {operation === 'add' ? (
                   <>
-                    {operandA} + {operandB} ≡ {results.sum} (mod {modulus})
-                    <div style={{ fontSize: '0.9rem', opacity: 0.9, marginTop: 'var(--space-xs)' }}>
-                      {operandA + operandB} mod {modulus} = {results.sum}
-                    </div>
+                    {operandA} + {operandB} ≡ <span style={{ fontWeight: 700 }}>{results.sum}</span> (mod {modulus})
+                    <div className="opacity-70 mt-0.5">{operandA + operandB} mod {modulus} = {results.sum}</div>
                   </>
                 ) : (
                   <>
-                    {operandA} × {operandB} ≡ {results.product} (mod {modulus})
-                    <div style={{ fontSize: '0.9rem', opacity: 0.9, marginTop: 'var(--space-xs)' }}>
-                      {operandA * operandB} mod {modulus} = {results.product}
-                    </div>
+                    {operandA} × {operandB} ≡ <span style={{ fontWeight: 700 }}>{results.product}</span> (mod {modulus})
+                    <div className="opacity-70 mt-0.5">{operandA * operandB} mod {modulus} = {results.product}</div>
                   </>
                 )}
               </div>
-
-              <div style={{
-                fontSize: '2rem',
-                fontWeight: 700,
-                textAlign: 'center',
-                padding: 'var(--space-md)',
-                backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                borderRadius: 'var(--radius-md)'
-              }}>
+              <div className="text-2xl text-center py-3 border border-[rgba(30,58,95,0.25)] font-mono" style={{ fontWeight: 700 }}>
                 {currentResult}
               </div>
-            </div>
+            </ExperimentSidebar.Section>
 
-            {/* Multiplicative Inverse */}
             {operation === 'multiply' && (
-              <div style={{
-                backgroundColor: 'var(--color-surface)',
-                borderRadius: 'var(--radius-lg)',
-                padding: 'var(--space-lg)',
-                boxShadow: 'var(--shadow-sm)'
-              }}>
-                <h3 style={{
-                  fontSize: '1rem',
-                  fontWeight: 600,
-                  marginBottom: 'var(--space-sm)',
-                  fontFamily: 'var(--font-fira-code)'
-                }}>
-                  Inverse multiplicatif de {operandA}
-                </h3>
-
+              <ExperimentSidebar.Section title={`Inverse de ${operandA}`} noDivider>
                 {results.hasInverse ? (
                   <>
-                    <div style={{
-                      padding: 'var(--space-md)',
-                      backgroundColor: 'var(--color-muted)',
-                      borderRadius: 'var(--radius-md)',
-                      marginBottom: 'var(--space-md)'
-                    }}>
-                      <div style={{
-                        fontFamily: 'var(--font-fira-code)',
-                        fontSize: '1.2rem',
-                        fontWeight: 700,
-                        color: 'var(--color-primary)',
-                        textAlign: 'center',
-                        marginBottom: 'var(--space-xs)'
-                      }}>
-                        {results.inverse}
-                      </div>
-                      <div style={{
-                        fontSize: '0.85rem',
-                        color: 'var(--color-muted-foreground)',
-                        textAlign: 'center'
-                      }}>
-                        {operandA} × {results.inverse} ≡ 1 (mod {modulus})
-                      </div>
+                    <div className="px-2 py-2 border border-[rgba(30,58,95,0.25)] text-center">
+                      <div className="font-mono text-lg text-[var(--color-primary)]" style={{ fontWeight: 700 }}>{results.inverse}</div>
+                      <div className="text-[11px] opacity-70 mt-1">{operandA} × {results.inverse} ≡ 1 (mod {modulus})</div>
                     </div>
-
                     <button
                       onClick={() => setHighlightInverse(!highlightInverse)}
-                      style={{
-                        width: '100%',
-                        padding: 'var(--space-sm)',
-                        backgroundColor: highlightInverse ? 'var(--color-primary)' : 'transparent',
-                        color: highlightInverse ? 'var(--color-on-primary)' : 'var(--color-primary)',
-                        border: `1px solid var(--color-primary)`,
-                        borderRadius: 'var(--radius-md)',
-                        cursor: 'pointer',
-                        fontSize: '0.85rem',
-                        fontWeight: 600,
-                        transition: `all var(--transition-base)`
-                      }}
+                      className={`mt-2 w-full py-1.5 text-xs border border-[var(--color-primary)] transition-colors ${highlightInverse ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-primary)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+                      style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
                     >
                       {highlightInverse ? 'Masquer' : 'Afficher'} sur l'horloge
                     </button>
                   </>
                 ) : (
-                  <div style={{
-                    padding: 'var(--space-md)',
-                    backgroundColor: 'var(--color-muted)',
-                    borderRadius: 'var(--radius-md)',
-                    fontSize: '0.9rem',
-                    color: 'var(--color-muted-foreground)',
-                    textAlign: 'center'
-                  }}>
+                  <div className="px-2 py-1.5 border-l-2 border-orange-600 text-[11px]">
                     Aucun inverse (PGCD({operandA}, {modulus}) ≠ 1)
                   </div>
                 )}
-              </div>
+              </ExperimentSidebar.Section>
             )}
-          </aside>
+          </ExperimentSidebar>
 
           {/* Main Canvas Area */}
           <div>

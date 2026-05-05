@@ -1,5 +1,78 @@
 # TODO - Yiri Science
 
+## ✅ Terminé - Migration ExperimentSidebar : Physics (2026-05-05)
+
+### Objectif
+Aligner les 6 expériences `app/physics/**/page.tsx` sur le même composant `ExperimentSidebar` que les pages math (resizable, collapsible, persistance localStorage, typographie pencil cohérente).
+
+### Réalisations
+6 pages migrées de `<aside className="w-[340px]...">` custom + Tailwind/zinc → `<ExperimentSidebar>` + `<ExperimentSidebar.Section>` :
+
+1. **mechanics/pendulum** — storageKey `pendulum`, 9 sections (intro, contrôles, paramètres, planète, affichage, mesures, formules, théorie, scénarios)
+2. **mechanics/projectile** — storageKey `projectile`, 10 sections (incluant résistance de l'air séparée)
+3. **electromagnetism/coulomb** — storageKey `coulomb`, 8 sections
+4. **electromagnetism/rc-circuit** — storageKey `rc-circuit`, 9 sections
+5. **optics/lenses** — storageKey `lenses`, 7 sections
+6. **optics/refraction** — storageKey `refraction`, 8 sections
+
+### Pattern de migration appliqué
+- Header custom (badge code + h1 italic + sous-titre) → `<ExperimentSidebar.Section>` initiale (sans titre) avec badge mono + p sous-titre + bloc feedback bleu
+- `<div className="space-y-X">` avec titre uppercase manuel → `<ExperimentSidebar.Section title="...">`
+- Boutons `bg-zinc-900 text-white` → `bg-[var(--color-primary)] text-white`
+- `border-zinc-200`/`bg-white`/`accent-zinc-900` → `border-[rgba(30,58,95,0.25)]`/`accent-[var(--color-primary)]`
+- `text-[10px] font-medium text-zinc-600` (labels) → `text-[11px] opacity-70`
+- `font-bold text-zinc-900` (valeurs) → `style={{ fontWeight: 700 }}` (sans couleur, hérite de pencil)
+- Dernière section avec `noDivider`
+- Scénarios systématiquement en dernière section
+
+### Fichiers modifiés
+- `app/physics/mechanics/pendulum/page.tsx` (~−260 / +250)
+- `app/physics/mechanics/projectile/page.tsx` (~−285 / +270)
+- `app/physics/electromagnetism/coulomb/page.tsx` (~−165 / +160)
+- `app/physics/electromagnetism/rc-circuit/page.tsx` (~−180 / +180)
+- `app/physics/optics/lenses/page.tsx` (~−170 / +170)
+- `app/physics/optics/refraction/page.tsx` (~−185 / +180)
+
+### Bénéfices utilisateur
+- **Resizable** par drag du bord droit (8px/32px avec Shift)
+- **Collapsible** vers un rail vertical de 36px (clic sur PanelLeftClose icon)
+- **Persistance** : largeur + état collapsed conservés par page via localStorage
+- **Cohérence visuelle** avec les pages math (même typographie pencil, mêmes dividers dashed)
+- **0 erreur TypeScript** sur tout le projet
+
+---
+
+## ✅ Terminé - Annotations Canvas Pédagogiques : Géométrie + Probabilités (2026-05-05)
+
+### Objectif
+Compléter les annotations pédagogiques canvas sur les 6 pages restantes (geometry × 2, probability × 4) → 20/20 pages couvertes.
+
+### Réalisations
+
+1. **geometry/fractals** — overlay itération + formule dynamique (N=3ⁿ, P=P₀·(4/3)ⁿ), encart dimension fractale, paradoxe (aire→0 / périmètre→∞), zone d'auto-similarité mise en évidence
+2. **geometry/transformations** — overlay transformation active (formule, type d'isométrie), invariant courant (orientation/aire/forme), composition stack
+3. **probability/monte-carlo** — formule π ≈ 4·(n_in/n_total) avec valeurs live, ratio géométrique π/4, taux de convergence 1/√N
+4. **probability/central-limit** — formule TCL X̄ ~ N(μ, σ²/n), comparaison observé vs théorique, ligne verticale μ
+5. **probability/birthday-paradox** — formule exacte P(n)=1−365!/((365−n)!·365ⁿ), encart "compte les paires" C(n,2)
+6. **probability/bayes** — encart Bayes appliqué (P(B|A)·P(A)/P(B) avec valeurs courantes plugged-in)
+
+### Bonus : Correction TS pré-existante
+- `bayes/page.tsx` L1035 : prop `formula` inexistante sur FormulaBox → supprimée (la formule est déjà dans les children)
+- **0 erreur TypeScript** dans tout le projet maintenant
+
+### Fichiers modifiés
+- `app/math/geometry/fractals/page.tsx` (+91)
+- `app/math/geometry/transformations/page.tsx` (+58)
+- `app/math/probability/monte-carlo/page.tsx` (+50)
+- `app/math/probability/central-limit/page.tsx` (+76)
+- `app/math/probability/birthday-paradox/page.tsx` (+45)
+- `app/math/probability/bayes/page.tsx` (+33 −4)
+
+### Status global
+**20/20 ✅** — toutes les expériences ont leurs annotations canvas pédagogiques.
+
+---
+
 ## ✅ Terminé - Annotations Canvas Pédagogiques : 5 pages Algèbre (2026-04-24)
 
 ### Objectif

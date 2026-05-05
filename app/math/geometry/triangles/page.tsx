@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
-import { BookOpen, Triangle, Compass } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
+import { useState } from 'react';
 
 type Point = { x: number; y: number };
 
@@ -127,15 +128,10 @@ export default function TrianglesPage() {
 
   return (
     <div className="flex h-full bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
-      {/* Sidebar */}
-      <aside className="w-80 flex flex-col z-20" style={{ borderRight: '1px solid var(--color-border)', backgroundColor: 'var(--color-muted)' }}>
-        <div className="px-6 py-8" style={{ borderBottom: '1px solid var(--color-border)' }}>
-          <h1 className="text-xl font-light tracking-tight uppercase italic mb-1" style={{ fontFamily: 'var(--font-fira-sans)' }}>Triangles</h1>
-          <p className="text-[10px] uppercase tracking-widest font-bold" style={{ color: 'var(--color-primary)', opacity: 0.6 }}>Géométrie · Module T</p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-8">
-          <CollapsibleSection title="Propriétés" icon={BookOpen} defaultOpen={true}>
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="Triangles" storageKey="triangles" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Propriétés">
+          <CollapsibleSection title="Vue d'ensemble" icon={BookOpen} defaultOpen={true}>
             <p className="mb-3">
               Le triangle est un polygone à trois côtés. La somme de ses angles intérieurs vaut toujours 180°.
             </p>
@@ -146,125 +142,68 @@ export default function TrianglesPage() {
               où s = (a+b+c)/2 est le demi-périmètre
             </p>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-4">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Presets</h3>
-            <div className="grid grid-cols-2 gap-2">
+        <ExperimentSidebar.Section title="Presets">
+          <div className="grid grid-cols-2 gap-1">
+            {[
+              { key: 'equilateral' as const, name: 'Équilatéral' },
+              { key: 'isosceles' as const, name: 'Isocèle' },
+              { key: 'right' as const, name: 'Rectangle' },
+              { key: 'scalene' as const, name: 'Quelconque' },
+            ].map(({ key, name }) => (
               <button
-                onClick={() => applyPreset('equilateral')}
-                className="px-3 py-2 text-xs font-medium rounded transition-all hover:bg-gray-100"
-                style={{ border: '1px solid var(--color-border)' }}
+                key={key}
+                onClick={() => applyPreset(key)}
+                className="px-2 py-1.5 text-xs border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+                style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
               >
-                Équilatéral
+                {name}
               </button>
-              <button
-                onClick={() => applyPreset('isosceles')}
-                className="px-3 py-2 text-xs font-medium rounded transition-all hover:bg-gray-100"
-                style={{ border: '1px solid var(--color-border)' }}
-              >
-                Isocèle
-              </button>
-              <button
-                onClick={() => applyPreset('right')}
-                className="px-3 py-2 text-xs font-medium rounded transition-all hover:bg-gray-100"
-                style={{ border: '1px solid var(--color-border)' }}
-              >
-                Rectangle
-              </button>
-              <button
-                onClick={() => applyPreset('scalene')}
-                className="px-3 py-2 text-xs font-medium rounded transition-all hover:bg-gray-100"
-                style={{ border: '1px solid var(--color-border)' }}
-              >
-                Quelconque
-              </button>
-            </div>
-          </section>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-4">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Affichage</h3>
-            <div className="space-y-2">
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" checked={showCentroid} onChange={(e) => setShowCentroid(e.target.checked)} className="rounded" />
-                <span className="text-xs">Centre de gravité</span>
+        <ExperimentSidebar.Section title="Affichage">
+          <div className="space-y-1.5 text-xs">
+            {[
+              { label: 'Centre de gravité', checked: showCentroid, set: setShowCentroid },
+              { label: 'Cercle circonscrit', checked: showCircumcircle, set: setShowCircumcircle },
+              { label: 'Cercle inscrit', checked: showIncircle, set: setShowIncircle },
+              { label: 'Médianes', checked: showMedians, set: setShowMedians },
+              { label: 'Hauteurs', checked: showAltitudes, set: setShowAltitudes },
+              { label: "Arcs d'angles", checked: showAngles, set: setShowAngles },
+            ].map(({ label, checked, set }) => (
+              <label key={label} className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={checked} onChange={(e) => set(e.target.checked)} className="w-3.5 h-3.5 accent-[var(--color-primary)]" />
+                <span>{label}</span>
               </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" checked={showCircumcircle} onChange={(e) => setShowCircumcircle(e.target.checked)} className="rounded" />
-                <span className="text-xs">Cercle circonscrit</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" checked={showIncircle} onChange={(e) => setShowIncircle(e.target.checked)} className="rounded" />
-                <span className="text-xs">Cercle inscrit</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" checked={showMedians} onChange={(e) => setShowMedians(e.target.checked)} className="rounded" />
-                <span className="text-xs">Médianes</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" checked={showAltitudes} onChange={(e) => setShowAltitudes(e.target.checked)} className="rounded" />
-                <span className="text-xs">Hauteurs</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" checked={showAngles} onChange={(e) => setShowAngles(e.target.checked)} className="rounded" />
-                <span className="text-xs">Arcs d&apos;angles</span>
-              </label>
-            </div>
-          </section>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Mesures" icon={Triangle} defaultOpen={true}>
-            <div className="space-y-2 text-xs font-mono">
-              <div className="font-bold mb-2" style={{ color: 'var(--color-primary)' }}>Côtés</div>
-              <div className="flex justify-between">
-                <span>a (BC)</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{sideA.toFixed(1)} px</span>
-              </div>
-              <div className="flex justify-between">
-                <span>b (AC)</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{sideB.toFixed(1)} px</span>
-              </div>
-              <div className="flex justify-between">
-                <span>c (AB)</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{sideC.toFixed(1)} px</span>
-              </div>
+        <ExperimentSidebar.Section title="Mesures">
+          <div className="space-y-1 text-xs font-mono">
+            <div className="text-[11px] uppercase opacity-60" style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700, letterSpacing: '0.05em' }}>Côtés</div>
+            <div className="flex justify-between"><span className="opacity-70">a (BC)</span><span>{sideA.toFixed(1)} px</span></div>
+            <div className="flex justify-between"><span className="opacity-70">b (AC)</span><span>{sideB.toFixed(1)} px</span></div>
+            <div className="flex justify-between"><span className="opacity-70">c (AB)</span><span>{sideC.toFixed(1)} px</span></div>
+            <div className="text-[11px] uppercase opacity-60 pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]" style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700, letterSpacing: '0.05em' }}>Angles</div>
+            <div className="flex justify-between"><span className="opacity-70">∠A</span><span>{angleA.toFixed(1)}°</span></div>
+            <div className="flex justify-between"><span className="opacity-70">∠B</span><span>{angleB.toFixed(1)}°</span></div>
+            <div className="flex justify-between"><span className="opacity-70">∠C</span><span>{angleC.toFixed(1)}°</span></div>
+            <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]"><span className="opacity-70">Somme</span><span style={{ fontWeight: 700 }}>{(angleA + angleB + angleC).toFixed(1)}°</span></div>
+          </div>
+        </ExperimentSidebar.Section>
 
-              <div className="font-bold mb-2 mt-3" style={{ color: 'var(--color-primary)' }}>Angles</div>
-              <div className="flex justify-between">
-                <span>∠A</span>
-                <span style={{ color: 'var(--color-accent)' }}>{angleA.toFixed(1)}°</span>
-              </div>
-              <div className="flex justify-between">
-                <span>∠B</span>
-                <span style={{ color: 'var(--color-accent)' }}>{angleB.toFixed(1)}°</span>
-              </div>
-              <div className="flex justify-between">
-                <span>∠C</span>
-                <span style={{ color: 'var(--color-accent)' }}>{angleC.toFixed(1)}°</span>
-              </div>
-              <div className="flex justify-between pt-2" style={{ borderTop: '1px solid var(--color-border)' }}>
-                <span>Somme</span>
-                <span style={{ color: 'var(--color-accent)' }}>{(angleA + angleB + angleC).toFixed(1)}°</span>
-              </div>
-            </div>
-          </CollapsibleSection>
-
-          <CollapsibleSection title="Calculs" icon={Compass} defaultOpen={false}>
-            <div className="space-y-2 text-xs font-mono">
-              <div className="flex justify-between">
-                <span>Périmètre</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{perimeter.toFixed(1)} px</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Aire</span>
-                <span style={{ color: 'var(--color-accent)' }}>{area.toFixed(1)} px²</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Rayon circonscrit</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{circumradius.toFixed(1)} px</span>
-              </div>
-            </div>
-          </CollapsibleSection>
-        </div>
-      </aside>
+        <ExperimentSidebar.Section title="Calculs" noDivider>
+          <div className="space-y-1 text-xs font-mono">
+            <div className="flex justify-between"><span className="opacity-70">Périmètre</span><span>{perimeter.toFixed(1)} px</span></div>
+            <div className="flex justify-between"><span className="opacity-70">Aire</span><span style={{ fontWeight: 700 }}>{area.toFixed(1)} px²</span></div>
+            <div className="flex justify-between"><span className="opacity-70">Rayon circonscrit</span><span>{circumradius.toFixed(1)} px</span></div>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main className="flex-1 relative overflow-hidden flex items-center justify-center" style={{ backgroundColor: 'var(--color-background)' }}>

@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
 import {
@@ -204,227 +205,86 @@ export default function FractalsPage() {
           gap: 'var(--space-xl)',
           alignItems: 'start'
         }}>
-          {/* Sidebar */}
-          <aside>
-            {/* Fractal Type */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Type de fractale
-              </h3>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+          {/* Sidebar sobre, redimensionnable et masquable */}
+          <ExperimentSidebar title="Fractales" storageKey="fractals" defaultWidth={340} minWidth={280} maxWidth={520}>
+            <ExperimentSidebar.Section title="Type de fractale">
+              <div className="space-y-1">
                 {[
                   { type: 'sierpinski' as FractalType, label: 'Triangle de Sierpiński', icon: Triangle },
                   { type: 'koch' as FractalType, label: 'Flocon de Koch', icon: Snowflake },
-                  { type: 'tree' as FractalType, label: 'Arbre fractal', icon: Triangle }
+                  { type: 'tree' as FractalType, label: 'Arbre fractal', icon: Triangle },
                 ].map(({ type, label, icon: Icon }) => (
                   <button
                     key={type}
                     onClick={() => setFractalType(type)}
-                    style={{
-                      padding: 'var(--space-sm) var(--space-md)',
-                      backgroundColor: fractalType === type ? 'var(--color-primary)' : 'transparent',
-                      color: fractalType === type ? 'var(--color-on-primary)' : 'var(--color-foreground)',
-                      border: `1px solid ${fractalType === type ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                      fontWeight: 500,
-                      textAlign: 'left',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 'var(--space-sm)',
-                      transition: `all var(--transition-base)`
-                    }}
+                    className={`w-full px-2 py-1.5 text-xs text-left flex items-center gap-2 border transition-colors ${fractalType === type ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+                    style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
                   >
-                    <Icon size={16} />
-                    {label}
+                    <Icon size={14} /> {label}
                   </button>
                 ))}
               </div>
-            </div>
+            </ExperimentSidebar.Section>
 
-            {/* Iterations */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Itérations
-              </h3>
+            <ExperimentSidebar.Section title="Itérations">
+              <label className="text-xs flex justify-between mb-1">Profondeur <span className="font-mono" style={{ fontWeight: 700 }}>{iterations}</span></label>
+              <input type="range" min="0" max={fractalType === 'tree' ? 10 : 7} value={iterations}
+                onChange={(e) => setIterations(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" />
+              <p className="text-[11px] opacity-60 mt-1">
+                {fractalType === 'sierpinski' && 'Nombre de triangles exponentiel'}
+                {fractalType === 'koch' && 'Le périmètre tend vers l’infini'}
+                {fractalType === 'tree' && 'Branches doublent à chaque niveau'}
+              </p>
+            </ExperimentSidebar.Section>
 
-              <div>
-                <label style={{
-                  display: 'block',
-                  fontSize: '0.85rem',
-                  fontWeight: 500,
-                  marginBottom: 'var(--space-xs)',
-                  color: 'var(--color-muted-foreground)'
-                }}>
-                  Profondeur: {iterations}
-                </label>
-                <input
-                  type="range"
-                  min="0"
-                  max={fractalType === 'tree' ? 10 : 7}
-                  value={iterations}
-                  onChange={(e) => setIterations(Number(e.target.value))}
-                  style={{ width: '100%' }}
-                />
-                <div style={{
-                  marginTop: 'var(--space-sm)',
-                  fontSize: '0.75rem',
-                  color: 'var(--color-muted-foreground)'
-                }}>
-                  {fractalType === 'sierpinski' && 'Nombre de triangles augmente exponentiellement'}
-                  {fractalType === 'koch' && 'Le périmètre tend vers l\'infini'}
-                  {fractalType === 'tree' && 'Nombre de branches double à chaque niveau'}
-                </div>
-              </div>
-            </div>
-
-            {/* Properties */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Propriétés
-              </h3>
-
-              <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 'var(--space-sm)',
-                fontSize: '0.85rem'
-              }}>
+            <ExperimentSidebar.Section title="Propriétés" noDivider>
+              <div className="space-y-1.5 text-xs">
                 {fractalType === 'sierpinski' && (
                   <>
-                    <div style={{
-                      padding: 'var(--space-sm)',
-                      backgroundColor: 'var(--color-accent)',
-                      color: 'white',
-                      borderRadius: 'var(--radius-md)'
-                    }}>
-                      <div style={{ opacity: 0.9, fontSize: '0.75rem', marginBottom: 'var(--space-xs)' }}>
-                        Triangles
-                      </div>
-                      <div style={{ fontWeight: 700, fontFamily: 'var(--font-fira-code)', fontSize: '1.1rem' }}>
-                        {properties.triangleCount.toLocaleString()}
-                      </div>
+                    <div className="px-2 py-1.5 border-l-2 border-green-600">
+                      <div className="text-[10px] opacity-70">Triangles</div>
+                      <div className="font-mono text-sm" style={{ fontWeight: 700 }}>{properties.triangleCount.toLocaleString()}</div>
                     </div>
-
-                    <div style={{
-                      padding: 'var(--space-sm)',
-                      backgroundColor: 'var(--color-muted)',
-                      borderRadius: 'var(--radius-md)'
-                    }}>
-                      <div style={{ marginBottom: 'var(--space-xs)' }}>Aire</div>
-                      <div style={{ fontWeight: 700, fontFamily: 'var(--font-fira-code)' }}>
-                        {properties.area.toFixed(0)} px²
-                      </div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--color-muted-foreground)', marginTop: 'var(--space-xs)' }}>
-                        → 0 quand n → ∞
-                      </div>
+                    <div className="px-2 py-1.5 border border-[rgba(30,58,95,0.25)]">
+                      <div className="text-[10px] opacity-70">Aire</div>
+                      <div className="font-mono text-sm" style={{ fontWeight: 700 }}>{properties.area.toFixed(0)} px²</div>
+                      <div className="text-[10px] opacity-60 mt-0.5">→ 0 quand n → ∞</div>
                     </div>
                   </>
                 )}
-
                 {fractalType === 'koch' && (
                   <>
-                    <div style={{
-                      padding: 'var(--space-sm)',
-                      backgroundColor: 'var(--color-accent)',
-                      color: 'white',
-                      borderRadius: 'var(--radius-md)'
-                    }}>
-                      <div style={{ opacity: 0.9, fontSize: '0.75rem', marginBottom: 'var(--space-xs)' }}>
-                        Périmètre
-                      </div>
-                      <div style={{ fontWeight: 700, fontFamily: 'var(--font-fira-code)', fontSize: '1.1rem' }}>
-                        {properties.perimeter.toFixed(0)} px
-                      </div>
-                      <div style={{ fontSize: '0.7rem', opacity: 0.9, marginTop: 'var(--space-xs)' }}>
-                        → ∞ quand n → ∞
-                      </div>
+                    <div className="px-2 py-1.5 border-l-2 border-green-600">
+                      <div className="text-[10px] opacity-70">Périmètre</div>
+                      <div className="font-mono text-sm" style={{ fontWeight: 700 }}>{properties.perimeter.toFixed(0)} px</div>
+                      <div className="text-[10px] opacity-60 mt-0.5">→ ∞ quand n → ∞</div>
                     </div>
-
-                    <div style={{
-                      padding: 'var(--space-sm)',
-                      backgroundColor: 'var(--color-muted)',
-                      borderRadius: 'var(--radius-md)'
-                    }}>
-                      <div style={{ marginBottom: 'var(--space-xs)' }}>Aire</div>
-                      <div style={{ fontWeight: 700, fontFamily: 'var(--font-fira-code)' }}>
-                        {properties.area.toFixed(0)} px²
-                      </div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--color-muted-foreground)', marginTop: 'var(--space-xs)' }}>
-                        Converge vers une limite finie
-                      </div>
+                    <div className="px-2 py-1.5 border border-[rgba(30,58,95,0.25)]">
+                      <div className="text-[10px] opacity-70">Aire</div>
+                      <div className="font-mono text-sm" style={{ fontWeight: 700 }}>{properties.area.toFixed(0)} px²</div>
+                      <div className="text-[10px] opacity-60 mt-0.5">Converge vers une limite finie</div>
                     </div>
                   </>
                 )}
-
                 {fractalType === 'tree' && (
-                  <div style={{
-                    padding: 'var(--space-sm)',
-                    backgroundColor: 'var(--color-accent)',
-                    color: 'white',
-                    borderRadius: 'var(--radius-md)'
-                  }}>
-                    <div style={{ opacity: 0.9, fontSize: '0.75rem', marginBottom: 'var(--space-xs)' }}>
-                      Branches
-                    </div>
-                    <div style={{ fontWeight: 700, fontFamily: 'var(--font-fira-code)', fontSize: '1.1rem' }}>
-                      {properties.triangleCount.toLocaleString()}
-                    </div>
-                    <div style={{ fontSize: '0.7rem', opacity: 0.9, marginTop: 'var(--space-xs)' }}>
-                      = 2ⁿ - 1
-                    </div>
+                  <div className="px-2 py-1.5 border-l-2 border-green-600">
+                    <div className="text-[10px] opacity-70">Branches</div>
+                    <div className="font-mono text-sm" style={{ fontWeight: 700 }}>{properties.triangleCount.toLocaleString()}</div>
+                    <div className="text-[10px] opacity-60 mt-0.5">= 2ⁿ − 1</div>
                   </div>
                 )}
-
-                <div style={{
-                  padding: 'var(--space-sm)',
-                  backgroundColor: 'var(--color-secondary)',
-                  color: 'white',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: '0.8rem'
-                }}>
-                  <strong>Dimension fractale</strong><br />
-                  {fractalType === 'sierpinski' && 'D ≈ 1.585 (log 3 / log 2)'}
-                  {fractalType === 'koch' && 'D ≈ 1.262 (log 4 / log 3)'}
-                  {fractalType === 'tree' && 'Dimension variable selon l\'angle'}
+                <div className="px-2 py-1.5 border-l-2 border-blue-600">
+                  <div style={{ fontWeight: 700 }}>Dimension fractale</div>
+                  <div className="text-[11px] opacity-80 mt-0.5">
+                    {fractalType === 'sierpinski' && 'D ≈ 1.585 (log 3 / log 2)'}
+                    {fractalType === 'koch' && 'D ≈ 1.262 (log 4 / log 3)'}
+                    {fractalType === 'tree' && 'Variable selon l’angle'}
+                  </div>
                 </div>
               </div>
-            </div>
-          </aside>
+            </ExperimentSidebar.Section>
+          </ExperimentSidebar>
 
           {/* Main Canvas Area */}
           <div>
@@ -501,6 +361,94 @@ export default function FractalsPage() {
                       );
                     })}
                   </>
+                )}
+
+                {/* Pedagogical canvas annotations */}
+                {/* Top-left : iteration counter + dynamic formula */}
+                <g>
+                  <rect x="12" y="12" width="220" height="58" rx="4"
+                    fill="white" stroke="var(--color-primary)" strokeWidth="1" opacity="0.95" />
+                  <text x="22" y="32" fontSize="11" fontFamily="var(--font-fira-code)"
+                    fill="var(--color-primary)" fontWeight="700">
+                    Itération n = {iterations}
+                  </text>
+                  <text x="22" y="52" fontSize="11" fontFamily="var(--font-fira-code)"
+                    fill="#374151">
+                    {fractalType === 'sierpinski' && `N = 3^${iterations} = ${properties.triangleCount.toLocaleString()} triangles`}
+                    {fractalType === 'koch' && `P = P₀ × (4/3)^${iterations} ≈ ${properties.perimeter.toFixed(0)} px`}
+                    {fractalType === 'tree' && `Branches = 2^${iterations+1}−2 = ${properties.triangleCount.toLocaleString()}`}
+                  </text>
+                  <text x="22" y="65" fontSize="9" fontFamily="var(--font-fira-sans)"
+                    fill="#6B7280" fontStyle="italic">
+                    {fractalType === 'sierpinski' && '× 3 à chaque itération'}
+                    {fractalType === 'koch' && '× 4/3 à chaque itération'}
+                    {fractalType === 'tree' && '× 2 à chaque profondeur'}
+                  </text>
+                </g>
+
+                {/* Top-right : dimension fractale */}
+                <g>
+                  <rect x="588" y="12" width="200" height="48" rx="4"
+                    fill="#EFF6FF" stroke="#3B82F6" strokeWidth="1" opacity="0.95" />
+                  <text x="598" y="30" fontSize="10" fontFamily="var(--font-fira-sans)"
+                    fill="#1E40AF" fontWeight="700" letterSpacing="0.05em">
+                    DIMENSION FRACTALE
+                  </text>
+                  <text x="598" y="50" fontSize="12" fontFamily="var(--font-fira-code)"
+                    fill="#1E3A8A" fontWeight="700">
+                    {fractalType === 'sierpinski' && 'D = log 3 / log 2 ≈ 1.585'}
+                    {fractalType === 'koch' && 'D = log 4 / log 3 ≈ 1.262'}
+                    {fractalType === 'tree' && 'D variable (selon l\'angle)'}
+                  </text>
+                </g>
+
+                {/* Bottom-left : interpretation paradoxe */}
+                {fractalType !== 'tree' && (
+                  <g>
+                    <rect x="12" y="640" width="350" height="48" rx="4"
+                      fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1" opacity="0.95" />
+                    <text x="22" y="658" fontSize="10" fontFamily="var(--font-fira-sans)"
+                      fill="#92400E" fontWeight="700">
+                      {fractalType === 'sierpinski' ? '⚠ Paradoxe : aire → 0' : '⚠ Paradoxe : périmètre → ∞'}
+                    </text>
+                    <text x="22" y="678" fontSize="10" fontFamily="var(--font-fira-code)"
+                      fill="#78350F">
+                      {fractalType === 'sierpinski' && `Aire = A₀ × (3/4)^${iterations} ≈ ${properties.area.toFixed(0)} px²`}
+                      {fractalType === 'koch' && 'mais aire finie (8/5 × A₀)'}
+                    </text>
+                  </g>
+                )}
+
+                {/* Self-similarity marker (sierpinski) : highlight one sub-triangle */}
+                {fractalType === 'sierpinski' && iterations >= 2 && (
+                  <g opacity="0.8">
+                    <rect x="370" y="100" width="60" height="100"
+                      fill="none" stroke="#DC2626" strokeWidth="1.5" strokeDasharray="4,2" />
+                    <text x="438" y="118" fontSize="10" fontFamily="var(--font-fira-sans)"
+                      fill="#DC2626" fontWeight="700">
+                      Auto-similarité
+                    </text>
+                    <text x="438" y="132" fontSize="9" fontFamily="var(--font-fira-sans)"
+                      fill="#991B1B" fontStyle="italic">
+                      copie réduite ½
+                    </text>
+                  </g>
+                )}
+
+                {/* Tree : annotate base branch (depth = iterations) */}
+                {fractalType === 'tree' && iterations >= 1 && (
+                  <g>
+                    <line x1="430" y1="600" x2="490" y2="600"
+                      stroke="#DC2626" strokeWidth="1" strokeDasharray="3,2" />
+                    <text x="495" y="604" fontSize="10" fontFamily="var(--font-fira-sans)"
+                      fill="#DC2626" fontWeight="700">
+                      tronc (L₀)
+                    </text>
+                    <text x="495" y="618" fontSize="9" fontFamily="var(--font-fira-sans)"
+                      fill="#991B1B" fontStyle="italic">
+                      ramifications × 0.67
+                    </text>
+                  </g>
                 )}
               </svg>
             </div>

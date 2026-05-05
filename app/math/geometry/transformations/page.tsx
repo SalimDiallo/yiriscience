@@ -1078,6 +1078,63 @@ export default function GeometricTransformationsPage() {
                     );
                   })}
                 </g>
+
+                {/* Pedagogical canvas annotations (fixed in viewport, outside pan/zoom group) */}
+                {/* Top-left : current transformation formula */}
+                <g>
+                  <rect x="12" y="12" width="280" height="76" rx="4"
+                    fill="white" stroke="var(--color-accent)" strokeWidth="1" opacity="0.95" />
+                  <text x="22" y="30" fontSize="10" fontFamily="var(--font-fira-sans)"
+                    fill="var(--color-accent)" fontWeight="700" letterSpacing="0.05em">
+                    {selectedTransform === 'translation' && 'TRANSLATION'}
+                    {selectedTransform === 'rotation' && 'ROTATION'}
+                    {selectedTransform === 'scaling' && 'HOMOTHÉTIE'}
+                    {selectedTransform === 'reflection' && 'RÉFLEXION'}
+                  </text>
+                  <text x="22" y="50" fontSize="11" fontFamily="var(--font-fira-code)"
+                    fill="#1F2937" fontWeight="700">
+                    {selectedTransform === 'translation' && `(x', y') = (x+${translateX}, y+${translateY})`}
+                    {selectedTransform === 'rotation' && `θ = ${rotationAngle}°  (autour de O)`}
+                    {selectedTransform === 'scaling' && `(x', y') = (${scaleFactorX}·x, ${scaleFactorY}·y)`}
+                    {selectedTransform === 'reflection' && `axe = ${reflectionAxis === 'x' ? 'Ox  ⇒  (x, −y)' : 'Oy  ⇒  (−x, y)'}`}
+                  </text>
+                  <text x="22" y="68" fontSize="9" fontFamily="var(--font-fira-sans)"
+                    fill="#6B7280" fontStyle="italic">
+                    {selectedTransform === 'translation' && 'isométrie : conserve distances et angles'}
+                    {selectedTransform === 'rotation' && 'isométrie directe : conserve l\'orientation'}
+                    {selectedTransform === 'scaling' && (scaleFactorX === scaleFactorY ? 'similitude : ratio uniforme' : 'transformation affine non conforme')}
+                    {selectedTransform === 'reflection' && 'isométrie indirecte : inverse l\'orientation'}
+                  </text>
+                  <text x="22" y="83" fontSize="9" fontFamily="var(--font-fira-code)"
+                    fill="var(--color-primary)">
+                    Composition : {transformations.length === 0 ? 'identité' : `${transformations.length} appliquée${transformations.length > 1 ? 's' : ''}`}
+                  </text>
+                </g>
+
+                {/* Top-right : invariants (det, ratio d'aire) */}
+                {transformations.length > 0 && (
+                  <g>
+                    <rect
+                      x={dimensions.width - 220}
+                      y="12" width="208" height="52" rx="4"
+                      fill="#EFF6FF" stroke="#3B82F6" strokeWidth="1" opacity="0.95" />
+                    <text x={dimensions.width - 210} y="30" fontSize="10"
+                      fontFamily="var(--font-fira-sans)" fill="#1E40AF"
+                      fontWeight="700" letterSpacing="0.05em">
+                      INVARIANT
+                    </text>
+                    <text x={dimensions.width - 210} y="48" fontSize="10"
+                      fontFamily="var(--font-fira-code)" fill="#1E3A8A">
+                      {(() => {
+                        const hasReflection = transformations.some(t => t.type === 'reflection');
+                        const hasNonUniform = transformations.some(t => t.type === 'scaling' && t.scaleX !== t.scaleY);
+                        if (hasReflection && !hasNonUniform) return 'orientation inversée';
+                        if (hasNonUniform) return 'aire modifiée (≠ similitude)';
+                        return 'forme préservée (similitude)';
+                      })()}
+                    </text>
+                  </g>
+                )}
               </svg>
             </div>
 

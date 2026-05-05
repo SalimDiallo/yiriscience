@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
@@ -187,71 +188,70 @@ export default function RCCircuitPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+      <ExperimentSidebar
+        title="Circuit RC"
+        storageKey="rc-circuit"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Électromagnétisme · ELM·02
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Circuit RC</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Charge, décharge, constante de temps τ = RC.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-blue-100 bg-blue-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-blue-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Mode */}
-          <div>
-            <div className="text-[10px] font-medium text-zinc-600 mb-1.5">Mode</div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => setMode('charge')}
-                className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-all ${
-                  mode === 'charge' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
-                }`}
-              >
-                Charge
-              </button>
-              <button
-                onClick={() => setMode('discharge')}
-                className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-all ${
-                  mode === 'discharge' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
-                }`}
-              >
-                Décharge
-              </button>
-            </div>
+        <ExperimentSidebar.Section title="Mode">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => setMode('charge')}
+              className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider border transition-all ${
+                mode === 'charge' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'bg-transparent border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+              }`}
+            >
+              Charge
+            </button>
+            <button
+              onClick={() => setMode('discharge')}
+              className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider border transition-all ${
+                mode === 'discharge' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'bg-transparent border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+              }`}
+            >
+              Décharge
+            </button>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Contrôles */}
+        <ExperimentSidebar.Section title="Contrôles">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => (isPlaying ? setIsPlaying(false) : start())}
+              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--color-primary)] text-white hover:opacity-90 transition-opacity text-[11px] font-bold uppercase tracking-wider"
+            >
+              {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+              {isPlaying ? 'Pause' : 'Lancer'}
+            </button>
+            <button onClick={reset} className="px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors">
+              <RotateCcw size={14} />
+            </button>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Composants">
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => (isPlaying ? setIsPlaying(false) : start())}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors text-[11px] font-bold uppercase tracking-wider"
-              >
-                {isPlaying ? <Pause size={14} /> : <Play size={14} />}
-                {isPlaying ? 'Pause' : 'Lancer'}
-              </button>
-              <button onClick={reset} className="px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-zinc-600">
-                <RotateCcw size={14} />
-              </button>
-            </div>
-          </div>
-
-          {/* Paramètres */}
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Composants</div>
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Résistance R</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{formatR(R)}</span>
+                <label className="text-[11px] opacity-70">Résistance R</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{formatR(R)}</span>
               </div>
               <input
                 type="range"
@@ -260,13 +260,13 @@ export default function RCCircuitPage() {
                 step="0.05"
                 value={Math.log10(R)}
                 onChange={(e) => setR(Math.round(Math.pow(10, parseFloat(e.target.value))))}
-                className="w-full accent-zinc-900"
+                className="w-full accent-[var(--color-primary)]"
               />
             </div>
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Capacité C</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{formatC(C)}</span>
+                <label className="text-[11px] opacity-70">Capacité C</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{formatC(C)}</span>
               </div>
               <input
                 type="range"
@@ -275,88 +275,98 @@ export default function RCCircuitPage() {
                 step="0.05"
                 value={Math.log10(C)}
                 onChange={(e) => setC(Math.pow(10, parseFloat(e.target.value)))}
-                className="w-full accent-zinc-900"
+                className="w-full accent-[var(--color-primary)]"
               />
             </div>
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Tension U₀</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{U0.toFixed(1)} V</span>
+                <label className="text-[11px] opacity-70">Tension U₀</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{U0.toFixed(1)} V</span>
               </div>
-              <input type="range" min="1" max="24" step="0.5" value={U0} onChange={(e) => setU0(parseFloat(e.target.value))} className="w-full accent-zinc-900" />
+              <input type="range" min="1" max="24" step="0.5" value={U0} onChange={(e) => setU0(parseFloat(e.target.value))} className="w-full accent-[var(--color-primary)]" />
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Stats */}
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Constante de temps</div>
+        <ExperimentSidebar.Section title="Constante de temps">
+          <div className="space-y-2">
             <Stat label="τ = R·C" value={formatT(tau)} highlight />
             <Stat label="5τ (régime permanent)" value={formatT(tau * 5)} />
-            <div className="h-px bg-zinc-200 my-1"></div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Temps réel</div>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Temps réel">
+          <div className="space-y-2">
             <Stat label="t" value={formatT(t)} />
             <Stat label="t / τ" value={`${(t / tau).toFixed(2)}`} />
             <Stat label="U_C(t)" value={`${uC.toFixed(3)} V`} highlight />
             <Stat label="I(t)" value={`${(i * 1000).toFixed(3)} mA`} />
             <Stat label="Q = C·U_C" value={`${(C * uC * 1e6).toFixed(3)} µC`} />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Formules */}
-          <FormulaBox title={mode === 'charge' ? 'Charge' : 'Décharge'} variant="highlight">
-            {mode === 'charge' ? 'U_C(t) = U₀·(1 - e^(-t/τ))' : 'U_C(t) = U₀·e^(-t/τ)'}
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              τ = R·C = {formatR(R)} × {formatC(C)} = {formatT(tau)}
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title={mode === 'charge' ? 'Charge' : 'Décharge'} variant="highlight">
+              {mode === 'charge' ? 'U_C(t) = U₀·(1 - e^(-t/τ))' : 'U_C(t) = U₀·e^(-t/τ)'}
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                τ = R·C = {formatR(R)} × {formatC(C)} = {formatT(tau)}
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title="Valeurs clés" variant="subtle">
-            t = τ → {mode === 'charge' ? '63%' : '37%'} de U₀<br />
-            t = 3τ → {mode === 'charge' ? '95%' : '5%'} de U₀<br />
-            t = 5τ → {mode === 'charge' ? '99%' : '1%'} de U₀
-          </FormulaBox>
+            <FormulaBox title="Valeurs clés" variant="subtle">
+              t = τ → {mode === 'charge' ? '63%' : '37%'} de U₀<br />
+              t = 3τ → {mode === 'charge' ? '95%' : '5%'} de U₀<br />
+              t = 5τ → {mode === 'charge' ? '99%' : '1%'} de U₀
+            </FormulaBox>
 
-          <FormulaBox title="Loi de Kirchhoff" variant="subtle">
-            U₀ = R·I + U_C
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              Avec I = C·(dU_C/dt), on obtient l'équation différentielle τ·U_C' + U_C = U₀.
-            </div>
-          </FormulaBox>
+            <FormulaBox title="Loi de Kirchhoff" variant="subtle">
+              U₀ = R·I + U_C
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                Avec I = C·(dU_C/dt), on obtient l'équation différentielle τ·U_C' + U_C = U₀.
+              </div>
+            </FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Théorie */}
-          <CollapsibleSection title="Qu'est-ce qu'un condensateur ?" icon={BookOpen}>
-            <p className="mb-2">
-              Un <strong>condensateur</strong> stocke de l'énergie sous forme de champ électrique. Il est caractérisé par sa <strong>capacité C</strong> (farads, F).
-            </p>
-            <p className="mb-2">
-              Relation fondamentale : <span className="font-mono">Q = C·U</span>
-              <br />(la charge stockée est proportionnelle à la tension).
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              Dans un circuit RC, il ne peut pas se charger/décharger instantanément à cause de R.
-            </p>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie">
+          <div className="space-y-3">
+            <CollapsibleSection title="Qu'est-ce qu'un condensateur ?" icon={BookOpen}>
+              <p className="mb-2">
+                Un <strong>condensateur</strong> stocke de l'énergie sous forme de champ électrique. Il est caractérisé par sa <strong>capacité C</strong> (farads, F).
+              </p>
+              <p className="mb-2">
+                Relation fondamentale : <span className="font-mono">Q = C·U</span>
+                <br />(la charge stockée est proportionnelle à la tension).
+              </p>
+              <p className="text-[11px] opacity-60">
+                Dans un circuit RC, il ne peut pas se charger/décharger instantanément à cause de R.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Pourquoi une exponentielle ?" icon={Lightbulb}>
-            <p className="mb-2">
-              L'équation différentielle <span className="font-mono">τ·U_C' + U_C = U₀</span> a une solution de la forme exponentielle.
-            </p>
-            <p>
-              Plus U_C se rapproche de U₀, plus la différence de potentiel (U₀ - U_C) diminue, donc plus le courant décroît → charge de plus en plus lente.
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Pourquoi une exponentielle ?" icon={Lightbulb}>
+              <p className="mb-2">
+                L'équation différentielle <span className="font-mono">τ·U_C' + U_C = U₀</span> a une solution de la forme exponentielle.
+              </p>
+              <p>
+                Plus U_C se rapproche de U₀, plus la différence de potentiel (U₀ - U_C) diminue, donc plus le courant décroît → charge de plus en plus lente.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Applications" icon={Zap}>
-            <ul className="list-disc list-inside space-y-1">
-              <li><strong>Filtre passe-bas</strong> (RC) : supprime les hautes fréquences</li>
-              <li><strong>Temporisateur</strong> : clignotants, déclenchement retardé</li>
-              <li><strong>Lissage</strong> : alimentations électroniques</li>
-              <li><strong>Flash photo</strong> : décharge rapide stockée</li>
-              <li><strong>Mémoires DRAM</strong> : stockage de bits par charge</li>
-            </ul>
-          </CollapsibleSection>
+            <CollapsibleSection title="Applications" icon={Zap}>
+              <ul className="list-disc list-inside space-y-1">
+                <li><strong>Filtre passe-bas</strong> (RC) : supprime les hautes fréquences</li>
+                <li><strong>Temporisateur</strong> : clignotants, déclenchement retardé</li>
+                <li><strong>Lissage</strong> : alimentations électroniques</li>
+                <li><strong>Flash photo</strong> : décharge rapide stockée</li>
+                <li><strong>Mémoires DRAM</strong> : stockage de bits par charge</li>
+              </ul>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Scénarios" noDivider>
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Scénarios</div>
             {PRESETS.map((p) => (
               <GuidedExample
                 key={p.key}
@@ -367,8 +377,8 @@ export default function RCCircuitPage() {
               />
             ))}
           </div>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main ref={canvasRef} className="flex-1 relative overflow-hidden">
         <RCCircuitCanvas

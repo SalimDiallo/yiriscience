@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
@@ -385,20 +386,10 @@ export default function IntegralsPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      {/* Sidebar */}
-      <aside className="w-80 border-r border-zinc-200 bg-white flex flex-col z-20 shadow-xl overflow-hidden">
-        <div className="px-6 py-8 border-b border-zinc-100 bg-zinc-50/50">
-          <h1 className="text-lg font-bold text-zinc-900 tracking-tight uppercase italic mb-2">
-            Intégrales
-          </h1>
-          <p className="text-[10px] text-zinc-500 leading-relaxed">
-            Sommes de Riemann et aire sous la courbe
-          </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
-          {/* Section pédagogique */}
-          <CollapsibleSection title="Qu'est-ce qu'une intégrale ?" icon="📊" defaultOpen={true}>
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="Intégrales" storageKey="integrals" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Comprendre">
+          <CollapsibleSection title="Qu'est-ce qu'une intégrale ?" defaultOpen={true}>
             <p className="mb-3">
               L'<span className="font-bold">intégrale définie ∫ₐᵇ f(x)dx</span> représente l'
               <span className="font-bold">aire algébrique</span> entre la courbe et l'axe des x.
@@ -411,265 +402,137 @@ export default function IntegralsPage() {
               tend vers 0.
             </p>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          {/* Choix de fonction */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">Fonction</h3>
-            <div className="space-y-2">
-              {functions.map((f, idx) => (
-                <div key={idx} className="relative group">
-                  <button
-                    onClick={() => setSelectedFunction(idx)}
-                    className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${
-                      selectedFunction === idx
-                        ? 'bg-blue-50 border-blue-300 text-blue-900'
-                        : 'bg-white border-zinc-200 text-zinc-600 hover:border-blue-200'
-                    }`}
-                  >
-                    <div className="font-mono text-[10px] font-bold">{f.formula}</div>
-                  </button>
-                  {f.custom && (
-                    <button
-                      onClick={() => removeCustomFunction(idx)}
-                      className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center bg-red-100 text-red-600 rounded opacity-0 group-hover:opacity-100 transition-opacity text-xs font-bold hover:bg-red-200"
-                      title="Supprimer"
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Add custom function */}
-            <div className="pt-3 border-t border-zinc-200 space-y-2">
-              <h4 className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">
-                Fonction personnalisée
-              </h4>
-              <div className="space-y-2">
-                <input
-                  type="text"
-                  value={customExpression}
-                  onChange={(e) => setCustomExpression(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      addCustomFunction();
-                    }
-                  }}
-                  placeholder="Ex: x^3 - 2*x"
-                  className="w-full px-3 py-2 text-xs border border-zinc-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
-                />
-                {customError && (
-                  <p className="text-[9px] text-red-600">{customError}</p>
-                )}
+        <ExperimentSidebar.Section title="Fonction">
+          <div className="space-y-1">
+            {functions.map((f, idx) => (
+              <div key={idx} className="relative group">
                 <button
-                  onClick={addCustomFunction}
-                  className="w-full px-3 py-2 bg-green-50 border-2 border-green-300 text-green-700 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-green-100 transition-all"
-                >
-                  + Ajouter
-                </button>
-                <div className="p-2 bg-blue-50 rounded text-[9px] text-blue-700 leading-relaxed">
-                  <p className="font-bold mb-1">Syntaxe:</p>
-                  <p>• x^2, x**2 ou x² (puissance)</p>
-                  <p>• sin(x), cos(x), tan(x)</p>
-                  <p>• exp(x), ln(x), sqrt(x)</p>
-                  <p>• pi, e (constantes)</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Bornes d'intégration */}
-          <section className="space-y-3 p-4 bg-zinc-50 rounded-lg border border-zinc-200">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Bornes d'intégration
-            </h3>
-
-            <div>
-              <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 block mb-2">
-                Borne inférieure (a)
-              </label>
-              <input
-                type="range"
-                min="-5"
-                max="0"
-                step="0.5"
-                value={a}
-                onChange={(e) => setA(parseFloat(e.target.value))}
-                className="w-full"
-              />
-              <div className="text-xs font-mono text-zinc-600 mt-1">a = {a.toFixed(1)}</div>
-            </div>
-
-            <div>
-              <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 block mb-2">
-                Borne supérieure (b)
-              </label>
-              <input
-                type="range"
-                min="0"
-                max="5"
-                step="0.5"
-                value={b}
-                onChange={(e) => setB(parseFloat(e.target.value))}
-                className="w-full"
-              />
-              <div className="text-xs font-mono text-zinc-600 mt-1">b = {b.toFixed(1)}</div>
-            </div>
-          </section>
-
-          {/* Méthode */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Méthode d'approximation
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: 'left', name: 'Gauche' },
-                { id: 'right', name: 'Droite' },
-                { id: 'midpoint', name: 'Milieu' },
-                { id: 'trapezoid', name: 'Trapèzes' },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => setMethod(m.id as Method)}
-                  className={`px-3 py-2 text-xs rounded-lg border transition-all ${
-                    method === m.id
-                      ? 'bg-green-50 border-green-300 text-green-900 font-bold'
-                      : 'bg-white border-zinc-200 text-zinc-600 hover:border-green-200'
+                  onClick={() => setSelectedFunction(idx)}
+                  className={`w-full text-left px-2 py-1.5 text-xs border transition-colors ${
+                    selectedFunction === idx
+                      ? 'border-[var(--color-primary)] bg-[rgba(30,58,95,0.06)]'
+                      : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
                   }`}
                 >
-                  {m.name}
+                  <div className="font-mono" style={{ fontWeight: 700 }}>{f.formula}</div>
                 </button>
-              ))}
-            </div>
-          </section>
+                {f.custom && (
+                  <button
+                    onClick={() => removeCustomFunction(idx)}
+                    className="absolute top-0.5 right-0.5 w-5 h-5 flex items-center justify-center text-red-700 opacity-0 group-hover:opacity-100 transition-opacity text-xs hover:bg-red-50"
+                    title="Supprimer"
+                  >×</button>
+                )}
+              </div>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Nombre de rectangles */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-                Subdivisions
-              </h3>
-              <span className="text-sm font-mono text-zinc-900 font-bold">n = {n}</span>
-            </div>
+        <ExperimentSidebar.Section title="Fonction personnalisée">
+          <div className="space-y-2">
             <input
-              type="range"
-              min="1"
-              max="50"
-              step="1"
-              value={n}
-              onChange={(e) => setN(parseInt(e.target.value))}
-              className="w-full"
-              disabled={isAnimating}
+              type="text" value={customExpression}
+              onChange={(e) => setCustomExpression(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') addCustomFunction(); }}
+              placeholder="Ex: x^3 - 2*x"
+              className="w-full px-2 py-1 text-xs bg-transparent border border-[rgba(30,58,95,0.25)] focus:border-[var(--color-primary)] focus:outline-none font-mono"
             />
+            {customError && <p className="text-[11px] text-red-700">{customError}</p>}
             <button
-              onClick={animateConvergence}
-              className={`w-full px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
-                isAnimating
-                  ? 'bg-red-50 border-2 border-red-300 text-red-700'
-                  : 'bg-green-50 border-2 border-green-300 text-green-700 hover:bg-green-100'
-              }`}
-            >
-              {isAnimating ? '⏸ Arrêter' : '▶ Animer convergence'}
-            </button>
-            <p className="text-[9px] text-zinc-400 italic">
-              Voir comment l'approximation s'améliore quand n augmente
-            </p>
-          </section>
-
-          {/* Résultats */}
-          <section className="space-y-3 p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-blue-700">Résultats</h3>
-
-            <div className="space-y-2">
-              <div>
-                <div className="text-[9px] font-bold text-blue-400 uppercase mb-1">
-                  Somme de Riemann (approximation)
-                </div>
-                <div className="font-mono text-lg text-blue-900 font-bold">
-                  {riemannSum.toFixed(4)}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-[9px] font-bold text-blue-400 uppercase mb-1">Intégrale exacte</div>
-                <div className="font-mono text-sm text-blue-700">{exactIntegral.toFixed(4)}</div>
-              </div>
-
-              <div>
-                <div className="text-[9px] font-bold text-blue-400 uppercase mb-1">Erreur</div>
-                <div className="font-mono text-sm text-red-600">
-                  {error.toFixed(4)} ({errorPercent.toFixed(2)}%)
-                </div>
-              </div>
+              onClick={addCustomFunction}
+              className="w-full py-1.5 text-xs border border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90 transition-colors"
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >+ Ajouter</button>
+            <div className="px-2 py-1.5 border-l-2 border-[var(--color-primary)] text-[11px]">
+              <div style={{ fontWeight: 700 }}>Syntaxe</div>
+              <div className="opacity-70">x^2, sin(x), exp(x), sqrt(x), ln(x), pi, e…</div>
             </div>
+          </div>
+        </ExperimentSidebar.Section>
 
-            <FormulaBox variant="default">
-              ∫_{a.toFixed(1)}^{b.toFixed(1)} f(x)dx ≈ {riemannSum.toFixed(3)}
-            </FormulaBox>
-          </section>
+        <ExperimentSidebar.Section title="Bornes d'intégration">
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs flex justify-between mb-1">a (inf.) <span className="font-mono">{a.toFixed(1)}</span></label>
+              <input type="range" min="-5" max="0" step="0.5" value={a}
+                onChange={(e) => setA(parseFloat(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" />
+            </div>
+            <div>
+              <label className="text-xs flex justify-between mb-1">b (sup.) <span className="font-mono">{b.toFixed(1)}</span></label>
+              <input type="range" min="0" max="5" step="0.5" value={b}
+                onChange={(e) => setB(parseFloat(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" />
+            </div>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Exemples guidés */}
-          <section className="space-y-2 pt-4 border-t border-zinc-100">
-            <h4 className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">
-              Exemples guidés
-            </h4>
+        <ExperimentSidebar.Section title="Méthode">
+          <div className="grid grid-cols-2 gap-1">
+            {[
+              { id: 'left', name: 'Gauche' },
+              { id: 'right', name: 'Droite' },
+              { id: 'midpoint', name: 'Milieu' },
+              { id: 'trapezoid', name: 'Trapèzes' },
+            ].map((m) => (
+              <button
+                key={m.id}
+                onClick={() => setMethod(m.id as Method)}
+                className={`px-2 py-1.5 text-xs border transition-colors ${
+                  method === m.id
+                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+                    : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+                }`}
+                style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+              >
+                {m.name}
+              </button>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-            <GuidedExample
-              title="Aire positive"
-              description="Fonction toujours positive sur l'intervalle"
-              icon="📈"
-              onActivate={() => {
-                setSelectedFunction(1);
-                setA(0);
-                setB(3);
-                setN(10);
-                setMethod('left');
-              }}
-            />
+        <ExperimentSidebar.Section title="Subdivisions">
+          <label className="text-xs flex justify-between mb-1">n <span className="font-mono" style={{ fontWeight: 700 }}>{n}</span></label>
+          <input type="range" min="1" max="50" step="1" value={n}
+            onChange={(e) => setN(parseInt(e.target.value))}
+            className="w-full accent-[var(--color-primary)]" disabled={isAnimating} />
+          <button
+            onClick={animateConvergence}
+            className={`mt-2 w-full py-1.5 text-xs border transition-colors ${
+              isAnimating ? 'border-red-600 text-red-700 hover:bg-red-50' : 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90'
+            }`}
+            style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+          >
+            {isAnimating ? '⏸ Arrêter' : '▶ Animer convergence'}
+          </button>
+        </ExperimentSidebar.Section>
 
-            <GuidedExample
-              title="Convergence"
-              description="Augmenter n pour réduire l'erreur"
-              icon="🎯"
-              onActivate={() => {
-                setSelectedFunction(1);
-                setA(-2);
-                setB(2);
-                setN(30);
-                setMethod('midpoint');
-              }}
-            />
+        <ExperimentSidebar.Section title="Résultats">
+          <div className="space-y-1.5 text-xs font-mono">
+            <div className="flex justify-between"><span className="opacity-70">Riemann (approx.)</span><span className="text-base text-blue-700" style={{ fontWeight: 700 }}>{riemannSum.toFixed(4)}</span></div>
+            <div className="flex justify-between"><span className="opacity-70">Intégrale exacte</span><span style={{ fontWeight: 700 }}>{exactIntegral.toFixed(4)}</span></div>
+            <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]"><span className="opacity-70">Erreur</span><span className="text-red-700">{error.toFixed(4)} ({errorPercent.toFixed(2)}%)</span></div>
+          </div>
+          <div className="mt-2">
+            <FormulaBox variant="default">∫_{a.toFixed(1)}^{b.toFixed(1)} f(x)dx ≈ {riemannSum.toFixed(3)}</FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-            <GuidedExample
-              title="Aire négative"
-              description="Intégrale négative sous l'axe des x"
-              icon="📉"
-              onActivate={() => {
-                setSelectedFunction(2);
-                setA(-2);
-                setB(0);
-                setN(12);
-                setMethod('trapezoid');
-              }}
-            />
-
-            <GuidedExample
-              title="Oscillation"
-              description="Aire algébrique avec zones + et -"
-              icon="〰️"
-              onActivate={() => {
-                setSelectedFunction(3);
-                setA(0);
-                setB(Math.PI);
-                setN(16);
-                setMethod('midpoint');
-              }}
-            />
-          </section>
-        </div>
-      </aside>
+        <ExperimentSidebar.Section title="Exemples" noDivider>
+          <div className="space-y-2">
+            <GuidedExample title="Aire positive" description="Fonction toujours positive"
+              onActivate={() => { setSelectedFunction(1); setA(0); setB(3); setN(10); setMethod('left'); }} />
+            <GuidedExample title="Convergence" description="Augmenter n réduit l'erreur"
+              onActivate={() => { setSelectedFunction(1); setA(-2); setB(2); setN(30); setMethod('midpoint'); }} />
+            <GuidedExample title="Aire négative" description="Intégrale sous l'axe x"
+              onActivate={() => { setSelectedFunction(2); setA(-2); setB(0); setN(12); setMethod('trapezoid'); }} />
+            <GuidedExample title="Oscillation" description="Zones + et − (algébrique)"
+              onActivate={() => { setSelectedFunction(3); setA(0); setB(Math.PI); setN(16); setMethod('midpoint'); }} />
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main

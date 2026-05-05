@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
@@ -290,58 +291,59 @@ export default function ProjectilePage() {
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
       {/* ============ SIDEBAR ============ */}
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+      <ExperimentSidebar
+        title="Tir Balistique"
+        storageKey="projectile"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Mécanique · MEC·02
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Tir Balistique</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Trajectoire, portée, hauteur max — et l'effet de l'air.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          {/* Feedback contextuel */}
-          <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-blue-100 bg-blue-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-blue-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Contrôles */}
+        <ExperimentSidebar.Section title="Contrôles">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => (isPlaying ? setIsPlaying(false) : launch())}
                 disabled={landed && !isPlaying}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors text-[11px] font-bold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--color-primary)] text-white hover:opacity-90 transition-opacity text-[11px] font-bold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {isPlaying ? <Pause size={14} /> : <Play size={14} />}
                 {isPlaying ? 'Pause' : 'Lancer'}
               </button>
               <button
                 onClick={reset}
-                className="px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-zinc-600"
+                className="px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
                 title="Réinitialiser"
               >
                 <RotateCcw size={14} />
               </button>
             </div>
-            <div className="text-[10px] font-mono text-zinc-400 text-center">
+            <div className="text-[10px] font-mono opacity-50 text-center">
               t = {t.toFixed(2)} s
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Paramètres */}
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Conditions initiales</div>
-
+        <ExperimentSidebar.Section title="Conditions initiales">
+          <div className="space-y-3">
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Vitesse v₀</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{v0.toFixed(1)} m/s</span>
+                <label className="text-[11px] opacity-70">Vitesse v₀</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{v0.toFixed(1)} m/s</span>
               </div>
               <input
                 type="range"
@@ -353,14 +355,14 @@ export default function ProjectilePage() {
                   setV0(parseFloat(e.target.value));
                   reset();
                 }}
-                className="w-full accent-zinc-900"
+                className="w-full accent-[var(--color-primary)]"
               />
             </div>
 
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Angle θ</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{angleDeg.toFixed(0)}°</span>
+                <label className="text-[11px] opacity-70">Angle θ</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{angleDeg.toFixed(0)}°</span>
               </div>
               <input
                 type="range"
@@ -372,14 +374,14 @@ export default function ProjectilePage() {
                   setAngleDeg(parseFloat(e.target.value));
                   reset();
                 }}
-                className="w-full accent-zinc-900"
+                className="w-full accent-[var(--color-primary)]"
               />
             </div>
 
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Masse m</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{mass.toFixed(2)} kg</span>
+                <label className="text-[11px] opacity-70">Masse m</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{mass.toFixed(2)} kg</span>
               </div>
               <input
                 type="range"
@@ -388,102 +390,104 @@ export default function ProjectilePage() {
                 step="0.1"
                 value={mass}
                 onChange={(e) => setMass(parseFloat(e.target.value))}
-                className="w-full accent-zinc-900"
+                className="w-full accent-[var(--color-primary)]"
               />
             </div>
+          </div>
+        </ExperimentSidebar.Section>
 
-            {/* Gravité */}
-            <div>
-              <div className="text-[10px] font-medium text-zinc-600 mb-1.5">Planète</div>
-              <div className="grid grid-cols-2 gap-1.5">
-                {(Object.keys(GRAVITIES) as (keyof typeof GRAVITIES)[]).map((k) => (
-                  <button
-                    key={k}
-                    onClick={() => {
-                      setGravityKey(k);
-                      reset();
-                    }}
-                    className={`px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-all ${
-                      gravityKey === k
-                        ? 'bg-zinc-900 text-white border-zinc-900'
-                        : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
-                    }`}
-                  >
-                    <div>{GRAVITIES[k].name}</div>
-                    <div className="text-[8px] font-mono opacity-70 mt-0.5">{GRAVITIES[k].g} m/s²</div>
-                  </button>
-                ))}
-              </div>
-            </div>
+        <ExperimentSidebar.Section title="Planète">
+          <div className="grid grid-cols-2 gap-1.5">
+            {(Object.keys(GRAVITIES) as (keyof typeof GRAVITIES)[]).map((k) => (
+              <button
+                key={k}
+                onClick={() => {
+                  setGravityKey(k);
+                  reset();
+                }}
+                className={`px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider border transition-all ${
+                  gravityKey === k
+                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+                    : 'bg-transparent border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+                }`}
+              >
+                <div>{GRAVITIES[k].name}</div>
+                <div className="text-[8px] font-mono opacity-70 mt-0.5">{GRAVITIES[k].g} m/s²</div>
+              </button>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-            {/* Résistance de l'air */}
-            <div className="p-3 border border-zinc-200 rounded-lg bg-zinc-50/70 space-y-2">
-              <label className="flex items-center justify-between text-[11px] text-zinc-800 font-bold cursor-pointer">
-                <span className="flex items-center gap-2">
-                  <Wind size={12} /> Résistance de l'air
-                </span>
+        <ExperimentSidebar.Section title="Résistance de l'air">
+          <div className="p-3 border border-[rgba(30,58,95,0.18)] space-y-2">
+            <label className="flex items-center justify-between text-[11px] cursor-pointer" style={{ fontWeight: 700 }}>
+              <span className="flex items-center gap-2">
+                <Wind size={12} /> Activer
+              </span>
+              <input
+                type="checkbox"
+                checked={drag}
+                onChange={(e) => {
+                  setDrag(e.target.checked);
+                  reset();
+                }}
+                className="accent-[var(--color-primary)]"
+              />
+            </label>
+            {drag && (
+              <div>
+                <div className="flex justify-between items-center mb-1.5">
+                  <label className="text-[10px] opacity-70">Coefficient k</label>
+                  <span className="text-[10px] font-mono" style={{ fontWeight: 700 }}>{dragCoeff.toFixed(2)}</span>
+                </div>
                 <input
-                  type="checkbox"
-                  checked={drag}
+                  type="range"
+                  min="0.02"
+                  max="0.5"
+                  step="0.02"
+                  value={dragCoeff}
                   onChange={(e) => {
-                    setDrag(e.target.checked);
+                    setDragCoeff(parseFloat(e.target.value));
                     reset();
                   }}
-                  className="accent-zinc-900"
+                  className="w-full accent-[var(--color-primary)]"
                 />
-              </label>
-              {drag && (
-                <div>
-                  <div className="flex justify-between items-center mb-1.5">
-                    <label className="text-[10px] font-medium text-zinc-600">Coefficient k</label>
-                    <span className="text-[10px] font-mono font-bold text-zinc-900">{dragCoeff.toFixed(2)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0.02"
-                    max="0.5"
-                    step="0.02"
-                    value={dragCoeff}
-                    onChange={(e) => {
-                      setDragCoeff(parseFloat(e.target.value));
-                      reset();
-                    }}
-                    className="w-full accent-zinc-900"
-                  />
-                  <p className="text-[9px] text-zinc-500 mt-1">Force = -k·v (modèle linéaire simplifié)</p>
-                </div>
-              )}
-            </div>
+                <p className="text-[9px] opacity-60 mt-1">Force = -k·v (modèle linéaire simplifié)</p>
+              </div>
+            )}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Affichage */}
+        <ExperimentSidebar.Section title="Affichage">
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Affichage</div>
             {[
               { key: 'ideal', label: 'Trajectoire idéale', state: showIdeal, set: setShowIdeal },
               { key: 'forces', label: 'Vecteurs vitesse', state: showForces, set: setShowForces },
               { key: 'decomp', label: 'Composantes vₓ et v_y', state: showDecomp, set: setShowDecomp },
             ].map((opt) => (
-              <label key={opt.key} className="flex items-center justify-between text-[11px] text-zinc-700 cursor-pointer">
+              <label key={opt.key} className="flex items-center justify-between text-[11px] cursor-pointer">
                 <span>{opt.label}</span>
                 <input
                   type="checkbox"
                   checked={opt.state}
                   onChange={(e) => opt.set(e.target.checked)}
-                  className="accent-zinc-900"
+                  className="accent-[var(--color-primary)]"
                 />
               </label>
             ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Stats */}
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Mesures théoriques</div>
+        <ExperimentSidebar.Section title="Mesures théoriques">
+          <div className="space-y-2">
             <Stat label="Portée R" value={`${idealRange.toFixed(2)} m`} />
             <Stat label="Hauteur max h_max" value={`${idealMaxH.toFixed(2)} m`} />
             <Stat label="Durée de vol t_f" value={`${idealTflight.toFixed(2)} s`} />
-            <div className="h-px bg-zinc-200 my-1"></div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Temps réel</div>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Temps réel">
+          <div className="space-y-2">
             <Stat label="x(t)" value={`${pos.x.toFixed(2)} m`} />
             <Stat label="y(t)" value={`${pos.y.toFixed(2)} m`} />
             <Stat label="vₓ" value={`${vel.x.toFixed(2)} m/s`} />
@@ -491,74 +495,78 @@ export default function ProjectilePage() {
             <Stat label="|v|" value={`${currentSpeed.toFixed(2)} m/s`} />
             {landed && (
               <>
-                <div className="h-px bg-zinc-200 my-1"></div>
+                <div className="h-px bg-[rgba(30,58,95,0.18)] my-1"></div>
                 <Stat label="Portée obtenue" value={`${range.toFixed(2)} m`} highlight />
                 <Stat label="Temps de vol" value={`${flightTime.toFixed(2)} s`} />
                 <Stat label="Hauteur atteinte" value={`${maxH.toFixed(2)} m`} />
               </>
             )}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Formules */}
-          <FormulaBox title="Portée (sans air)" variant="subtle">
-            R = v₀²·sin(2θ) / g
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              v₀ = {v0.toFixed(1)} m/s, θ = {angleDeg.toFixed(0)}°, g = {g.toFixed(2)} m/s²<br />
-              <span className="font-mono">R = {idealRange.toFixed(3)} m</span>
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Portée (sans air)" variant="subtle">
+              R = v₀²·sin(2θ) / g
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                v₀ = {v0.toFixed(1)} m/s, θ = {angleDeg.toFixed(0)}°, g = {g.toFixed(2)} m/s²<br />
+                <span className="font-mono">R = {idealRange.toFixed(3)} m</span>
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title="Hauteur max" variant="subtle">
-            h_max = v₀²·sin²(θ) / (2g)
-          </FormulaBox>
+            <FormulaBox title="Hauteur max" variant="subtle">
+              h_max = v₀²·sin²(θ) / (2g)
+            </FormulaBox>
 
-          <FormulaBox title="Angle optimal" variant="highlight">
-            θ = 45° → portée maximale
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              Deux angles complémentaires (θ et 90°-θ) donnent la même portée !
-            </div>
-          </FormulaBox>
+            <FormulaBox title="Angle optimal" variant="highlight">
+              θ = 45° → portée maximale
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                Deux angles complémentaires (θ et 90°-θ) donnent la même portée !
+              </div>
+            </FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Théorie */}
-          <CollapsibleSection title="Principe du mouvement" icon={BookOpen}>
-            <p className="mb-2">
-              Sans air, un projectile subit uniquement la <strong>gravité</strong>.
-              La trajectoire est une <strong>parabole</strong>.
-            </p>
-            <p className="mb-2">
-              Décomposition en deux mouvements indépendants :
-            </p>
-            <ul className="list-disc list-inside space-y-1">
-              <li><strong>Horizontal</strong> : uniforme, v_x = v₀·cos(θ)</li>
-              <li><strong>Vertical</strong> : uniformément accéléré, v_y(t) = v₀·sin(θ) - g·t</li>
-            </ul>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie">
+          <div className="space-y-3">
+            <CollapsibleSection title="Principe du mouvement" icon={BookOpen}>
+              <p className="mb-2">
+                Sans air, un projectile subit uniquement la <strong>gravité</strong>.
+                La trajectoire est une <strong>parabole</strong>.
+              </p>
+              <p className="mb-2">
+                Décomposition en deux mouvements indépendants :
+              </p>
+              <ul className="list-disc list-inside space-y-1">
+                <li><strong>Horizontal</strong> : uniforme, v_x = v₀·cos(θ)</li>
+                <li><strong>Vertical</strong> : uniformément accéléré, v_y(t) = v₀·sin(θ) - g·t</li>
+              </ul>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Pourquoi 45° ?" icon={Lightbulb}>
-            <p className="mb-2">
-              La portée s'écrit R = (v₀²/g)·sin(2θ).
-              Comme sin atteint son maximum en 90°, on a <strong>2θ = 90°</strong>, donc <strong>θ = 45°</strong>.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              Cette règle ne tient plus avec la résistance de l'air : l'angle optimal devient plus faible (30-40° en pratique).
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Pourquoi 45° ?" icon={Lightbulb}>
+              <p className="mb-2">
+                La portée s'écrit R = (v₀²/g)·sin(2θ).
+                Comme sin atteint son maximum en 90°, on a <strong>2θ = 90°</strong>, donc <strong>θ = 45°</strong>.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                Cette règle ne tient plus avec la résistance de l'air : l'angle optimal devient plus faible (30-40° en pratique).
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Effet de l'air" icon={Wind}>
-            <p className="mb-2">
-              L'air exerce une force de frottement opposée à la vitesse.
-              La trajectoire devient <strong>asymétrique</strong> (descente plus raide que la montée).
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              Ici on modélise F = -k·v (frottement linéaire). Dans la réalité, F ∝ v² (frottement quadratique).
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Effet de l'air" icon={Wind}>
+              <p className="mb-2">
+                L'air exerce une force de frottement opposée à la vitesse.
+                La trajectoire devient <strong>asymétrique</strong> (descente plus raide que la montée).
+              </p>
+              <p className="text-[11px] opacity-60">
+                Ici on modélise F = -k·v (frottement linéaire). Dans la réalité, F ∝ v² (frottement quadratique).
+              </p>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Scénarios */}
+        <ExperimentSidebar.Section title="Scénarios" noDivider>
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">
-              Scénarios
-            </div>
             {PRESETS.map((p) => (
               <GuidedExample
                 key={p.key}
@@ -569,8 +577,8 @@ export default function ProjectilePage() {
               />
             ))}
           </div>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* ============ CANVAS ============ */}
       <main

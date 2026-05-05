@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
-import { BookOpen, TrendingUp, Sigma, Lightbulb, Calculator, Target } from 'lucide-react';
+import { BookOpen, Lightbulb, Sigma, Target } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 export default function NormalDistributionPage() {
   const [mean, setMean] = useState(0);
@@ -110,14 +111,9 @@ export default function NormalDistributionPage() {
 
   return (
     <div className="flex h-screen bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
-      {/* Sidebar */}
-      <aside className="w-80 flex flex-col z-20" style={{ borderRight: '1px solid var(--color-border)', backgroundColor: 'var(--color-muted)' }}>
-        <div className="px-6 py-8" style={{ borderBottom: '1px solid var(--color-border)' }}>
-          <h1 className="text-xl font-light tracking-tight uppercase italic mb-1" style={{ fontFamily: 'var(--font-fira-sans)' }}>Distribution Normale</h1>
-          <p className="text-[10px] uppercase tracking-widest font-bold" style={{ color: 'var(--color-primary)', opacity: 0.6 }}>Probabilités · Module N</p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="Distribution normale" storageKey="normal-distribution" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Comprendre">
           <CollapsibleSection title="Qu'est-ce que c'est ?" icon={BookOpen} defaultOpen={true}>
             <p className="mb-3 text-sm leading-relaxed">
               La <strong>distribution normale</strong> (ou loi de Gauss) est la distribution la plus importante en statistiques. Sa forme en <strong>cloche</strong> apparaît naturellement dans de nombreux phénomènes.
@@ -130,82 +126,64 @@ export default function NormalDistributionPage() {
               <strong>σ</strong> = écart-type (dispersion)
             </p>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Exemples Concrets</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { key: 'standard' as const, name: 'Standard', icon: '📐' },
-                { key: 'qi' as const, name: 'QI', icon: '🧠' },
-                { key: 'height' as const, name: 'Taille', icon: '📏' },
-                { key: 'grades' as const, name: 'Notes', icon: '🎓' }
-              ].map(({ key, name, icon }) => (
-                <button
-                  key={key}
-                  onClick={() => applyExample(key)}
-                  className="px-3 py-2 text-xs font-medium rounded transition-all hover:bg-gray-100"
-                  style={{
-                    border: '1px solid var(--color-border)',
-                    backgroundColor: selectedExample === key ? 'var(--color-primary)' : 'transparent',
-                    color: selectedExample === key ? 'white' : 'inherit'
-                  }}
-                >
-                  {icon} {name}
-                </button>
-              ))}
+        <ExperimentSidebar.Section title="Exemples concrets">
+          <div className="grid grid-cols-2 gap-1 mb-2">
+            {[
+              { key: 'standard' as const, name: 'Standard' },
+              { key: 'qi' as const, name: 'QI' },
+              { key: 'height' as const, name: 'Taille' },
+              { key: 'grades' as const, name: 'Notes' },
+            ].map(({ key, name }) => (
+              <button
+                key={key}
+                onClick={() => applyExample(key)}
+                className={`px-2 py-1.5 text-xs border transition-colors ${selectedExample === key ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+                style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="text-[11px] px-2 py-1.5 border-l-2 border-[var(--color-primary)]">
+            <div style={{ fontWeight: 700 }}>{examples[selectedExample].name}</div>
+            <div className="opacity-70">μ = {examples[selectedExample].mean}{examples[selectedExample].unit}, σ = {examples[selectedExample].stdDev}{examples[selectedExample].unit}</div>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs flex justify-between mb-1">Moyenne μ <span className="font-mono">{mean.toFixed(1)}</span></label>
+              <input type="range"
+                min={selectedExample === 'standard' ? -5 : (examples[selectedExample].mean - 30)}
+                max={selectedExample === 'standard' ? 5 : (examples[selectedExample].mean + 30)}
+                step={selectedExample === 'standard' ? 0.5 : 1}
+                value={mean}
+                onChange={(e) => setMean(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" />
             </div>
-            <div className="text-xs p-2 bg-gray-50 rounded">
-              <div className="font-bold mb-1">{examples[selectedExample].name}</div>
-              <div className="text-[10px]" style={{ opacity: 0.7 }}>
-                μ = {examples[selectedExample].mean}{examples[selectedExample].unit}<br />
-                σ = {examples[selectedExample].stdDev}{examples[selectedExample].unit}
-              </div>
+            <div>
+              <label className="text-xs flex justify-between mb-1">Écart-type σ <span className="font-mono">{stdDev.toFixed(1)}</span></label>
+              <input type="range" min="0.5"
+                max={selectedExample === 'standard' ? 3 : (examples[selectedExample].stdDev * 2)}
+                step="0.1" value={stdDev}
+                onChange={(e) => setStdDev(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" />
             </div>
-          </section>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Paramètres</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs font-medium flex justify-between mb-2">
-                  Moyenne μ <span style={{ color: 'var(--color-accent)', fontFamily: 'monospace' }}>{mean.toFixed(1)}</span>
-                </label>
-                <input
-                  type="range"
-                  min={selectedExample === 'standard' ? '-5' : (examples[selectedExample].mean - 30)}
-                  max={selectedExample === 'standard' ? '5' : (examples[selectedExample].mean + 30)}
-                  step={selectedExample === 'standard' ? '0.5' : '1'}
-                  value={mean}
-                  onChange={(e) => setMean(Number(e.target.value))}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium flex justify-between mb-2">
-                  Écart-type σ <span style={{ color: 'var(--color-accent)', fontFamily: 'monospace' }}>{stdDev.toFixed(1)}</span>
-                </label>
-                <input
-                  type="range"
-                  min="0.5"
-                  max={selectedExample === 'standard' ? '3' : (examples[selectedExample].stdDev * 2)}
-                  step="0.1"
-                  value={stdDev}
-                  onChange={(e) => setStdDev(Number(e.target.value))}
-                  className="w-full"
-                />
-              </div>
-            </div>
-          </section>
+        <ExperimentSidebar.Section title="Affichage">
+          <label className="flex items-center gap-2 cursor-pointer text-xs">
+            <input type="checkbox" checked={showAreas} onChange={(e) => setShowAreas(e.target.checked)} className="w-3.5 h-3.5 accent-[var(--color-primary)]" />
+            <span>Zones de probabilité</span>
+          </label>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Affichage</h3>
-            <label className="flex items-center space-x-2 cursor-pointer">
-              <input type="checkbox" checked={showAreas} onChange={(e) => setShowAreas(e.target.checked)} className="rounded" />
-              <span className="text-xs">Zones de probabilité</span>
-            </label>
-          </section>
-
-          <CollapsibleSection title="Règle 68-95-99.7" icon={Sigma} defaultOpen={true}>
+        <ExperimentSidebar.Section title="Règle 68-95-99.7">
+          <CollapsibleSection title="Zones clés" icon={Sigma} defaultOpen={true}>
             <p className="mb-3 text-sm leading-relaxed">
               Cette règle permet de retenir facilement les <strong>pourcentages clés</strong> de la loi normale.
             </p>
@@ -265,58 +243,28 @@ export default function NormalDistributionPage() {
               </button>
             </div>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Propriétés" icon={Calculator} defaultOpen={false}>
-            <div className="space-y-2 text-xs font-mono">
-              <div className="flex justify-between">
-                <span>Moyenne μ</span>
-                <span style={{ color: 'var(--color-accent)', fontWeight: 'bold' }}>{mean.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Écart-type σ</span>
-                <span style={{ color: 'var(--color-secondary)', fontWeight: 'bold' }}>{stdDev.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Variance σ²</span>
-                <span style={{ color: 'var(--color-secondary)', fontWeight: 'bold' }}>{(stdDev ** 2).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between pt-2 mt-2" style={{ borderTop: '1px solid var(--color-border)' }}>
-                <span>Hauteur pic</span>
-                <span style={{ color: 'var(--color-accent)', fontWeight: 'bold' }}>{normalPDF(mean, mean, stdDev).toFixed(3)}</span>
-              </div>
+        <ExperimentSidebar.Section title="Propriétés">
+          <div className="space-y-1 text-xs font-mono">
+            <div className="flex justify-between"><span className="opacity-70">Moyenne μ</span><span style={{ fontWeight: 700 }}>{mean.toFixed(2)}</span></div>
+            <div className="flex justify-between"><span className="opacity-70">Écart-type σ</span><span>{stdDev.toFixed(2)}</span></div>
+            <div className="flex justify-between"><span className="opacity-70">Variance σ²</span><span>{(stdDev ** 2).toFixed(2)}</span></div>
+            <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]"><span className="opacity-70">Hauteur pic</span><span style={{ fontWeight: 700 }}>{normalPDF(mean, mean, stdDev).toFixed(3)}</span></div>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Cas d'usage" noDivider>
+          <CollapsibleSection title="Domaines" icon={Target} defaultOpen={false}>
+            <div className="space-y-1.5 text-[11px]">
+              <div className="px-2 py-1 border-l-2 border-[rgba(30,58,95,0.4)]"><strong>Psychométrie</strong> — QI, tests, aptitudes</div>
+              <div className="px-2 py-1 border-l-2 border-[rgba(30,58,95,0.4)]"><strong>Biométrie</strong> — Taille, poids des populations</div>
+              <div className="px-2 py-1 border-l-2 border-[rgba(30,58,95,0.4)]"><strong>Statistiques</strong> — Erreurs, moyennes d'échantillons</div>
+              <div className="px-2 py-1 border-l-2 border-[rgba(30,58,95,0.4)]"><strong>Finance</strong> — Rendements, modèles de risque</div>
             </div>
           </CollapsibleSection>
-
-          <CollapsibleSection title="Cas d'usage" icon={Target} defaultOpen={false}>
-            <div className="space-y-3 text-xs">
-              <div className="p-2 bg-gray-50 rounded">
-                <div className="font-bold mb-1">🧠 Psychométrie</div>
-                <div className="text-[10px]" style={{ opacity: 0.7 }}>
-                  QI, tests de personnalité, aptitudes cognitives
-                </div>
-              </div>
-              <div className="p-2 bg-gray-50 rounded">
-                <div className="font-bold mb-1">📏 Biométrie</div>
-                <div className="text-[10px]" style={{ opacity: 0.7 }}>
-                  Taille, poids, tour de tête des populations
-                </div>
-              </div>
-              <div className="p-2 bg-gray-50 rounded">
-                <div className="font-bold mb-1">📊 Statistiques</div>
-                <div className="text-[10px]" style={{ opacity: 0.7 }}>
-                  Erreurs de mesure, moyennes d'échantillons
-                </div>
-              </div>
-              <div className="p-2 bg-gray-50 rounded">
-                <div className="font-bold mb-1">💰 Finance</div>
-                <div className="text-[10px]" style={{ opacity: 0.7 }}>
-                  Rendements d'actifs, modèles de risque
-                </div>
-              </div>
-            </div>
-          </CollapsibleSection>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main className="flex-1 relative overflow-hidden p-8" style={{ backgroundColor: 'var(--color-background)' }}>

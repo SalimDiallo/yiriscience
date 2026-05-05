@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
-import { BookOpen, Calculator, Play, RotateCcw, Pause } from 'lucide-react';
+import { BookOpen, Calculator, Pause, Play, RotateCcw } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 
 type Step = {
   a: number;
@@ -72,142 +73,86 @@ export default function GCDLCMPage() {
 
   return (
     <div className="flex h-full bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
-      {/* Sidebar */}
-      <aside className="w-80 flex flex-col z-20" style={{ borderRight: '1px solid var(--color-border)', backgroundColor: 'var(--color-muted)' }}>
-        <div className="px-6 py-8" style={{ borderBottom: '1px solid var(--color-border)' }}>
-          <h1 className="text-xl font-light tracking-tight uppercase italic mb-1" style={{ fontFamily: 'var(--font-fira-sans)' }}>PGCD & PPCM</h1>
-          <p className="text-[10px] uppercase tracking-widest font-bold" style={{ color: 'var(--color-primary)', opacity: 0.6 }}>Arithmétique · Module G</p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-8">
-          <CollapsibleSection title="Algorithme d'Euclide" icon={BookOpen} defaultOpen={true}>
-            <p className="mb-3">
-              L'algorithme d'Euclide permet de calculer le Plus Grand Commun Diviseur (PGCD) de deux nombres par divisions euclidiennes successives.
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="PGCD & PPCM" storageKey="gcd-lcm" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Algorithme d'Euclide">
+          <CollapsibleSection title="Principe" icon={BookOpen} defaultOpen={true}>
+            <p className="mb-2 text-xs">
+              L'algorithme d'Euclide calcule le PGCD par divisions euclidiennes successives.
             </p>
-            <FormulaBox variant="highlight" title="Principe">
-              PGCD(a, b) = PGCD(b, a mod b)
-            </FormulaBox>
-            <p className="text-[10px] mt-2" style={{ opacity: 0.7 }}>
-              On répète jusqu'à obtenir un reste nul.
-            </p>
+            <FormulaBox variant="highlight" title="Récurrence">PGCD(a, b) = PGCD(b, a mod b)</FormulaBox>
+            <p className="text-[11px] mt-2 opacity-70">On répète jusqu'à obtenir un reste nul.</p>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-4">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Nombres</h3>
-            <div className="space-y-6">
-              <div>
-                <label className="text-xs font-medium flex justify-between" style={{ color: 'var(--color-foreground)' }}>
-                  Nombre A <span style={{ color: 'var(--color-accent)' }}>{numberA}</span>
-                </label>
-                <input
-                  type="range"
-                  min="1"
-                  max="100"
-                  step="1"
-                  value={numberA}
-                  onChange={(e) => setNumberA(Number(e.target.value))}
-                  className="w-full"
-                  style={{ accentColor: 'var(--color-accent)' }}
-                  disabled={isAnimating}
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium flex justify-between" style={{ color: 'var(--color-foreground)' }}>
-                  Nombre B <span style={{ color: 'var(--color-accent)' }}>{numberB}</span>
-                </label>
-                <input
-                  type="range"
-                  min="1"
-                  max="100"
-                  step="1"
-                  value={numberB}
-                  onChange={(e) => setNumberB(Number(e.target.value))}
-                  className="w-full"
-                  style={{ accentColor: 'var(--color-accent)' }}
-                  disabled={isAnimating}
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium flex justify-between" style={{ color: 'var(--color-foreground)' }}>
-                  Vitesse <span style={{ color: 'var(--color-accent)' }}>{speed}ms</span>
-                </label>
-                <input
-                  type="range"
-                  min="500"
-                  max="2000"
-                  step="100"
-                  value={speed}
-                  onChange={(e) => setSpeed(Number(e.target.value))}
-                  className="w-full"
-                  style={{ accentColor: 'var(--color-accent)' }}
-                />
-              </div>
+        <ExperimentSidebar.Section title="Nombres">
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs flex justify-between mb-1">Nombre A <span className="font-mono">{numberA}</span></label>
+              <input type="range" min="1" max="100" step="1" value={numberA}
+                onChange={(e) => setNumberA(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" disabled={isAnimating} />
             </div>
-          </section>
+            <div>
+              <label className="text-xs flex justify-between mb-1">Nombre B <span className="font-mono">{numberB}</span></label>
+              <input type="range" min="1" max="100" step="1" value={numberB}
+                onChange={(e) => setNumberB(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" disabled={isAnimating} />
+            </div>
+            <div>
+              <label className="text-xs flex justify-between mb-1">Vitesse <span className="font-mono">{speed} ms</span></label>
+              <input type="range" min="500" max="2000" step="100" value={speed}
+                onChange={(e) => setSpeed(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" />
+            </div>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Actions</h3>
-            <div className="space-y-2">
-              <button
-                onClick={() => setIsAnimating(!isAnimating)}
-                disabled={currentStep >= steps.length - 1}
-                className="w-full py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
-                style={{
-                  backgroundColor: isAnimating ? 'var(--color-destructive)' : 'var(--color-accent)',
-                  color: 'var(--color-on-primary)',
-                  transition: 'all var(--transition-base) ease',
-                  opacity: currentStep >= steps.length - 1 ? 0.5 : 1
-                }}
-              >
-                {isAnimating ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Démarrer</>}
-              </button>
-              <button
-                onClick={runStep}
-                disabled={isAnimating || currentStep >= steps.length - 1}
-                className="w-full py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--color-secondary)',
-                  color: 'var(--color-on-primary)',
-                  transition: 'all var(--transition-base) ease',
-                  opacity: isAnimating || currentStep >= steps.length - 1 ? 0.5 : 1
-                }}
-              >
-                Étape suivante
-              </button>
-              <button
-                onClick={reset}
-                className="w-full py-2 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
-                style={{
-                  color: 'var(--color-primary)',
-                  transition: 'all var(--transition-base) ease'
-                }}
-              >
-                <RotateCcw size={14} /> Réinitialiser
-              </button>
-            </div>
-          </section>
+        <ExperimentSidebar.Section title="Actions">
+          <div className="space-y-1.5">
+            <button
+              onClick={() => setIsAnimating(!isAnimating)}
+              disabled={currentStep >= steps.length - 1}
+              className={`w-full py-2 text-xs flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-40 ${isAnimating ? 'border-red-600 text-red-700 hover:bg-red-50' : 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90'}`}
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >
+              {isAnimating ? <><Pause size={12} /> Pause</> : <><Play size={12} /> Démarrer</>}
+            </button>
+            <button
+              onClick={runStep}
+              disabled={isAnimating || currentStep >= steps.length - 1}
+              className="w-full py-1.5 text-xs border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors disabled:opacity-40"
+              style={{ fontFamily: 'var(--font-pencil)' }}
+            >
+              Étape suivante
+            </button>
+            <button
+              onClick={reset}
+              className="w-full py-1.5 text-xs border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors flex items-center justify-center gap-1.5"
+              style={{ fontFamily: 'var(--font-pencil)' }}
+            >
+              <RotateCcw size={12} /> Réinitialiser
+            </button>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Résultats" icon={Calculator} defaultOpen={true}>
-            <div className="space-y-2 text-xs font-mono">
-              <div className="flex justify-between">
-                <span>PGCD({numberA}, {numberB})</span>
-                <span style={{ color: 'var(--color-accent)', fontWeight: 'bold', fontSize: '16px' }}>{gcd}</span>
-              </div>
-              <div className="flex justify-between pt-2" style={{ borderTop: '1px solid var(--color-border)' }}>
-                <span>PPCM({numberA}, {numberB})</span>
-                <span style={{ color: 'var(--color-secondary)', fontWeight: 'bold' }}>{lcm}</span>
-              </div>
-              <div className="flex justify-between pt-2 text-[10px]" style={{ borderTop: '1px solid var(--color-border)', opacity: 0.7 }}>
-                <span>Étapes</span>
-                <span>{steps.length}</span>
-              </div>
+        <ExperimentSidebar.Section title="Résultats" noDivider>
+          <div className="space-y-1.5 text-xs font-mono">
+            <div className="flex justify-between items-baseline">
+              <span className="opacity-70">PGCD({numberA}, {numberB})</span>
+              <span className="text-base text-green-700" style={{ fontWeight: 700 }}>{gcd}</span>
             </div>
-            <FormulaBox variant="subtle" title="Relation PGCD-PPCM">
-              a × b = PGCD(a,b) × PPCM(a,b)
-            </FormulaBox>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <div className="flex justify-between items-baseline pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]">
+              <span className="opacity-70">PPCM({numberA}, {numberB})</span>
+              <span style={{ fontWeight: 700 }}>{lcm}</span>
+            </div>
+            <div className="flex justify-between text-[11px] opacity-70"><span>Étapes</span><span>{steps.length}</span></div>
+          </div>
+          <div className="mt-2">
+            <FormulaBox variant="subtle" title="Relation PGCD-PPCM">a × b = PGCD(a,b) × PPCM(a,b)</FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main className="flex-1 relative overflow-auto p-8" style={{ backgroundColor: 'var(--color-background)' }}>

@@ -1,8 +1,10 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
+import { RotateCcw } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 type Matrix = number[][];
@@ -140,162 +142,216 @@ export default function MatricesPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      {/* Sidebar */}
-      <aside className="w-80 border-r border-zinc-200 bg-white flex flex-col z-20 shadow-xl overflow-hidden">
-        <div className="px-6 py-8 border-b border-zinc-100 bg-zinc-50/50">
-          <h1 className="text-lg font-bold text-zinc-900 tracking-tight uppercase italic mb-6">Produit Matriciel</h1>
-          <div className="grid grid-cols-2 gap-2 bg-zinc-100 p-1 rounded-lg border border-zinc-200">
-            <button onClick={() => setViewMode('2D')} className={`py-1.5 text-[9px] font-bold rounded uppercase tracking-wider transition-all ${viewMode === '2D' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-400'}`}>Plan 2D</button>
-            <button onClick={() => setViewMode('3D')} className={`py-1.5 text-[9px] font-bold rounded uppercase tracking-wider transition-all ${viewMode === '3D' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-400'}`}>Espace 3D</button>
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar
+        title="Produit matriciel"
+        storageKey="matrices"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        {/* Mode + dimension */}
+        <ExperimentSidebar.Section title="Espace">
+          <div className="flex border border-[rgba(30,58,95,0.25)]">
+            <button
+              onClick={() => setViewMode('2D')}
+              className={`flex-1 py-1.5 text-xs transition-colors ${viewMode === '2D' ? 'bg-[var(--color-primary)] text-white' : 'hover:bg-[rgba(30,58,95,0.06)]'}`}
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >
+              Plan 2D
+            </button>
+            <button
+              onClick={() => setViewMode('3D')}
+              className={`flex-1 py-1.5 text-xs transition-colors border-l border-[rgba(30,58,95,0.25)] ${viewMode === '3D' ? 'bg-[var(--color-primary)] text-white' : 'hover:bg-[rgba(30,58,95,0.06)]'}`}
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >
+              Espace 3D
+            </button>
           </div>
-        </div>
+          <div className="mt-2 flex border border-[rgba(30,58,95,0.25)]">
+            <button
+              onClick={() => setMatrixSize(2)}
+              className={`flex-1 py-1.5 text-xs transition-colors ${matrixSize === 2 ? 'bg-[var(--color-primary)] text-white' : 'hover:bg-[rgba(30,58,95,0.06)]'}`}
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >
+              2×2
+            </button>
+            <button
+              onClick={() => setMatrixSize(3)}
+              className={`flex-1 py-1.5 text-xs transition-colors border-l border-[rgba(30,58,95,0.25)] ${matrixSize === 3 ? 'bg-[var(--color-primary)] text-white' : 'hover:bg-[rgba(30,58,95,0.06)]'}`}
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >
+              3×3
+            </button>
+          </div>
+        </ExperimentSidebar.Section>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-10 custom-scrollbar">
-          {/* Matrices A & B */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">Matrice A</h3>
-              </div>
-              <button onClick={() => setVisibleLayers(p => ({...p, A: !p.A}))} className={`text-[8px] font-bold uppercase ${visibleLayers.A ? 'text-blue-500' : 'text-zinc-300'}`}>{visibleLayers.A ? 'Visible' : 'Masqué'}</button>
+        {/* Matrice A */}
+        <ExperimentSidebar.Section>
+          <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2 h-2 bg-blue-500" />
+              <span className="text-sm" style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>Matrice A</span>
             </div>
-            <div className="grid gap-1 bg-zinc-50 p-3 rounded-xl border border-zinc-200" style={{ gridTemplateColumns: `repeat(${matrixSize}, 1fr)` }}>
-              {matrixA.slice(0, matrixSize).map((row, i) => row.slice(0, matrixSize).map((val, j) => (
-                <input
-                  key={`a-${i}-${j}`} type="number" step="0.1" value={val}
-                  className={`w-full h-8 text-center bg-white border rounded-md outline-none font-mono text-[10px] transition-all ${activeCell?.r === i ? 'border-blue-500 ring-1 ring-blue-500/20' : 'border-zinc-200'}`}
-                  onChange={(e) => {
-                    const newM = matrixA.map(r => [...r]);
-                    newM[i][j] = parseFloat(e.target.value) || 0;
-                    setMatrixA(newM);
-                  }}
-                />
-              )))}
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-fuchsia-500"></div>
-                <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">Matrice B</h3>
-              </div>
-              <button onClick={() => setVisibleLayers(p => ({...p, B: !p.B}))} className={`text-[8px] font-bold uppercase ${visibleLayers.B ? 'text-fuchsia-500' : 'text-zinc-300'}`}>{visibleLayers.B ? 'Visible' : 'Masqué'}</button>
-            </div>
-            <div className="grid gap-1 bg-zinc-50 p-3 rounded-xl border border-zinc-200" style={{ gridTemplateColumns: `repeat(${matrixSize}, 1fr)` }}>
-              {matrixB.slice(0, matrixSize).map((row, i) => row.slice(0, matrixSize).map((val, j) => (
-                <input
-                  key={`b-${i}-${j}`} type="number" step="0.1" value={val}
-                  className={`w-full h-8 text-center bg-white border rounded-md outline-none font-mono text-[10px] transition-all ${activeCell?.c === j ? 'border-fuchsia-500 ring-1 ring-fuchsia-500/20' : 'border-zinc-200'}`}
-                  onChange={(e) => {
-                    const newM = matrixB.map(r => [...r]);
-                    newM[i][j] = parseFloat(e.target.value) || 0;
-                    setMatrixB(newM);
-                  }}
-                />
-              )))}
-            </div>
-          </section>
-
-          {/* Section Pédagogique */}
-          <section className="space-y-4 pt-6 border-t border-zinc-100">
-            <CollapsibleSection title="Le produit matriciel" icon="🎓" defaultOpen={false}>
-              <p className="mb-3">
-                Le produit matriciel <span className="font-bold">C = A × B</span> se calcule en multipliant
-                <span className="font-bold"> chaque ligne de A</span> par <span className="font-bold">chaque colonne de B</span>.
-              </p>
-
-              <FormulaBox variant="highlight" title="Formule générale">
-                C[i,j] = Σ A[i,k] × B[k,j]
-              </FormulaBox>
-
-              <p className="mt-3">
-                Chaque élément C[i,j] est le produit scalaire de la <span className="font-bold">ligne i de A</span> et
-                la <span className="font-bold">colonne j de B</span>.
-              </p>
-
-              <div className="mt-3 p-2 bg-amber-50 border border-amber-200 rounded">
-                <p className="text-[10px] font-bold text-amber-900">
-                  ⚠️ Non-commutativité : A × B ≠ B × A
-                </p>
-              </div>
-            </CollapsibleSection>
-
-            <div className="space-y-2">
-              <h4 className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Exemples guidés</h4>
-
-              <GuidedExample
-                title="Rotation 90°"
-                description="Rotation anti-horaire de 90° dans le plan"
-                icon="🔄"
-                onActivate={() => {
-                  setMatrixA([[0, -1, 0], [1, 0, 0], [0, 0, 1]]);
-                  setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
-                  setMatrixSize(2);
+            <button
+              onClick={() => setVisibleLayers(p => ({ ...p, A: !p.A }))}
+              className={`text-[10px] uppercase ${visibleLayers.A ? 'text-blue-600' : 'opacity-40'}`}
+            >
+              {visibleLayers.A ? 'Visible' : 'Masqué'}
+            </button>
+          </div>
+          <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${matrixSize}, 1fr)` }}>
+            {matrixA.slice(0, matrixSize).map((row, i) => row.slice(0, matrixSize).map((val, j) => (
+              <input
+                key={`a-${i}-${j}`}
+                type="number"
+                step="0.1"
+                value={val}
+                className={`h-8 px-1 text-center bg-transparent border outline-none font-mono text-[11px] transition-colors ${activeCell?.r === i ? 'border-blue-500' : 'border-[rgba(30,58,95,0.25)]'} focus:border-[var(--color-primary)]`}
+                onChange={(e) => {
+                  const newM = matrixA.map(r => [...r]);
+                  newM[i][j] = parseFloat(e.target.value) || 0;
+                  setMatrixA(newM);
                 }}
               />
+            )))}
+          </div>
+        </ExperimentSidebar.Section>
 
-              <GuidedExample
-                title="Mise à l'échelle"
-                description="Agrandissement 2× horizontal, 1.5× vertical"
-                icon="📏"
-                onActivate={() => {
-                  setMatrixA([[2, 0, 0], [0, 1.5, 0], [0, 0, 1]]);
-                  setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
-                  setMatrixSize(2);
-                }}
-              />
-
-              <GuidedExample
-                title="Réflexion horizontale"
-                description="Miroir selon l'axe vertical"
-                icon="🪞"
-                onActivate={() => {
-                  setMatrixA([[-1, 0, 0], [0, 1, 0], [0, 0, 1]]);
-                  setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
-                  setMatrixSize(2);
-                }}
-              />
-
-              <GuidedExample
-                title="Transformation composée"
-                description="Rotation puis mise à l'échelle (non-commutatif !)"
-                icon="✨"
-                onActivate={() => {
-                  setMatrixA([[0, -1, 0], [1, 0, 0], [0, 0, 1]]);
-                  setMatrixB([[2, 0, 0], [0, 1.5, 0], [0, 0, 1]]);
-                  setMatrixSize(2);
-                }}
-              />
+        {/* Matrice B */}
+        <ExperimentSidebar.Section>
+          <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2 h-2 bg-fuchsia-500" />
+              <span className="text-sm" style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>Matrice B</span>
             </div>
-          </section>
+            <button
+              onClick={() => setVisibleLayers(p => ({ ...p, B: !p.B }))}
+              className={`text-[10px] uppercase ${visibleLayers.B ? 'text-fuchsia-600' : 'opacity-40'}`}
+            >
+              {visibleLayers.B ? 'Visible' : 'Masqué'}
+            </button>
+          </div>
+          <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${matrixSize}, 1fr)` }}>
+            {matrixB.slice(0, matrixSize).map((row, i) => row.slice(0, matrixSize).map((val, j) => (
+              <input
+                key={`b-${i}-${j}`}
+                type="number"
+                step="0.1"
+                value={val}
+                className={`h-8 px-1 text-center bg-transparent border outline-none font-mono text-[11px] transition-colors ${activeCell?.c === j ? 'border-fuchsia-500' : 'border-[rgba(30,58,95,0.25)]'} focus:border-[var(--color-primary)]`}
+                onChange={(e) => {
+                  const newM = matrixB.map(r => [...r]);
+                  newM[i][j] = parseFloat(e.target.value) || 0;
+                  setMatrixB(newM);
+                }}
+              />
+            )))}
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Résultat C */}
-          <section className="space-y-4 pt-6 border-t border-zinc-100">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Résultat A × B</h3>
-            <div className="grid gap-2 bg-zinc-900 p-3 rounded-xl border border-zinc-800 shadow-2xl" style={{ gridTemplateColumns: `repeat(${matrixSize}, 1fr)` }}>
-              {matrixC.slice(0, matrixSize).map((row, i) => row.slice(0, matrixSize).map((val, j) => (
-                <button
-                  key={`c-${i}-${j}`}
-                  onClick={() => setActiveCell(activeCell?.r === i && activeCell?.c === j ? null : { r: i, c: j })}
-                  className={`h-10 flex items-center justify-center text-white font-mono text-[10px] rounded border transition-all ${activeCell?.r === i && activeCell?.c === j ? 'bg-zinc-700 border-zinc-400' : 'bg-zinc-800 border-zinc-700 hover:bg-zinc-750'}`}
-                >
-                  {val.toFixed(2)}
-                </button>
-              )))}
+        {/* Résultat C */}
+        <ExperimentSidebar.Section>
+          <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2 h-2 bg-zinc-900" />
+              <span className="text-sm" style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>C = A × B</span>
             </div>
-          </section>
-        </div>
+            <button
+              onClick={() => setVisibleLayers(p => ({ ...p, C: !p.C }))}
+              className={`text-[10px] uppercase ${visibleLayers.C ? '' : 'opacity-40'}`}
+            >
+              {visibleLayers.C ? 'Visible' : 'Masqué'}
+            </button>
+          </div>
+          <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${matrixSize}, 1fr)` }}>
+            {matrixC.slice(0, matrixSize).map((row, i) => row.slice(0, matrixSize).map((val, j) => (
+              <button
+                key={`c-${i}-${j}`}
+                onClick={() => setActiveCell(activeCell?.r === i && activeCell?.c === j ? null : { r: i, c: j })}
+                className={`h-9 flex items-center justify-center font-mono text-[11px] border transition-colors ${activeCell?.r === i && activeCell?.c === j ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+                style={{ fontWeight: 700 }}
+              >
+                {val.toFixed(2)}
+              </button>
+            )))}
+          </div>
+        </ExperimentSidebar.Section>
 
-        <div className="p-6 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between">
-           <div className="flex space-x-1">
-             <button onClick={() => setMatrixSize(2)} className={`w-8 h-6 flex items-center justify-center rounded text-[9px] font-bold border transition-all ${matrixSize === 2 ? 'bg-zinc-900 border-zinc-900 text-white' : 'bg-white border-zinc-200 text-zinc-400'}`}>2x2</button>
-             <button onClick={() => setMatrixSize(3)} className={`w-8 h-6 flex items-center justify-center rounded text-[9px] font-bold border transition-all ${matrixSize === 3 ? 'bg-zinc-900 border-zinc-900 text-white' : 'bg-white border-zinc-200 text-zinc-400'}`}>3x3</button>
-           </div>
-           <button onClick={() => { setMatrixA([[1,0,0],[0,1,0],[0,0,1]]); setMatrixB([[1,0,0],[0,1,0],[0,0,1]]); }} className="text-[8px] font-bold text-zinc-400 uppercase">Reset</button>
-        </div>
-      </aside>
+        {/* Théorie */}
+        <ExperimentSidebar.Section title="Comprendre">
+          <CollapsibleSection title="Le produit matriciel" defaultOpen={false}>
+            <p className="mb-3 text-xs">
+              Le produit <strong>C = A × B</strong> se calcule en multipliant chaque <strong>ligne de A</strong> par chaque <strong>colonne de B</strong>.
+            </p>
+            <FormulaBox variant="highlight" title="Formule générale">
+              C[i,j] = Σ A[i,k] × B[k,j]
+            </FormulaBox>
+            <p className="mt-3 text-xs">
+              C[i,j] est le produit scalaire de la <strong>ligne i de A</strong> et la <strong>colonne j de B</strong>.
+            </p>
+            <div className="mt-3 px-2 py-1.5 border-l-2 border-amber-500 text-[11px]">
+              ⚠ <strong>Non-commutativité</strong> : A × B ≠ B × A
+            </div>
+          </CollapsibleSection>
+        </ExperimentSidebar.Section>
+
+        {/* Exemples guidés */}
+        <ExperimentSidebar.Section title="Exemples">
+          <div className="space-y-2">
+            <GuidedExample
+              title="Rotation 90°"
+              description="Rotation anti-horaire dans le plan"
+              onActivate={() => {
+                setMatrixA([[0, -1, 0], [1, 0, 0], [0, 0, 1]]);
+                setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+                setMatrixSize(2);
+              }}
+            />
+            <GuidedExample
+              title="Mise à l'échelle"
+              description="2× horizontal, 1.5× vertical"
+              onActivate={() => {
+                setMatrixA([[2, 0, 0], [0, 1.5, 0], [0, 0, 1]]);
+                setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+                setMatrixSize(2);
+              }}
+            />
+            <GuidedExample
+              title="Réflexion horizontale"
+              description="Miroir selon l'axe vertical"
+              onActivate={() => {
+                setMatrixA([[-1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+                setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+                setMatrixSize(2);
+              }}
+            />
+            <GuidedExample
+              title="Transformation composée"
+              description="Rotation puis mise à l'échelle (non-commutatif)"
+              onActivate={() => {
+                setMatrixA([[0, -1, 0], [1, 0, 0], [0, 0, 1]]);
+                setMatrixB([[2, 0, 0], [0, 1.5, 0], [0, 0, 1]]);
+                setMatrixSize(2);
+              }}
+            />
+          </div>
+        </ExperimentSidebar.Section>
+
+        {/* Reset */}
+        <ExperimentSidebar.Section noDivider>
+          <button
+            onClick={() => {
+              setMatrixA([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+              setMatrixB([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+            }}
+            className="w-full py-1.5 text-xs border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors flex items-center justify-center gap-1.5"
+            style={{ fontFamily: 'var(--font-pencil)' }}
+          >
+            <RotateCcw size={12} /> Réinitialiser
+          </button>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main

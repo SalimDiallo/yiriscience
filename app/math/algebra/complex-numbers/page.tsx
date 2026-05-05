@@ -1,10 +1,11 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
+import { ArrowLeftRight, BookOpen, Plus, RotateCw } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Plus, RotateCw, ArrowLeftRight } from 'lucide-react';
 
 export default function ComplexNumbersPage() {
   // --- ÉTAT DU CANVAS ---
@@ -122,61 +123,56 @@ export default function ComplexNumbersPage() {
     <div className="flex h-full bg-white font-sans overflow-hidden select-none">
       <div className="flex flex-1 relative overflow-hidden">
         
-        {/* Sidebar UX améliorée */}
-        <aside className="w-80 border-r border-gray-200 bg-white flex flex-col z-20">
-          {/* Header */}
-          <div className="px-5 py-4 border-b border-gray-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-base font-semibold text-gray-900">Nombres complexes</h1>
-                <p className="text-xs text-gray-500 mt-0.5">Plan complexe interactif</p>
-              </div>
-              <button
-                onClick={() => {
-                  setZ1({ x: 0, y: 1, visible: true, color: '#2563eb' });
-                  setZ2({ x: 0, y: 1, visible: true, color: '#c026d3' });
-                  setViewState({ x: 0, y: 0, zoom: 150 });
-                }}
-                className="text-xl text-gray-700 hover:text-gray-900 hover:bg-gray-50 px-2 py-1 rounded transition-all"
-              >
-              {/* Bouton "Réinitialiser" ("Rejet") */}
-              <span>↺</span>
-              <span className="sr-only">Réinitialiser</span>
-         
-              </button>
-            </div>
-          </div>
-
-          {/* Toggle opération */}
-          <div className="px-5 py-3 border-b border-gray-200 bg-gray-50">
-            <div className="flex gap-2 bg-white rounded-lg p-1 shadow-sm border border-gray-200">
+        {/* Sidebar sobre, redimensionnable et masquable */}
+        <ExperimentSidebar
+          title="Nombres complexes"
+          storageKey="complex-numbers"
+          defaultWidth={340}
+          minWidth={280}
+          maxWidth={520}
+        >
+          {/* Opération */}
+          <ExperimentSidebar.Section title="Opération">
+            <div className="flex gap-0 border border-[rgba(30,58,95,0.25)]">
               <button
                 onClick={() => setOperation('addition')}
-                className={`flex-1 py-2 text-xs font-medium rounded-md transition-all ${
+                className={`flex-1 py-2 text-xs transition-colors ${
                   operation === 'addition'
-                    ? 'bg-gray-900 text-white shadow-sm'
-                    : 'text-gray-600 hover:bg-gray-50'
+                    ? 'bg-[var(--color-primary)] text-white'
+                    : 'bg-transparent text-[var(--color-foreground)] hover:bg-[rgba(30,58,95,0.06)]'
                 }`}
+                style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
               >
                 Addition
               </button>
               <button
                 onClick={() => setOperation('multiplication')}
-                className={`flex-1 py-2 text-xs font-medium rounded-md transition-all ${
+                className={`flex-1 py-2 text-xs transition-colors border-l border-[rgba(30,58,95,0.25)] ${
                   operation === 'multiplication'
-                    ? 'bg-gray-900 text-white shadow-sm'
-                    : 'text-gray-600 hover:bg-gray-50'
+                    ? 'bg-[var(--color-primary)] text-white'
+                    : 'bg-transparent text-[var(--color-foreground)] hover:bg-[rgba(30,58,95,0.06)]'
                 }`}
+                style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
               >
                 Multiplication
               </button>
             </div>
-          </div>
+            <button
+              onClick={() => {
+                setZ1({ x: 0, y: 1, visible: true, color: '#2563eb' });
+                setZ2({ x: 0, y: 1, visible: true, color: '#c026d3' });
+                setViewState({ x: 0, y: 0, zoom: 150 });
+              }}
+              className="mt-2 w-full py-1.5 text-xs border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors flex items-center justify-center gap-1.5"
+              style={{ fontFamily: 'var(--font-pencil)' }}
+            >
+              <RotateCw size={12} /> Réinitialiser
+            </button>
+          </ExperimentSidebar.Section>
 
-          <div className="flex-1 overflow-y-auto py-4 px-5 space-y-5">
-
-            {/* Section pédagogique */}
-            <CollapsibleSection title="Comprendre les nombres complexes" icon={BookOpen}>
+          {/* Théorie */}
+          <ExperimentSidebar.Section title="Comprendre">
+            <CollapsibleSection title="Les nombres complexes" icon={BookOpen}>
               <p className="mb-2">
                 Un <strong>nombre complexe</strong> s'écrit <span className="font-mono">z = x + yi</span> où :
               </p>
@@ -189,33 +185,33 @@ export default function ComplexNumbersPage() {
                 Dans le plan, un nombre complexe est un <strong>point</strong> ou un <strong>vecteur</strong> partant de l'origine.
               </p>
             </CollapsibleSection>
+          </ExperimentSidebar.Section>
 
-            {/* Formules de l'opération en cours */}
+          {/* Formules */}
+          <ExperimentSidebar.Section title="Formule">
             {operation === 'addition' && (
               <FormulaBox title="Addition">
                 z₁ + z₂ = (x₁ + x₂) + (y₁ + y₂)i
               </FormulaBox>
             )}
             {operation === 'multiplication' && (
-              <>
+              <div className="space-y-2">
                 <FormulaBox title="Multiplication">
                   z₁ × z₂ = (x₁x₂ - y₁y₂) + (x₁y₂ + x₂y₁)i
                 </FormulaBox>
                 <FormulaBox title="Forme d'Euler" variant="subtle">
                   e^(iθ) = cos(θ) + i·sin(θ)
-                  <div className="mt-1 text-[10px] text-zinc-500">
+                  <div className="mt-1 text-[10px] opacity-70">
                     Multiplier deux complexes additionne leurs arguments et multiplie leurs modules.
                   </div>
                 </FormulaBox>
-              </>
-            )}
-
-            {/* Exemples guidés */}
-            <div className="space-y-2">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-2">
-                Exemples guidés
               </div>
+            )}
+          </ExperimentSidebar.Section>
 
+          {/* Exemples guidés */}
+          <ExperimentSidebar.Section title="Exemples">
+            <div className="space-y-2">
               <GuidedExample
                 title="Addition de vecteurs"
                 description="Voir comment l'addition forme un parallélogramme"
@@ -226,7 +222,6 @@ export default function ComplexNumbersPage() {
                   setZ2({ x: 1, y: 2, visible: true, color: '#c026d3' });
                 }}
               />
-
               <GuidedExample
                 title="Rotation par multiplication"
                 description="Multiplier par i fait tourner de 90°"
@@ -237,7 +232,6 @@ export default function ComplexNumbersPage() {
                   setZ2({ x: 0, y: 1, visible: true, color: '#c026d3' });
                 }}
               />
-
               <GuidedExample
                 title="Homothétie"
                 description="Multiplier par un réel change la taille"
@@ -249,131 +243,127 @@ export default function ComplexNumbersPage() {
                 }}
               />
             </div>
+          </ExperimentSidebar.Section>
 
-            {/* Variables */}
+          {/* Variables */}
+          <ExperimentSidebar.Section title="Variables">
             <div className="space-y-3">
               {/* z₁ */}
-              <div className="group">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: z1.color }}></div>
-                  <span className="text-xs font-medium text-gray-700">z₁</span>
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="inline-block w-2 h-2" style={{ backgroundColor: z1.color }} />
+                  <span className="text-xs" style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>z₁</span>
                 </div>
-                <div className="flex items-center gap-1.5 font-mono text-sm bg-gray-50 p-2 rounded-lg border border-gray-200 group-hover:border-gray-300 transition-colors">
+                <div className="flex items-center gap-1.5 font-mono text-xs">
                   <input
                     type="number"
                     step="0.1"
                     value={z1.x}
-                    onChange={(e) => setZ1({...z1, x: parseFloat(e.target.value) || 0})}
-                    className="w-16 px-2 py-1.5 bg-white border border-gray-200 rounded text-center focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-xs transition-all"
+                    onChange={(e) => setZ1({ ...z1, x: parseFloat(e.target.value) || 0 })}
+                    className="w-16 px-2 py-1 bg-transparent border border-[rgba(30,58,95,0.25)] text-center focus:border-[var(--color-primary)] focus:outline-none"
                   />
-                  <span className="text-gray-400 text-xs">+</span>
+                  <span className="opacity-60">+</span>
                   <input
                     type="number"
                     step="0.1"
                     value={z1.y}
-                    onChange={(e) => setZ1({...z1, y: parseFloat(e.target.value) || 0})}
-                    className="w-16 px-2 py-1.5 bg-white border border-gray-200 rounded text-center focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-xs transition-all"
+                    onChange={(e) => setZ1({ ...z1, y: parseFloat(e.target.value) || 0 })}
+                    className="w-16 px-2 py-1 bg-transparent border border-[rgba(30,58,95,0.25)] text-center focus:border-[var(--color-primary)] focus:outline-none"
                   />
-                  <span className="text-gray-700 text-xs font-medium">i</span>
+                  <span>i</span>
                 </div>
               </div>
 
               {/* z₂ */}
-              <div className="group">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: z2.color }}></div>
-                  <span className="text-xs font-medium text-gray-700">z₂</span>
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="inline-block w-2 h-2" style={{ backgroundColor: z2.color }} />
+                  <span className="text-xs" style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>z₂</span>
                 </div>
-                <div className="flex items-center gap-1.5 font-mono text-sm bg-gray-50 p-2 rounded-lg border border-gray-200 group-hover:border-gray-300 transition-colors">
+                <div className="flex items-center gap-1.5 font-mono text-xs">
                   <input
                     type="number"
                     step="0.1"
                     value={z2.x}
-                    onChange={(e) => setZ2({...z2, x: parseFloat(e.target.value) || 0})}
-                    className="w-16 px-2 py-1.5 bg-white border border-gray-200 rounded text-center focus:border-fuchsia-500 focus:ring-1 focus:ring-fuchsia-500 outline-none text-xs transition-all"
+                    onChange={(e) => setZ2({ ...z2, x: parseFloat(e.target.value) || 0 })}
+                    className="w-16 px-2 py-1 bg-transparent border border-[rgba(30,58,95,0.25)] text-center focus:border-[var(--color-primary)] focus:outline-none"
                   />
-                  <span className="text-gray-400 text-xs">+</span>
+                  <span className="opacity-60">+</span>
                   <input
                     type="number"
                     step="0.1"
                     value={z2.y}
-                    onChange={(e) => setZ2({...z2, y: parseFloat(e.target.value) || 0})}
-                    className="w-16 px-2 py-1.5 bg-white border border-gray-200 rounded text-center focus:border-fuchsia-500 focus:ring-1 focus:ring-fuchsia-500 outline-none text-xs transition-all"
+                    onChange={(e) => setZ2({ ...z2, y: parseFloat(e.target.value) || 0 })}
+                    className="w-16 px-2 py-1 bg-transparent border border-[rgba(30,58,95,0.25)] text-center focus:border-[var(--color-primary)] focus:outline-none"
                   />
-                  <span className="text-gray-700 text-xs font-medium">i</span>
+                  <span>i</span>
                 </div>
               </div>
 
-              {/* z₃ - Résultat */}
-              <div className="pt-3 mt-1 border-t border-gray-200">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: z3.color }}></div>
-                  <span className="text-xs font-medium text-gray-700">
+              {/* z₃ */}
+              <div className="pt-2 border-t border-dashed border-[rgba(30,58,95,0.25)]">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="inline-block w-2 h-2" style={{ backgroundColor: z3.color }} />
+                  <span className="text-xs" style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>
                     z₃ = z₁ {operation === 'addition' ? '+' : '×'} z₂
                   </span>
                 </div>
-                <div className="bg-gray-900 text-white p-3 rounded-lg">
-                  <div className="font-mono text-base font-semibold">
-                    {z3.x.toFixed(2)} {z3.y >= 0 ? '+' : ''} {z3.y.toFixed(2)}i
-                  </div>
+                <div
+                  className="font-mono text-sm px-2 py-1.5 border border-[rgba(30,58,95,0.25)]"
+                  style={{ color: z3.color }}
+                >
+                  {z3.x.toFixed(2)} {z3.y >= 0 ? '+' : ''} {z3.y.toFixed(2)}i
                 </div>
               </div>
             </div>
+          </ExperimentSidebar.Section>
 
-            {/* Propriétés */}
-            <div className="space-y-3">
-              {/* Modules */}
-              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <div className="text-xs font-semibold text-gray-700 mb-2.5">Modules</div>
-                <div className="space-y-2 text-xs font-mono">
-                  <div className="flex items-center justify-between hover:bg-white px-2 py-1.5 rounded transition-colors">
-                    <span className="text-gray-600">|z₁|</span>
-                    <span className="text-gray-900 font-semibold">{norm1.toFixed(3)}</span>
-                  </div>
-                  <div className="flex items-center justify-between hover:bg-white px-2 py-1.5 rounded transition-colors">
-                    <span className="text-gray-600">|z₂|</span>
-                    <span className="text-gray-900 font-semibold">{norm2.toFixed(3)}</span>
-                  </div>
-                  <div className="flex items-center justify-between hover:bg-white px-2 py-1.5 rounded transition-colors">
-                    <span className="text-gray-600">|z₃|</span>
-                    <span className="text-gray-900 font-semibold">{norm3.toFixed(3)}</span>
-                  </div>
-                </div>
+          {/* Modules */}
+          <ExperimentSidebar.Section title="Modules">
+            <div className="space-y-1 font-mono text-xs">
+              <div className="flex items-center justify-between py-0.5">
+                <span className="opacity-70">|z₁|</span>
+                <span style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>{norm1.toFixed(3)}</span>
               </div>
-
-              {/* Arguments */}
-              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <div className="text-xs font-semibold text-gray-700 mb-2.5">Arguments</div>
-                <div className="space-y-2 text-xs font-mono">
-                  <div className="flex items-center justify-between hover:bg-white px-2 py-1.5 rounded transition-colors">
-                    <span className="text-gray-600">arg(z₁)</span>
-                    <span className="text-gray-900 font-semibold">{alpha.toFixed(1)}°</span>
-                  </div>
-                  <div className="flex items-center justify-between hover:bg-white px-2 py-1.5 rounded transition-colors">
-                    <span className="text-gray-600">arg(z₂)</span>
-                    <span className="text-gray-900 font-semibold">{beta.toFixed(1)}°</span>
-                  </div>
-                  <div className="flex items-center justify-between hover:bg-white px-2 py-1.5 rounded transition-colors">
-                    <span className="text-gray-600">arg(z₃)</span>
-                    <span className="text-gray-900 font-semibold">{gamma.toFixed(1)}°</span>
-                  </div>
-                </div>
+              <div className="flex items-center justify-between py-0.5">
+                <span className="opacity-70">|z₂|</span>
+                <span style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>{norm2.toFixed(3)}</span>
               </div>
-
-              {/* Théorème */}
-              {operation === 'multiplication' && (
-                <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                  <div className="text-xs font-semibold text-blue-900 mb-2">Propriétés</div>
-                  <div className="space-y-1 text-xs font-mono text-blue-800">
-                    <div className="bg-white/60 px-2 py-1.5 rounded">|z₁ × z₂| = |z₁| × |z₂|</div>
-                    <div className="bg-white/60 px-2 py-1.5 rounded">arg(z₁ × z₂) = arg(z₁) + arg(z₂)</div>
-                  </div>
-                </div>
-              )}
+              <div className="flex items-center justify-between py-0.5">
+                <span className="opacity-70">|z₃|</span>
+                <span style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>{norm3.toFixed(3)}</span>
+              </div>
             </div>
+          </ExperimentSidebar.Section>
 
-          </div>
-        </aside>
+          {/* Arguments */}
+          <ExperimentSidebar.Section title="Arguments">
+            <div className="space-y-1 font-mono text-xs">
+              <div className="flex items-center justify-between py-0.5">
+                <span className="opacity-70">arg(z₁)</span>
+                <span style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>{alpha.toFixed(1)}°</span>
+              </div>
+              <div className="flex items-center justify-between py-0.5">
+                <span className="opacity-70">arg(z₂)</span>
+                <span style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>{beta.toFixed(1)}°</span>
+              </div>
+              <div className="flex items-center justify-between py-0.5">
+                <span className="opacity-70">arg(z₃)</span>
+                <span style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}>{gamma.toFixed(1)}°</span>
+              </div>
+            </div>
+          </ExperimentSidebar.Section>
+
+          {/* Propriétés (mult.) */}
+          {operation === 'multiplication' && (
+            <ExperimentSidebar.Section title="Propriétés" noDivider>
+              <div className="space-y-1 font-mono text-xs">
+                <div className="px-2 py-1 border-l-2 border-[var(--color-primary)]">|z₁ × z₂| = |z₁| × |z₂|</div>
+                <div className="px-2 py-1 border-l-2 border-[var(--color-primary)]">arg(z₁ × z₂) = arg(z₁) + arg(z₂)</div>
+              </div>
+            </ExperimentSidebar.Section>
+          )}
+        </ExperimentSidebar>
 
         {/* Zone graphique - Fond cahier blanc */}
         <main

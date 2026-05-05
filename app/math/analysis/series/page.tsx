@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 type SeriesDef = {
   name: string;
@@ -351,196 +352,112 @@ export default function SeriesPage() {
 
   return (
     <div className="flex h-screen bg-zinc-50">
-      {/* Sidebar */}
-      <aside className="w-80 bg-white border-r border-zinc-200 overflow-y-auto">
-        <div className="p-6 space-y-6">
-          <header>
-            <h1 className="text-2xl font-bold text-zinc-900">Séries</h1>
-            <p className="text-sm text-zinc-500 mt-1">Convergence et sommes partielles</p>
-          </header>
-
-          {/* Series selector */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Série
-            </h3>
-            <div className="space-y-2">
-              {series.map((s, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSelectedSeries(i)}
-                  className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${
-                    selectedSeries === i
-                      ? 'bg-purple-50 border-purple-300 text-purple-900'
-                      : 'bg-white border-zinc-200 text-zinc-600 hover:border-purple-200'
-                  }`}
-                >
-                  <div className="font-mono text-sm">{s.formula}</div>
-                  <div className="text-xs text-zinc-500 mt-1">{s.description}</div>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* N slider */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-                Nombre de termes
-              </h3>
-              <span className="text-sm font-mono text-zinc-900 font-bold">n = {n}</span>
-            </div>
-            <input
-              type="range"
-              min="1"
-              max="50"
-              step="1"
-              value={n}
-              onChange={(e) => setN(parseInt(e.target.value))}
-              className="w-full"
-              disabled={isAnimating}
-            />
-            <button
-              onClick={animateConvergence}
-              className={`w-full px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
-                isAnimating
-                  ? 'bg-red-50 border-2 border-red-300 text-red-700'
-                  : 'bg-purple-50 border-2 border-purple-300 text-purple-700 hover:bg-purple-100'
-              }`}
-            >
-              {isAnimating ? '⏸ Arrêter' : '▶ Animer convergence'}
-            </button>
-            <p className="text-[9px] text-zinc-400 italic">
-              Voir comment la somme partielle converge
-            </p>
-          </section>
-
-          {/* Custom series */}
-          <section className="space-y-3 p-4 bg-zinc-50 rounded-lg border border-zinc-200">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Série personnalisée
-            </h3>
-            <div className="space-y-2">
-              <div>
-                <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
-                  Terme uₙ
-                </label>
-                <input
-                  type="text"
-                  value={customExpression}
-                  onChange={(e) => setCustomExpression(e.target.value)}
-                  placeholder="ex: 1/n"
-                  className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] text-zinc-500 font-bold mb-1 block">
-                  Limite S∞ (optionnel)
-                </label>
-                <input
-                  type="text"
-                  value={customLimit}
-                  onChange={(e) => setCustomLimit(e.target.value)}
-                  placeholder="auto"
-                  className="w-full px-3 py-2 text-sm border border-zinc-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="Séries" storageKey="series" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Série">
+          <div className="space-y-1">
+            {series.map((s, i) => (
               <button
-                onClick={addCustomSeries}
-                className="w-full px-3 py-2 bg-purple-600 text-white text-xs font-bold uppercase tracking-wider rounded hover:bg-purple-700 transition-colors"
+                key={i}
+                onClick={() => setSelectedSeries(i)}
+                className={`w-full text-left px-2 py-1.5 text-xs border transition-colors ${
+                  selectedSeries === i
+                    ? 'border-[var(--color-primary)] bg-[rgba(30,58,95,0.06)]'
+                    : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+                }`}
               >
-                Ajouter
+                <div className="font-mono" style={{ fontWeight: 700 }}>{s.formula}</div>
+                <div className="text-[11px] opacity-70 mt-0.5">{s.description}</div>
               </button>
-              {customError && (
-                <p className="text-xs text-red-600">{customError}</p>
-              )}
-              <p className="text-[9px] text-zinc-400 italic">
-                Syntaxe : 1/n, n^2, sin(n), exp(-n), (-1)^n/n etc.
-              </p>
-            </div>
-          </section>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Display options */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Affichage
-            </h3>
-            <div className="space-y-2">
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showTerms}
-                  onChange={(e) => setShowTerms(e.target.checked)}
-                  className="rounded"
-                />
-                <span className="text-sm text-zinc-700">Termes individuels</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showSum}
-                  onChange={(e) => setShowSum(e.target.checked)}
-                  className="rounded"
-                />
-                <span className="text-sm text-zinc-700">Somme partielle Sₙ</span>
-              </label>
-              {serie.convergent && (
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showLimit}
-                    onChange={(e) => setShowLimit(e.target.checked)}
-                    className="rounded"
-                  />
-                  <span className="text-sm text-zinc-700">Limite S∞</span>
-                </label>
-              )}
-            </div>
-          </section>
+        <ExperimentSidebar.Section title="Nombre de termes">
+          <label className="text-xs flex justify-between mb-1">n <span className="font-mono" style={{ fontWeight: 700 }}>{n}</span></label>
+          <input type="range" min="1" max="50" step="1" value={n}
+            onChange={(e) => setN(parseInt(e.target.value))}
+            className="w-full accent-[var(--color-primary)]" disabled={isAnimating} />
+          <button
+            onClick={animateConvergence}
+            className={`mt-2 w-full py-1.5 text-xs border transition-colors ${
+              isAnimating ? 'border-red-600 text-red-700 hover:bg-red-50' : 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90'
+            }`}
+            style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+          >
+            {isAnimating ? '⏸ Arrêter' : '▶ Animer convergence'}
+          </button>
+        </ExperimentSidebar.Section>
 
-          {/* Results */}
-          <section className="space-y-3 p-4 bg-purple-50 rounded-lg border border-purple-200">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-purple-700">
-              Résultats
-            </h3>
-            <div className="space-y-2">
-              <div>
-                <div className="text-[9px] font-bold text-purple-400 uppercase mb-1">
-                  Somme partielle S{n}
-                </div>
-                <div className="font-mono text-lg text-purple-900 font-bold">
-                  {currentSum.toFixed(4)}
-                </div>
-              </div>
-              {serie.convergent && serie.limit && (
-                <>
-                  <div>
-                    <div className="text-[9px] font-bold text-purple-400 uppercase mb-1">
-                      Limite S∞
-                    </div>
-                    <div className="font-mono text-sm text-purple-700">
-                      {serie.limit.toFixed(4)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[9px] font-bold text-purple-400 uppercase mb-1">
-                      Erreur
-                    </div>
-                    <div className="font-mono text-sm text-red-600">
-                      {Math.abs(currentSum - serie.limit).toFixed(4)}
-                    </div>
-                  </div>
-                </>
-              )}
+        <ExperimentSidebar.Section title="Série personnalisée">
+          <div className="space-y-2">
+            <div>
+              <label className="text-[11px] opacity-70 block mb-1">Terme uₙ</label>
+              <input
+                type="text" value={customExpression}
+                onChange={(e) => setCustomExpression(e.target.value)}
+                placeholder="ex: 1/n"
+                className="w-full px-2 py-1 text-xs bg-transparent border border-[rgba(30,58,95,0.25)] focus:border-[var(--color-primary)] focus:outline-none font-mono"
+              />
             </div>
-            <div className="mt-3 p-2 bg-white rounded border border-purple-300">
-              <div className="text-[10px] font-mono text-purple-800">
-                Sₙ = Σ(k=0 to n) uₖ{serie.convergent && ' → S∞'}
-              </div>
+            <div>
+              <label className="text-[11px] opacity-70 block mb-1">Limite S∞ (opt.)</label>
+              <input
+                type="text" value={customLimit}
+                onChange={(e) => setCustomLimit(e.target.value)}
+                placeholder="auto"
+                className="w-full px-2 py-1 text-xs bg-transparent border border-[rgba(30,58,95,0.25)] focus:border-[var(--color-primary)] focus:outline-none font-mono"
+              />
             </div>
-          </section>
-        </div>
-      </aside>
+            <button
+              onClick={addCustomSeries}
+              className="w-full py-1.5 text-xs border border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90 transition-colors"
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >
+              Ajouter
+            </button>
+            {customError && <p className="text-[11px] text-red-700">{customError}</p>}
+            <p className="text-[11px] opacity-60 italic">Syntaxe : 1/n, n^2, sin(n), (-1)^n/n…</p>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Affichage">
+          <div className="space-y-1.5 text-xs">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={showTerms} onChange={(e) => setShowTerms(e.target.checked)} className="w-3.5 h-3.5 accent-[var(--color-primary)]" />
+              <span>Termes individuels</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={showSum} onChange={(e) => setShowSum(e.target.checked)} className="w-3.5 h-3.5 accent-[var(--color-primary)]" />
+              <span>Somme partielle Sₙ</span>
+            </label>
+            {serie.convergent && (
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={showLimit} onChange={(e) => setShowLimit(e.target.checked)} className="w-3.5 h-3.5 accent-[var(--color-primary)]" />
+                <span>Limite S∞</span>
+              </label>
+            )}
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Résultats" noDivider>
+          <div className="space-y-1.5 text-xs font-mono">
+            <div className="flex justify-between">
+              <span className="opacity-70">Somme partielle S{n}</span>
+              <span className="text-base text-purple-700" style={{ fontWeight: 700 }}>{currentSum.toFixed(4)}</span>
+            </div>
+            {serie.convergent && serie.limit && (
+              <>
+                <div className="flex justify-between"><span className="opacity-70">Limite S∞</span><span style={{ fontWeight: 700 }}>{serie.limit.toFixed(4)}</span></div>
+                <div className="flex justify-between"><span className="opacity-70">Erreur</span><span className="text-red-700">{Math.abs(currentSum - serie.limit).toFixed(4)}</span></div>
+              </>
+            )}
+          </div>
+          <div className="mt-2 px-2 py-1.5 border-l-2 border-purple-600 text-[11px] font-mono">
+            Sₙ = Σ(k=0 → n) uₖ{serie.convergent && ' → S∞'}
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main

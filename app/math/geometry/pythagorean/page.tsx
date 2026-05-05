@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
-import { BookOpen, Square, Play } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
+import { useState } from 'react';
 
 export default function PythagoreanTheoremPage() {
   const [a, setA] = useState(3);
@@ -14,85 +15,48 @@ export default function PythagoreanTheoremPage() {
 
   return (
     <div className="flex h-full bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
-      {/* Sidebar */}
-      <aside className="w-80 flex flex-col z-20" style={{ borderRight: '1px solid var(--color-border)', backgroundColor: 'var(--color-muted)' }}>
-        <div className="px-6 py-8" style={{ borderBottom: '1px solid var(--color-border)' }}>
-          <h1 className="text-xl font-light tracking-tight uppercase italic mb-1" style={{ fontFamily: 'var(--font-fira-sans)' }}>Pythagore</h1>
-          <p className="text-[10px] uppercase tracking-widest font-bold" style={{ color: 'var(--color-primary)', opacity: 0.6 }}>Géométrie · Module P</p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-8">
-          <CollapsibleSection title="Le Théorème" icon={BookOpen} defaultOpen={true}>
-            <p className="mb-3">
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="Pythagore" storageKey="pythagorean" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Le théorème">
+          <CollapsibleSection title="Énoncé" icon={BookOpen} defaultOpen={true}>
+            <p className="mb-2 text-xs">
               Dans un triangle rectangle, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés.
             </p>
-            <FormulaBox variant="highlight" title="Théorème de Pythagore">
-              a² + b² = c²
-            </FormulaBox>
+            <FormulaBox variant="highlight" title="Théorème de Pythagore">a² + b² = c²</FormulaBox>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-4">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Paramètres</h3>
-            <div className="space-y-6">
-              <div>
-                <label className="text-xs font-medium flex justify-between" style={{ color: 'var(--color-foreground)' }}>
-                  Côté a <span style={{ color: 'var(--color-accent)' }}>{a}</span>
-                </label>
-                <input
-                  type="range"
-                  min="1"
-                  max="8"
-                  step="0.5"
-                  value={a}
-                  onChange={(e) => setA(Number(e.target.value))}
-                  className="w-full"
-                  style={{ accentColor: 'var(--color-accent)' }}
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium flex justify-between" style={{ color: 'var(--color-foreground)' }}>
-                  Côté b <span style={{ color: 'var(--color-accent)' }}>{b}</span>
-                </label>
-                <input
-                  type="range"
-                  min="1"
-                  max="8"
-                  step="0.5"
-                  value={b}
-                  onChange={(e) => setB(Number(e.target.value))}
-                  className="w-full"
-                  style={{ accentColor: 'var(--color-accent)' }}
-                />
-              </div>
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs flex justify-between mb-1">Côté a <span className="font-mono">{a}</span></label>
+              <input type="range" min="1" max="8" step="0.5" value={a}
+                onChange={(e) => setA(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" />
             </div>
-          </section>
+            <div>
+              <label className="text-xs flex justify-between mb-1">Côté b <span className="font-mono">{b}</span></label>
+              <input type="range" min="1" max="8" step="0.5" value={b}
+                onChange={(e) => setB(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]" />
+            </div>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Calculs" icon={Square} defaultOpen={true}>
-            <div className="space-y-2 text-xs font-mono">
-              <div className="flex justify-between">
-                <span>a²</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{(a * a).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>b²</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{(b * b).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between pt-2" style={{ borderTop: '1px solid var(--color-border)' }}>
-                <span>a² + b²</span>
-                <span style={{ color: 'var(--color-accent)' }}>{(a * a + b * b).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>c²</span>
-                <span style={{ color: 'var(--color-accent)' }}>{(c * c).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between pt-2" style={{ borderTop: '1px solid var(--color-border)' }}>
-                <span>c = √(a² + b²)</span>
-                <span style={{ color: 'var(--color-accent)', fontWeight: 'bold' }}>{c.toFixed(2)}</span>
-              </div>
+        <ExperimentSidebar.Section title="Calculs" noDivider>
+          <div className="space-y-1 text-xs font-mono">
+            <div className="flex justify-between"><span className="opacity-70">a²</span><span>{(a * a).toFixed(2)}</span></div>
+            <div className="flex justify-between"><span className="opacity-70">b²</span><span>{(b * b).toFixed(2)}</span></div>
+            <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]">
+              <span className="opacity-70">a² + b²</span><span style={{ fontWeight: 700 }}>{(a * a + b * b).toFixed(2)}</span>
             </div>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <div className="flex justify-between"><span className="opacity-70">c²</span><span style={{ fontWeight: 700 }}>{(c * c).toFixed(2)}</span></div>
+            <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]">
+              <span className="opacity-70">c = √(a² + b²)</span><span style={{ fontWeight: 700 }}>{c.toFixed(2)}</span>
+            </div>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main className="flex-1 relative overflow-hidden flex items-center justify-center" style={{ backgroundColor: 'var(--color-background)' }}>

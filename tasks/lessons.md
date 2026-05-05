@@ -756,3 +756,126 @@ L'utilisateur :
 
 **Principe général :**
 **Annotations canvas contextuelles > longues explications en sidebar** - L'info pédagogique doit apparaître là où l'attention est portée (sur le vecteur, l'arc, la cellule).
+
+### [2026-05-05] Annotations Canvas - Géométrie + Probabilités (couverture 20/20)
+
+**Objectif :** Compléter les annotations canvas sur les 6 dernières pages (fractals, transformations, monte-carlo, central-limit, birthday-paradox, bayes) pour atteindre une couverture pédagogique 100%.
+
+**Pattern d'annotations canvas appliqué de manière homogène :**
+
+1. **Overlay top-left : formule active évaluée live**
+   - Position fixe dans la viewBox SVG
+   - Encart blanc + bordure couleur primaire
+   - Label en MAJUSCULES + letter-spacing pour la catégorie
+   - Formule symbolique en font-fira-code
+   - Substitution numérique en-dessous (les valeurs courantes plugged-in)
+
+2. **Overlay top-right : invariant / interprétation**
+   - Encart bleu (info) ou jaune (warning/paradoxe)
+   - Donne le "pourquoi" géométrique ou probabiliste
+   - Ex : "Aire(disque)/Aire(carré) = π/4", "DIMENSION FRACTALE D = log 3 / log 2"
+
+3. **Overlay bottom : convergence / erreur / paradoxe**
+   - Pour les expériences où une grandeur converge ou diverge
+   - Affiche l'écart courant + taux théorique
+   - Ex : "Erreur |π̂ − π| = X · Convergence ∼ 1/√N"
+
+4. **Marqueurs sur le canvas lui-même**
+   - Pointillés rouges + label pour zones d'intérêt (sub-triangle Sierpinski auto-similaire, tronc de l'arbre fractal)
+   - Ligne verticale pointillée + label μ pour la moyenne théorique sur l'histogramme TCL
+
+**Pour les SVG en coordonnées unitaires (monte-carlo, viewBox −1.1..1.1) :**
+- Adapter strokeWidth (×0.005), fontSize (×0.04 à 0.06), padding (×0.02)
+- Les annotations restent lisibles à toute taille d'affichage car proportionnelles
+
+**Pour les SVG fixes (transformations, viewBox dépend de dimensions.width) :**
+- Placer les overlays APRÈS le `</g>` du groupe pan/zoom
+- → reste fixe dans le viewport, indépendant du pan/zoom utilisateur
+- Position absolue via dimensions.width pour le top-right
+
+**Bonus : correction TS pré-existante**
+- Bayes passait `formula="..."` à FormulaBox qui n'accepte pas cette prop
+- La formule était déjà dans les children → simple suppression
+- → 0 erreur TS sur tout le projet
+
+**Leçons techniques :**
+1. **Annotations FIXES (hors `<g>` pan/zoom)** - Pour les pages avec pan/zoom, les overlays explicatifs ne doivent PAS panner (sinon ils sortent du viewport). Les placer après le `</g>` principal.
+2. **Substitution numérique > formule abstraite** - "P(B|A)·P(A)/P(B) = 95%·1%/5.9% = 16.1%" enseigne mieux que "P(A|B) = P(B|A)·P(A)/P(B)" seul.
+3. **Couleurs sémantiques cohérentes** - blanc/primary pour formule, bleu/blue-50 pour info, jaune/amber pour paradoxe/warning, rouge dashed pour zone mise en évidence.
+4. **Letter-spacing 0.05em + UPPERCASE pour labels** - donne immédiatement le "type" de l'encart sans alourdir.
+
+**Principe général :**
+**Couverture homogène = expérience pédagogique cohérente** - Quand toutes les pages partagent le même langage visuel (overlay formule top-left, paradoxe top-right, convergence bottom), l'utilisateur sait instantanément où chercher l'info. La cohérence est elle-même pédagogique.
+
+### [2026-05-05] Migration ExperimentSidebar pour Physics — Cohérence math/physics
+
+**Objectif :** Aligner les 6 pages `app/physics/**/page.tsx` sur le composant `ExperimentSidebar` déjà utilisé par toutes les pages math.
+
+**Pourquoi c'était nécessaire :**
+- Les pages math utilisaient un panneau resizable/collapsible avec persistance localStorage et typographie pencil cohérente
+- Les pages physics utilisaient un `<aside className="w-[340px] border-r border-zinc-200 bg-white...">` custom Tailwind/zinc — figé, non-collapsible, sans persistance
+- Résultat : deux disciplines, deux UX différentes, impossible de comparer ou de naviguer naturellement
+
+**Pattern de migration (à appliquer pour toute future page) :**
+
+1. **Import** :
+   ```tsx
+   import ExperimentSidebar from '@/components/ExperimentSidebar';
+   ```
+
+2. **Remplacement structurel** — `<aside>` + header custom → `<ExperimentSidebar>` :
+   ```tsx
+   <ExperimentSidebar
+     title="Nom de l'expérience"
+     storageKey="slug-unique-par-page"   // important : pour la persistance
+     defaultWidth={340}
+     minWidth={280}
+     maxWidth={520}
+   >
+   ```
+
+3. **Sections** — chaque bloc thématique devient une `<ExperimentSidebar.Section title="...">` :
+   - Première section sans titre = intro/feedback (badge code + sous-titre + alert bleu)
+   - Dernière section avec `noDivider` (généralement scénarios/presets)
+
+4. **Refonte des classes Tailwind** :
+   | Avant (Tailwind/zinc) | Après (CSS vars + opacity) |
+   |---|---|
+   | `bg-zinc-900 text-white` (boutons actifs) | `bg-[var(--color-primary)] text-white` |
+   | `border-zinc-200` | `border-[rgba(30,58,95,0.25)]` |
+   | `accent-zinc-900` (slider/checkbox) | `accent-[var(--color-primary)]` |
+   | `text-[10px] font-medium text-zinc-600` (label) | `text-[11px] opacity-70` |
+   | `text-[11px] font-mono font-bold text-zinc-900` (valeur) | `text-[11px] font-mono` + `style={{ fontWeight: 700 }}` |
+   | `text-zinc-500 italic` (note) | `opacity-60 italic` |
+   | `bg-zinc-50/70` (card) | `bg-transparent` (le sidebar a déjà son fond) |
+
+5. **Suppression des wrappers redondants** : ne plus envelopper les sections dans `<div className="space-y-5">` — c'est la `Section` qui s'en charge via son padding et la dashed border.
+
+**Pièges rencontrés :**
+
+1. **Couleurs sémantiques (rouge/bleu pour charges +/−, jaune pour FormulaBox highlight) → garder Tailwind**
+   - Les couleurs sémantiques portent un sens pédagogique (rouge = +, bleu = −, jaune = formule)
+   - Ne PAS les traduire en `var(--color-*)` aveuglément
+   - Pour coulomb : `border-red-200 bg-red-50/40` conservé pour q₁, idem bleu pour q₂
+
+2. **La police pencil change l'apparence**
+   - L'ExperimentSidebar applique `font-pencil` au contenu → les chiffres/valeurs perdent leur look "data dense"
+   - Solution : `font-mono` explicite sur les valeurs numériques (kept)
+
+3. **Les boutons play/pause stylisés avec `rounded-lg`**
+   - L'ExperimentSidebar n'a pas de border-radius → on retire `rounded-lg` pour cohérence (carré net)
+
+**Validation :**
+- `npx tsc --noEmit` → 0 erreur sur les 6 pages
+- Vérifier `grep -c "<aside"` = 0 (aucun stray)
+- Vérifier `<ExperimentSidebar` ouvert = `</ExperimentSidebar>` fermé = 1 par fichier
+- `storageKey` UNIQUE par page (sinon collision localStorage)
+
+**Bénéfices utilisateur livrés :**
+- **Resize** par drag bord droit (clavier : ←/→ +8px, Shift+←/→ +32px, Home/End min/max)
+- **Collapse** en rail 36px avec icône PanelLeftOpen pour rouvrir
+- **Persistance** largeur + état collapsed par page (localStorage `<storageKey>:width`/`:collapsed`)
+- **A11y** : `role="separator"`, `aria-valuemin/max/now`, `aria-labelledby`
+
+**Principe général :**
+**Un composant partagé entre disciplines force la cohérence UX et accélère les futures pages** — toute nouvelle expérience (chimie, biologie...) commence avec `<ExperimentSidebar>` et hérite de la persistance/resize/a11y gratuitement. Pas de réimplémentation au cas par cas.

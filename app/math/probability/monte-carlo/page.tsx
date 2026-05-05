@@ -570,6 +570,55 @@ export default function MonteCarloPage() {
                 {/* Axes */}
                 <line x1="-1" y1="0" x2="1" y2="0" stroke="var(--color-muted-foreground)" strokeWidth="0.005" opacity="0.3" />
                 <line x1="0" y1="-1" x2="0" y2="1" stroke="var(--color-muted-foreground)" strokeWidth="0.005" opacity="0.3" />
+
+                {/* Pedagogical annotations */}
+                {/* Top-left : formula and live ratio */}
+                <g>
+                  <rect x="-1.08" y="-1.08" width="0.95" height="0.32" rx="0.02"
+                    fill="white" stroke="var(--color-primary)" strokeWidth="0.005" opacity="0.95" />
+                  <text x="-1.04" y="-1.02" fontSize="0.05" fontFamily="var(--font-fira-sans)"
+                    fill="var(--color-primary)" fontWeight="700">
+                    π ≈ 4 × (n_dans / n_total)
+                  </text>
+                  <text x="-1.04" y="-0.95" fontSize="0.045" fontFamily="var(--font-fira-code)"
+                    fill="#1F2937">
+                    = 4 × ({estimation.insideCount}/{points.length || '—'})
+                  </text>
+                  <text x="-1.04" y="-0.88" fontSize="0.06" fontFamily="var(--font-fira-code)"
+                    fill="var(--color-accent)" fontWeight="700">
+                    π̂ = {points.length > 0 ? estimation.pi.toFixed(5) : '—'}
+                  </text>
+                </g>
+
+                {/* Top-right : geometric reason */}
+                <g>
+                  <rect x="0.13" y="-1.08" width="0.95" height="0.24" rx="0.02"
+                    fill="#FEF3C7" stroke="#F59E0B" strokeWidth="0.005" opacity="0.95" />
+                  <text x="0.17" y="-1.02" fontSize="0.045" fontFamily="var(--font-fira-sans)"
+                    fill="#92400E" fontWeight="700">
+                    Aire(disque)/Aire(carré) = π/4
+                  </text>
+                  <text x="0.17" y="-0.94" fontSize="0.04" fontFamily="var(--font-fira-sans)"
+                    fill="#78350F" fontStyle="italic">
+                    π = 4 · (points dans le disque)
+                  </text>
+                </g>
+
+                {/* Bottom : convergence rate (1/√N) */}
+                {points.length > 0 && (
+                  <g>
+                    <rect x="-1.08" y="0.86" width="2.16" height="0.22" rx="0.02"
+                      fill="#EFF6FF" stroke="#3B82F6" strokeWidth="0.005" opacity="0.95" />
+                    <text x="-1.04" y="0.94" fontSize="0.045" fontFamily="var(--font-fira-sans)"
+                      fill="#1E40AF" fontWeight="700">
+                      Erreur |π̂ − π| = {estimation.error.toFixed(5)}
+                    </text>
+                    <text x="-1.04" y="1.01" fontSize="0.04" fontFamily="var(--font-fira-code)"
+                      fill="#1E3A8A">
+                      Convergence ∼ 1/√N  →  {points.length > 0 ? `1/√${points.length} ≈ ${(1/Math.sqrt(points.length)).toFixed(5)}` : '—'}
+                    </text>
+                  </g>
+                )}
               </svg>
 
               <div style={{

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
-import { BookOpen, Circle, Calculator } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
+import { useState } from 'react';
 
 export default function CirclesPage() {
   const [radius, setRadius] = useState(100);
@@ -29,108 +30,69 @@ export default function CirclesPage() {
 
   return (
     <div className="flex h-full bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
-      {/* Sidebar */}
-      <aside className="w-80 flex flex-col z-20" style={{ borderRight: '1px solid var(--color-border)', backgroundColor: 'var(--color-muted)' }}>
-        <div className="px-6 py-8" style={{ borderBottom: '1px solid var(--color-border)' }}>
-          <h1 className="text-xl font-light tracking-tight uppercase italic mb-1" style={{ fontFamily: 'var(--font-fira-sans)' }}>Cercles & π</h1>
-          <p className="text-[10px] uppercase tracking-widest font-bold" style={{ color: 'var(--color-primary)', opacity: 0.6 }}>Géométrie · Module C</p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-8">
-          <CollapsibleSection title="Le Cercle" icon={BookOpen} defaultOpen={true}>
-            <p className="mb-3">
-              Le cercle est l'ensemble des points équidistants d'un centre. Le nombre π (pi) est le rapport constant entre la circonférence et le diamètre.
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="Cercles & π" storageKey="circles" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Le cercle">
+          <CollapsibleSection title="Définition" icon={BookOpen} defaultOpen={true}>
+            <p className="mb-2 text-xs">
+              Le cercle est l'ensemble des points équidistants d'un centre. Le nombre <strong>π</strong> est le rapport constant entre la circonférence et le diamètre.
             </p>
-            <FormulaBox variant="highlight" title="Circonférence">
-              C = 2πr
-            </FormulaBox>
-            <FormulaBox variant="highlight" title="Aire">
-              A = πr²
-            </FormulaBox>
+            <FormulaBox variant="highlight" title="Circonférence">C = 2πr</FormulaBox>
+            <div className="mt-2"><FormulaBox variant="highlight" title="Aire">A = πr²</FormulaBox></div>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-4">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Paramètres</h3>
-            <div className="space-y-6">
-              <div>
-                <label className="text-xs font-medium flex justify-between" style={{ color: 'var(--color-foreground)' }}>
-                  Rayon r <span style={{ color: 'var(--color-accent)' }}>{radius} px</span>
-                </label>
-                <input
-                  type="range"
-                  min="50"
-                  max="150"
-                  step="5"
-                  value={radius}
-                  onChange={(e) => setRadius(Number(e.target.value))}
-                  className="w-full"
-                  style={{ accentColor: 'var(--color-accent)' }}
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium flex justify-between" style={{ color: 'var(--color-foreground)' }}>
-                  Côtés du polygone <span style={{ color: 'var(--color-accent)' }}>{sides}</span>
-                </label>
-                <input
-                  type="range"
-                  min="3"
-                  max="50"
-                  step="1"
-                  value={sides}
-                  onChange={(e) => setSides(Number(e.target.value))}
-                  className="w-full"
-                  style={{ accentColor: 'var(--color-accent)' }}
-                />
-              </div>
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs flex justify-between mb-1">
+                Rayon r <span className="font-mono">{radius} px</span>
+              </label>
+              <input
+                type="range" min="50" max="150" step="5" value={radius}
+                onChange={(e) => setRadius(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]"
+              />
             </div>
-          </section>
+            <div>
+              <label className="text-xs flex justify-between mb-1">
+                Côtés du polygone <span className="font-mono">{sides}</span>
+              </label>
+              <input
+                type="range" min="3" max="50" step="1" value={sides}
+                onChange={(e) => setSides(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]"
+              />
+            </div>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Approximation de π" icon={Calculator} defaultOpen={true}>
-            <div className="space-y-2 text-xs font-mono">
-              <div className="flex justify-between">
-                <span>Périmètre polygone</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{polygonPerimeter.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>π approximé</span>
-                <span style={{ color: 'var(--color-accent)' }}>{piApprox.toFixed(6)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>π réel</span>
-                <span style={{ color: 'var(--color-accent)' }}>{Math.PI.toFixed(6)}</span>
-              </div>
-              <div className="flex justify-between pt-2" style={{ borderTop: '1px solid var(--color-border)' }}>
-                <span>Erreur</span>
-                <span style={{ color: 'var(--color-destructive)' }}>{Math.abs(piApprox - Math.PI).toFixed(6)}</span>
-              </div>
+        <ExperimentSidebar.Section title="Approximation de π">
+          <div className="space-y-1 text-xs font-mono">
+            <div className="flex justify-between"><span className="opacity-70">Périmètre polygone</span><span style={{ fontWeight: 700 }}>{polygonPerimeter.toFixed(2)}</span></div>
+            <div className="flex justify-between"><span className="opacity-70">π approximé</span><span style={{ fontWeight: 700 }}>{piApprox.toFixed(6)}</span></div>
+            <div className="flex justify-between"><span className="opacity-70">π réel</span><span style={{ fontWeight: 700 }}>{Math.PI.toFixed(6)}</span></div>
+            <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]">
+              <span className="opacity-70">Erreur</span>
+              <span className="text-red-700" style={{ fontWeight: 700 }}>{Math.abs(piApprox - Math.PI).toFixed(6)}</span>
             </div>
-            <p className="text-[10px] mt-3" style={{ color: 'var(--color-foreground)', opacity: 0.7 }}>
-              Plus le polygone a de côtés, plus l'approximation est précise.
-            </p>
-          </CollapsibleSection>
+          </div>
+          <p className="text-[11px] opacity-70 mt-2">
+            Plus le polygone a de côtés, plus l'approximation est précise.
+          </p>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Calculs" icon={Circle} defaultOpen={false}>
-            <div className="space-y-2 text-xs font-mono">
-              <div className="flex justify-between">
-                <span>Rayon</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{radius} px</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Diamètre</span>
-                <span style={{ color: 'var(--color-secondary)' }}>{(2 * radius).toFixed(1)} px</span>
-              </div>
-              <div className="flex justify-between pt-2" style={{ borderTop: '1px solid var(--color-border)' }}>
-                <span>Circonférence</span>
-                <span style={{ color: 'var(--color-accent)' }}>{circumference.toFixed(2)} px</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Aire</span>
-                <span style={{ color: 'var(--color-accent)' }}>{area.toFixed(2)} px²</span>
-              </div>
+        <ExperimentSidebar.Section title="Calculs" noDivider>
+          <div className="space-y-1 text-xs font-mono">
+            <div className="flex justify-between"><span className="opacity-70">Rayon</span><span>{radius} px</span></div>
+            <div className="flex justify-between"><span className="opacity-70">Diamètre</span><span>{(2 * radius).toFixed(1)} px</span></div>
+            <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]">
+              <span className="opacity-70">Circonférence</span><span style={{ fontWeight: 700 }}>{circumference.toFixed(2)} px</span>
             </div>
-          </CollapsibleSection>
-        </div>
-      </aside>
+            <div className="flex justify-between"><span className="opacity-70">Aire</span><span style={{ fontWeight: 700 }}>{area.toFixed(2)} px²</span></div>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main className="flex-1 relative overflow-hidden flex items-center justify-center" style={{ backgroundColor: 'var(--color-background)' }}>

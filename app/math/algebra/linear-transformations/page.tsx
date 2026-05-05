@@ -1,8 +1,9 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
-import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
+import { RotateCcw } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 type Matrix2x2 = [[number, number], [number, number]];
@@ -160,76 +161,75 @@ export default function LinearTransformationsPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none">
-      {/* Sidebar */}
-      <aside className="w-80 border-r border-zinc-200 bg-white flex flex-col z-20 shadow-xl overflow-hidden">
-        <div className="px-6 py-8 border-b border-zinc-100 bg-zinc-50/50">
-          <h1 className="text-lg font-bold text-zinc-900 tracking-tight uppercase italic mb-2">
-            Transformations Linéaires
-          </h1>
-          <p className="text-[9px] text-zinc-400 leading-relaxed">
-            Visualisez comment une matrice 2×2 transforme le plan entier
-          </p>
-        </div>
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar
+        title="Transformations linéaires"
+        storageKey="linear-transformations"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        {/* Matrice */}
+        <ExperimentSidebar.Section title="Matrice de transformation">
+          <div className="grid grid-cols-2 gap-1.5">
+            {currentMatrix.map((row, i) => row.map((val, j) => (
+              <input
+                key={`${i}-${j}`}
+                type="number"
+                step="0.1"
+                value={val.toFixed(2)}
+                className="h-9 px-2 text-center bg-transparent border border-[rgba(30,58,95,0.25)] outline-none font-mono text-sm focus:border-[var(--color-primary)] transition-colors"
+                onChange={(e) => updateMatrixCell(i, j, parseFloat(e.target.value) || 0)}
+              />
+            )))}
+          </div>
+        </ExperimentSidebar.Section>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
-          {/* Matrice de transformation */}
-          <section className="space-y-4">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Matrice de transformation
-            </h3>
-            <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200">
-              <div className="grid grid-cols-2 gap-2">
-                {currentMatrix.map((row, i) => row.map((val, j) => (
-                  <input
-                    key={`${i}-${j}`}
-                    type="number"
-                    step="0.1"
-                    value={val.toFixed(2)}
-                    className="w-full h-10 text-center bg-white border border-zinc-200 rounded-md outline-none font-mono text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
-                    onChange={(e) => updateMatrixCell(i, j, parseFloat(e.target.value) || 0)}
-                  />
-                )))}
+        {/* det / tr */}
+        <ExperimentSidebar.Section title="Invariants">
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="px-2 py-1.5 border border-[rgba(30,58,95,0.25)]">
+              <div className="text-[10px] opacity-60">det(A)</div>
+              <div className={`font-mono text-sm ${det > 0 ? 'text-green-700' : det < 0 ? 'text-orange-700' : 'text-red-700'}`} style={{ fontWeight: 700 }}>
+                {det.toFixed(3)}
               </div>
             </div>
-          </section>
+            <div className="px-2 py-1.5 border border-[rgba(30,58,95,0.25)]">
+              <div className="text-[10px] opacity-60">tr(A)</div>
+              <div className="font-mono text-sm" style={{ fontWeight: 700 }}>{trace.toFixed(3)}</div>
+            </div>
+          </div>
+          <div className="mt-2 px-2 py-1.5 border-l-2 border-[var(--color-primary)] text-[11px] space-y-0.5">
+            <div>{det > 0 ? '✓ Orientation préservée' : det < 0 ? '⚠ Orientation inversée' : '⚠ Dégénérée'}</div>
+            <div><strong>Aire × {Math.abs(det).toFixed(2)}</strong> — {Math.abs(det) > 1 ? 'agrandissement' : Math.abs(det) < 1 && Math.abs(det) > 0 ? 'réduction' : Math.abs(det) === 0 ? 'écrase sur une ligne' : 'conservée'}</div>
+            <div className="opacity-70">tr(A) = λ₁ + λ₂</div>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Section pédagogique */}
-          <CollapsibleSection title="Comprendre les transformations" icon="🔄">
-            <p className="mb-2">
-              Une <strong>matrice</strong> représente une <strong>transformation linéaire</strong> du plan.
+        {/* Théorie */}
+        <ExperimentSidebar.Section title="Comprendre">
+          <CollapsibleSection title="Comprendre les transformations">
+            <p className="mb-2 text-xs">
+              Une <strong>matrice 2×2</strong> représente une <strong>transformation linéaire</strong> du plan.
             </p>
-            <ul className="list-disc list-inside space-y-1 mb-2">
-              <li>Les <strong>colonnes</strong> sont les images des vecteurs de base i et j</li>
+            <ul className="list-disc list-inside space-y-0.5 text-[11px]">
+              <li>Les <strong>colonnes</strong> sont les images de i et j</li>
               <li>Les lignes restent des <strong>lignes</strong></li>
               <li>L'<strong>origine</strong> reste fixe</li>
-              <li>Les proportions sont <strong>préservées</strong></li>
+              <li>Les proportions sont préservées</li>
             </ul>
-            <p className="text-[10px] mt-2 text-zinc-500">
-              Déplacez les vecteurs i' (bleu) et j' (fuchsia) pour voir la grille se déformer !
+            <p className="text-[11px] mt-2 opacity-70">
+              Déplace i' (bleu) et j' (fuchsia) pour déformer la grille.
             </p>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          <div className="grid grid-cols-2 gap-2">
-            <FormulaBox variant="subtle">
-              <div className="text-[10px] mb-1 opacity-70">DÉTERMINANT</div>
-              {det.toFixed(3)}
-            </FormulaBox>
-            <FormulaBox variant="subtle">
-              <div className="text-[10px] mb-1 opacity-70">TRACE</div>
-              {trace.toFixed(3)}
-            </FormulaBox>
-          </div>
-
-          {/* Exemples guidés avec explications */}
+        {/* Exemples guidés */}
+        <ExperimentSidebar.Section title="Transformations classiques">
           <div className="space-y-2">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-2">
-              Transformations classiques
-            </div>
-
             <GuidedExample
               title="Rotation 90°"
-              description="Tourne le plan sans déformer (det = 1)"
-              icon="🔄"
+              description="Tourne sans déformer (det = 1)"
               onActivate={() => {
                 const newMatrix: Matrix2x2 = [[0, -1], [1, 0]];
                 setMatrix(currentMatrix);
@@ -237,11 +237,9 @@ export default function LinearTransformationsPage() {
                 setAnimationProgress(0);
               }}
             />
-
             <GuidedExample
               title="Réflexion (y = x)"
-              description="Miroir selon la diagonale (det = -1)"
-              icon="🪞"
+              description="Miroir sur la diagonale (det = −1)"
               onActivate={() => {
                 const newMatrix: Matrix2x2 = [[0, 1], [1, 0]];
                 setMatrix(currentMatrix);
@@ -249,11 +247,9 @@ export default function LinearTransformationsPage() {
                 setAnimationProgress(0);
               }}
             />
-
             <GuidedExample
               title="Cisaillement horizontal"
               description="Glissement parallèle (det = 1)"
-              icon="↔️"
               onActivate={() => {
                 const newMatrix: Matrix2x2 = [[1, 0.5], [0, 1]];
                 setMatrix(currentMatrix);
@@ -261,11 +257,9 @@ export default function LinearTransformationsPage() {
                 setAnimationProgress(0);
               }}
             />
-
             <GuidedExample
               title="Homothétie ×1.5"
               description="Agrandissement uniforme (det = 2.25)"
-              icon="↗️"
               onActivate={() => {
                 const newMatrix: Matrix2x2 = [[1.5, 0], [0, 1.5]];
                 setMatrix(currentMatrix);
@@ -274,99 +268,59 @@ export default function LinearTransformationsPage() {
               }}
             />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Propriétés */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Propriétés
-            </h3>
-            <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200 space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Déterminant</span>
-                <span className="font-mono text-sm font-bold text-zinc-900">{det.toFixed(3)}</span>
-              </div>
-              <div className="w-full h-px bg-zinc-200"></div>
-              <div className="flex justify-between items-center">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Trace</span>
-                <span className="font-mono text-sm font-bold text-zinc-900">{trace.toFixed(3)}</span>
-              </div>
-              <div className="mt-3 p-2 bg-blue-50 rounded-lg">
-                <p className="text-[8px] text-blue-700 leading-relaxed">
-                  {det > 0 ? '✓ Préserve l\'orientation' : det < 0 ? '⚠ Inverse l\'orientation' : '⚠ Dégénérée (det = 0)'}
-                </p>
-                <p className="text-[8px] text-blue-700 leading-relaxed mt-1">
-                  <strong>Aire × {Math.abs(det).toFixed(2)}</strong>
-                  {' — '}
-                  {Math.abs(det) > 1
-                    ? 'les aires sont agrandies'
-                    : Math.abs(det) < 1 && Math.abs(det) > 0
-                      ? 'les aires sont réduites'
-                      : Math.abs(det) === 0
-                        ? 'tout s\'écrase sur une ligne'
-                        : 'les aires sont conservées'}
-                </p>
-                <p className="text-[8px] text-blue-700 leading-relaxed mt-1">
-                  <strong>tr(A) = λ₁ + λ₂</strong> (somme des valeurs propres)
-                </p>
-              </div>
-            </div>
-          </section>
+        {/* Presets */}
+        <ExperimentSidebar.Section title="Presets">
+          <div className="grid grid-cols-2 gap-1">
+            {Object.entries(PRESETS).map(([key, preset]) => (
+              <button
+                key={key}
+                onClick={() => loadPreset(key)}
+                className="px-2 py-1.5 text-[11px] text-left border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+                style={{ fontFamily: 'var(--font-pencil)' }}
+              >
+                {preset.name}
+              </button>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Presets */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Transformations rapides
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              {Object.entries(PRESETS).map(([key, preset]) => (
-                <button
-                  key={key}
-                  onClick={() => loadPreset(key)}
-                  className="px-3 py-2 text-[9px] font-bold uppercase tracking-wider bg-white border border-zinc-200 rounded-lg hover:bg-zinc-50 hover:border-zinc-300 transition-all"
-                >
-                  {preset.name}
-                </button>
-              ))}
-            </div>
-          </section>
+        {/* Affichage */}
+        <ExperimentSidebar.Section title="Affichage">
+          <div className="space-y-1.5 text-xs">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showGrid}
+                onChange={(e) => setShowGrid(e.target.checked)}
+                className="w-3.5 h-3.5 accent-[var(--color-primary)]"
+              />
+              <span>Grille déformée</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showVectors}
+                onChange={(e) => setShowVectors(e.target.checked)}
+                className="w-3.5 h-3.5 accent-[var(--color-primary)]"
+              />
+              <span>Vecteurs de base</span>
+            </label>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Options d'affichage */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Affichage
-            </h3>
-            <div className="space-y-2">
-              <label className="flex items-center space-x-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showGrid}
-                  onChange={(e) => setShowGrid(e.target.checked)}
-                  className="w-4 h-4 rounded border-zinc-300"
-                />
-                <span className="text-xs text-zinc-700">Grille déformée</span>
-              </label>
-              <label className="flex items-center space-x-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showVectors}
-                  onChange={(e) => setShowVectors(e.target.checked)}
-                  className="w-4 h-4 rounded border-zinc-300"
-                />
-                <span className="text-xs text-zinc-700">Vecteurs de base</span>
-              </label>
-            </div>
-          </section>
-        </div>
-
-        <div className="p-6 bg-zinc-50 border-t border-zinc-100">
+        {/* Reset */}
+        <ExperimentSidebar.Section noDivider>
           <button
             onClick={() => loadPreset('identity')}
-            className="w-full py-2 text-[10px] font-bold uppercase tracking-wider bg-white border border-zinc-200 rounded-lg hover:bg-zinc-100 transition-all"
+            className="w-full py-1.5 text-xs border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors flex items-center justify-center gap-1.5"
+            style={{ fontFamily: 'var(--font-pencil)' }}
           >
-            Réinitialiser
+            <RotateCcw size={12} /> Réinitialiser
           </button>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
-import { BookOpen, Dices, BarChart3, RotateCcw, Play, Calculator, Lightbulb } from 'lucide-react';
+import { BarChart3, BookOpen, Dices, Lightbulb, Play, RotateCcw } from 'lucide-react';
+import { useCallback, useState } from 'react';
 
 export default function DicePage() {
   const [numDice, setNumDice] = useState(1);
@@ -93,15 +94,10 @@ export default function DicePage() {
 
   return (
     <div className="flex h-screen bg-white overflow-hidden" style={{ color: 'var(--color-foreground)' }}>
-      {/* Sidebar */}
-      <aside className="w-80 flex flex-col z-20" style={{ borderRight: '1px solid var(--color-border)', backgroundColor: 'var(--color-muted)' }}>
-        <div className="px-6 py-8" style={{ borderBottom: '1px solid var(--color-border)' }}>
-          <h1 className="text-xl font-light tracking-tight uppercase italic mb-1" style={{ fontFamily: 'var(--font-fira-sans)' }}>Dés & Probabilités</h1>
-          <p className="text-[10px] uppercase tracking-widest font-bold" style={{ color: 'var(--color-primary)', opacity: 0.6 }}>Probabilités · Module D</p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          <CollapsibleSection title="Qu'est-ce qu'une probabilité ?" icon={BookOpen} defaultOpen={true}>
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="Dés & Probabilités" storageKey="dice" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Comprendre">
+        <CollapsibleSection title="Qu'est-ce qu'une probabilité ?" icon={BookOpen} defaultOpen={true}>
             <p className="mb-3 text-sm leading-relaxed">
               La <strong>probabilité</strong> mesure la chance qu'un événement se produise. Pour un dé équilibré à 6 faces, chaque face a la même chance d'apparaître.
             </p>
@@ -111,9 +107,9 @@ export default function DicePage() {
             <p className="text-xs mt-3 leading-relaxed" style={{ opacity: 0.8 }}>
               <strong>Exemple :</strong> Probabilité d'obtenir un 6 = 1/6 ≈ 16.67%
             </p>
-          </CollapsibleSection>
-
-          <CollapsibleSection title="Équiprobabilité" icon={Lightbulb} defaultOpen={false}>
+        </CollapsibleSection>
+        <div className="mt-2">
+        <CollapsibleSection title="Équiprobabilité" icon={Lightbulb} defaultOpen={false}>
             <p className="mb-3 text-sm leading-relaxed">
               Un dé <strong>équilibré</strong> signifie que chaque face a exactement la même probabilité d'apparaître : 1/6.
             </p>
@@ -135,76 +131,43 @@ export default function DicePage() {
                 <span className="font-bold">1/6 ≈ 16.67%</span>
               </div>
             </div>
-          </CollapsibleSection>
+        </CollapsibleSection>
+        </div>
+        </ExperimentSidebar.Section>
 
-          <section className="space-y-3">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--color-primary)' }}>Actions</h3>
-            <div className="space-y-2">
+        <ExperimentSidebar.Section title="Actions">
+          <div className="space-y-1.5">
+            <button
+              onClick={() => rollDice()}
+              disabled={isRolling}
+              className="w-full py-2 text-xs flex items-center justify-center gap-1.5 border border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90 transition-colors disabled:opacity-40"
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >
+              <Dices size={12} /> Lancer 1 fois
+            </button>
+            {[10, 100, 1000].map(n => (
               <button
-                onClick={() => rollDice()}
+                key={n}
+                onClick={() => rollMultiple(n)}
                 disabled={isRolling}
-                className="w-full py-3 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all hover:opacity-90"
-                style={{
-                  backgroundColor: 'var(--color-accent)',
-                  color: 'white',
-                  opacity: isRolling ? 0.5 : 1,
-                  cursor: isRolling ? 'not-allowed' : 'pointer'
-                }}
+                className="w-full py-1.5 text-xs border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors disabled:opacity-40 flex items-center justify-center gap-1.5"
+                style={{ fontFamily: 'var(--font-pencil)' }}
               >
-                <Dices size={14} /> Lancer 1 fois
+                <Play size={12} /> Lancer {n} fois
               </button>
-              <button
-                onClick={() => rollMultiple(10)}
-                disabled={isRolling}
-                className="w-full py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all hover:opacity-90"
-                style={{
-                  backgroundColor: 'var(--color-secondary)',
-                  color: 'white',
-                  opacity: isRolling ? 0.5 : 1,
-                  cursor: isRolling ? 'not-allowed' : 'pointer'
-                }}
-              >
-                <Play size={14} /> Lancer 10 fois
-              </button>
-              <button
-                onClick={() => rollMultiple(100)}
-                disabled={isRolling}
-                className="w-full py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all hover:opacity-90"
-                style={{
-                  backgroundColor: 'var(--color-secondary)',
-                  color: 'white',
-                  opacity: isRolling ? 0.5 : 1,
-                  cursor: isRolling ? 'not-allowed' : 'pointer'
-                }}
-              >
-                <Play size={14} /> Lancer 100 fois
-              </button>
-              <button
-                onClick={() => rollMultiple(1000)}
-                disabled={isRolling}
-                className="w-full py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all hover:opacity-90"
-                style={{
-                  backgroundColor: 'var(--color-secondary)',
-                  color: 'white',
-                  opacity: isRolling ? 0.5 : 1,
-                  cursor: isRolling ? 'not-allowed' : 'pointer'
-                }}
-              >
-                <Play size={14} /> Lancer 1000 fois
-              </button>
-              <button
-                onClick={reset}
-                className="w-full py-2 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all hover:bg-gray-100 rounded-lg"
-                style={{
-                  color: 'var(--color-primary)'
-                }}
-              >
-                <RotateCcw size={14} /> Réinitialiser
-              </button>
-            </div>
-          </section>
+            ))}
+            <button
+              onClick={reset}
+              className="w-full py-1.5 text-xs border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors flex items-center justify-center gap-1.5"
+              style={{ fontFamily: 'var(--font-pencil)' }}
+            >
+              <RotateCcw size={12} /> Réinitialiser
+            </button>
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Loi des Grands Nombres" icon={BarChart3} defaultOpen={true}>
+        <ExperimentSidebar.Section title="Loi des grands nombres">
+          <CollapsibleSection title="Convergence" icon={BarChart3} defaultOpen={true}>
             <p className="mb-3 text-sm leading-relaxed">
               Plus on lance le dé, plus la <strong>moyenne observée</strong> se rapproche de la <strong>moyenne théorique</strong> (3.5).
             </p>
@@ -215,65 +178,50 @@ export default function DicePage() {
               C'est la valeur moyenne que l'on obtiendrait après un nombre infini de lancers.
             </p>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Statistiques en temps réel" icon={Calculator} defaultOpen={true}>
-            <div className="space-y-2 text-xs font-mono">
-              <div className="flex justify-between">
-                <span>Nombre de lancers</span>
-                <span style={{ color: 'var(--color-accent)', fontWeight: 'bold' }}>{totalRolls}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Moyenne observée</span>
-                <span style={{ color: 'var(--color-secondary)', fontWeight: 'bold' }}>{average.toFixed(3)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Moyenne théorique</span>
-                <span style={{ color: 'var(--color-accent)', fontWeight: 'bold' }}>{expected.toFixed(3)}</span>
-              </div>
-              <div className="flex justify-between pt-2 mt-2" style={{ borderTop: '1px solid var(--color-border)' }}>
-                <span>Écart</span>
-                <span style={{ color: 'var(--color-destructive)', fontWeight: 'bold' }}>
-                  {totalRolls > 0 ? Math.abs(average - expected).toFixed(3) : '—'}
-                </span>
-              </div>
+        <ExperimentSidebar.Section title="Statistiques">
+          <div className="space-y-1 text-xs font-mono">
+            <div className="flex justify-between"><span className="opacity-70">Lancers</span><span style={{ fontWeight: 700 }}>{totalRolls}</span></div>
+            <div className="flex justify-between"><span className="opacity-70">Moyenne observée</span><span>{average.toFixed(3)}</span></div>
+            <div className="flex justify-between"><span className="opacity-70">Moyenne théorique</span><span>{expected.toFixed(3)}</span></div>
+            <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-[rgba(30,58,95,0.25)]">
+              <span className="opacity-70">Écart</span>
+              <span className="text-red-700" style={{ fontWeight: 700 }}>{totalRolls > 0 ? Math.abs(average - expected).toFixed(3) : '—'}</span>
             </div>
-            {totalRolls > 0 && (
-              <div className="mt-3 p-2 bg-blue-50 rounded text-xs leading-relaxed">
-                {totalRolls < 10 && "🎲 Lancez plus de fois pour voir converger vers 3.5"}
-                {totalRolls >= 10 && totalRolls < 100 && "📊 L'écart diminue progressivement"}
-                {totalRolls >= 100 && totalRolls < 500 && "✨ Convergence visible !"}
-                {totalRolls >= 500 && "🎯 Excellent ! La loi des grands nombres est démontrée"}
-              </div>
-            )}
-          </CollapsibleSection>
+          </div>
+          {totalRolls > 0 && (
+            <div className="mt-2 px-2 py-1.5 border-l-2 border-[var(--color-primary)] text-[11px]">
+              {totalRolls < 10 && "Lance plus de fois pour voir la convergence vers 3.5."}
+              {totalRolls >= 10 && totalRolls < 100 && "L'écart diminue progressivement."}
+              {totalRolls >= 100 && totalRolls < 500 && "Convergence visible."}
+              {totalRolls >= 500 && "Loi des grands nombres démontrée."}
+            </div>
+          )}
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Exemples de probabilités" icon={Lightbulb} defaultOpen={false}>
-            <div className="space-y-3 text-xs">
-              <div className="p-2 bg-gray-50 rounded">
-                <div className="font-bold mb-1">Obtenir un nombre pair</div>
-                <div className="font-mono">P = 3/6 = 1/2 = 50%</div>
-                <div className="text-[10px] mt-1" style={{ opacity: 0.7 }}>
-                  Cas favorables: {'{2, 4, 6}'}
-                </div>
+        <ExperimentSidebar.Section title="Exemples" noDivider>
+          <CollapsibleSection title="Probabilités usuelles" icon={Lightbulb} defaultOpen={false}>
+            <div className="space-y-1.5 text-[11px]">
+              <div className="px-2 py-1 border-l-2 border-[rgba(30,58,95,0.4)]">
+                <div style={{ fontWeight: 700 }}>Nombre pair</div>
+                <div className="font-mono">P = 3/6 = 1/2 = 50 %</div>
+                <div className="opacity-60">{'{2, 4, 6}'}</div>
               </div>
-              <div className="p-2 bg-gray-50 rounded">
-                <div className="font-bold mb-1">Obtenir un nombre &gt; 4</div>
-                <div className="font-mono">P = 2/6 = 1/3 ≈ 33.3%</div>
-                <div className="text-[10px] mt-1" style={{ opacity: 0.7 }}>
-                  Cas favorables: {'{5, 6}'}
-                </div>
+              <div className="px-2 py-1 border-l-2 border-[rgba(30,58,95,0.4)]">
+                <div style={{ fontWeight: 700 }}>Nombre &gt; 4</div>
+                <div className="font-mono">P = 2/6 = 1/3 ≈ 33.3 %</div>
+                <div className="opacity-60">{'{5, 6}'}</div>
               </div>
-              <div className="p-2 bg-gray-50 rounded">
-                <div className="font-bold mb-1">Obtenir un multiple de 3</div>
-                <div className="font-mono">P = 2/6 = 1/3 ≈ 33.3%</div>
-                <div className="text-[10px] mt-1" style={{ opacity: 0.7 }}>
-                  Cas favorables: {'{3, 6}'}
-                </div>
+              <div className="px-2 py-1 border-l-2 border-[rgba(30,58,95,0.4)]">
+                <div style={{ fontWeight: 700 }}>Multiple de 3</div>
+                <div className="font-mono">P = 2/6 = 1/3 ≈ 33.3 %</div>
+                <div className="opacity-60">{'{3, 6}'}</div>
               </div>
             </div>
           </CollapsibleSection>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main className="flex-1 relative overflow-hidden p-8" style={{ backgroundColor: 'var(--color-background)' }}>

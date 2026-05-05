@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
@@ -311,27 +312,29 @@ export default function PendulumPage() {
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
       {/* ============ SIDEBAR ============ */}
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+      <ExperimentSidebar
+        title="Pendule Simple"
+        storageKey="pendulum"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Mécanique · MEC·01
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Pendule Simple</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Oscillations, énergie et approximation petits angles.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          {/* Feedback contextuel */}
-          <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-blue-100 bg-blue-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-blue-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Contrôles */}
+        <ExperimentSidebar.Section title="Contrôles">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <button
@@ -339,33 +342,31 @@ export default function PendulumPage() {
                   setIsPlaying((p) => !p);
                   setInteractionCount((c) => c + 1);
                 }}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors text-[11px] font-bold uppercase tracking-wider"
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--color-primary)] text-white hover:opacity-90 transition-opacity text-[11px] font-bold uppercase tracking-wider"
               >
                 {isPlaying ? <Pause size={14} /> : <Play size={14} />}
                 {isPlaying ? 'Pause' : 'Lancer'}
               </button>
               <button
                 onClick={() => resetSim()}
-                className="px-3 py-2 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors text-zinc-600"
+                className="px-3 py-2 border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
                 title="Réinitialiser"
               >
                 <RotateCcw size={14} />
               </button>
             </div>
-            <div className="text-[10px] font-mono text-zinc-400 text-center">
+            <div className="text-[10px] font-mono opacity-50 text-center">
               t = {tElapsed.toFixed(2)} s
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Paramètres */}
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Paramètres</div>
-
-            {/* Longueur */}
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-3">
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Longueur L</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{L.toFixed(2)} m</span>
+                <label className="text-[11px] opacity-70">Longueur L</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{L.toFixed(2)} m</span>
               </div>
               <input
                 type="range"
@@ -376,15 +377,14 @@ export default function PendulumPage() {
                 onChange={(e) => {
                   setL(parseFloat(e.target.value));
                 }}
-                className="w-full accent-zinc-900"
+                className="w-full accent-[var(--color-primary)]"
               />
             </div>
 
-            {/* Masse */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Masse m</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{mass.toFixed(2)} kg</span>
+                <label className="text-[11px] opacity-70">Masse m</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{mass.toFixed(2)} kg</span>
               </div>
               <input
                 type="range"
@@ -393,15 +393,14 @@ export default function PendulumPage() {
                 step="0.1"
                 value={mass}
                 onChange={(e) => setMass(parseFloat(e.target.value))}
-                className="w-full accent-zinc-900"
+                className="w-full accent-[var(--color-primary)]"
               />
             </div>
 
-            {/* Angle initial */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Angle initial θ₀</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{theta0Deg.toFixed(0)}°</span>
+                <label className="text-[11px] opacity-70">Angle initial θ₀</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{theta0Deg.toFixed(0)}°</span>
               </div>
               <input
                 type="range"
@@ -419,15 +418,14 @@ export default function PendulumPage() {
                   setTElapsed(0);
                   setIsPlaying(false);
                 }}
-                className="w-full accent-zinc-900"
+                className="w-full accent-[var(--color-primary)]"
               />
             </div>
 
-            {/* Frottements */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Frottements b</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{damping.toFixed(2)} s⁻¹</span>
+                <label className="text-[11px] opacity-70">Frottements b</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{damping.toFixed(2)} s⁻¹</span>
               </div>
               <input
                 type="range"
@@ -436,132 +434,134 @@ export default function PendulumPage() {
                 step="0.01"
                 value={damping}
                 onChange={(e) => setDamping(parseFloat(e.target.value))}
-                className="w-full accent-zinc-900"
+                className="w-full accent-[var(--color-primary)]"
               />
-              <div className="text-[9px] text-zinc-400 mt-1">
+              <div className="text-[9px] opacity-50 mt-1">
                 {damping === 0 ? 'Sans frottement (oscille indéfiniment)' : damping < 0.2 ? 'Léger amortissement' : damping < 0.5 ? 'Amortissement marqué' : 'Amortissement fort'}
               </div>
             </div>
-
-            {/* Gravité */}
-            <div>
-              <div className="text-[10px] font-medium text-zinc-600 mb-1.5">Planète</div>
-              <div className="grid grid-cols-2 gap-1.5">
-                {(Object.keys(GRAVITIES) as (keyof typeof GRAVITIES)[]).map((k) => (
-                  <button
-                    key={k}
-                    onClick={() => {
-                      setGravityKey(k);
-                    }}
-                    className={`px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-all ${
-                      gravityKey === k
-                        ? 'bg-zinc-900 text-white border-zinc-900'
-                        : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
-                    }`}
-                  >
-                    <div>{GRAVITIES[k].name}</div>
-                    <div className="text-[8px] font-mono opacity-70 mt-0.5">{GRAVITIES[k].g} m/s²</div>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Affichage */}
+        <ExperimentSidebar.Section title="Planète">
+          <div className="grid grid-cols-2 gap-1.5">
+            {(Object.keys(GRAVITIES) as (keyof typeof GRAVITIES)[]).map((k) => (
+              <button
+                key={k}
+                onClick={() => {
+                  setGravityKey(k);
+                }}
+                className={`px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider border transition-all ${
+                  gravityKey === k
+                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+                    : 'bg-transparent border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+                }`}
+              >
+                <div>{GRAVITIES[k].name}</div>
+                <div className="text-[8px] font-mono opacity-70 mt-0.5">{GRAVITIES[k].g} m/s²</div>
+              </button>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Affichage">
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Affichage</div>
             {[
               { key: 'forces', label: 'Vecteurs force', state: showForces, set: setShowForces },
               { key: 'linear', label: 'Approx. linéaire (fantôme)', state: showLinear, set: setShowLinear },
               { key: 'trace', label: 'Trajectoire', state: showTrace, set: setShowTrace },
               { key: 'energies', label: 'Barres d\'énergie', state: showEnergies, set: setShowEnergies },
             ].map((opt) => (
-              <label key={opt.key} className="flex items-center justify-between text-[11px] text-zinc-700 cursor-pointer">
+              <label key={opt.key} className="flex items-center justify-between text-[11px] cursor-pointer">
                 <span>{opt.label}</span>
                 <input
                   type="checkbox"
                   checked={opt.state}
                   onChange={(e) => opt.set(e.target.checked)}
-                  className="accent-zinc-900"
+                  className="accent-[var(--color-primary)]"
                 />
               </label>
             ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Stats */}
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Mesures</div>
+        <ExperimentSidebar.Section title="Mesures">
+          <div className="space-y-2">
             <Stat label="Période (linéaire)" value={`${periodLinear.toFixed(3)} s`} />
             <Stat label="Période (exacte)" value={`${periodExact.toFixed(3)} s`} highlight={Math.abs(theta0Deg) > 30} />
             <Stat label="Écart période" value={`+${((periodExact / periodLinear - 1) * 100).toFixed(2)} %`} />
-            <div className="h-px bg-zinc-200 my-1"></div>
+            <div className="h-px bg-[rgba(30,58,95,0.18)] my-1"></div>
             <Stat label="θ (exact)" value={`${((theta * 180) / Math.PI).toFixed(1)}°`} />
             <Stat label="ω" value={`${omega.toFixed(2)} rad/s`} />
             <Stat label="v = L·ω" value={`${v.toFixed(2)} m/s`} />
-            <div className="h-px bg-zinc-200 my-1"></div>
+            <div className="h-px bg-[rgba(30,58,95,0.18)] my-1"></div>
             <Stat label="Énergie totale" value={`${Etot.toFixed(3)} J`} />
             <Stat label="Écart exact/linéaire" value={`${deviation.toFixed(2)}°`} highlight={deviation > 2} />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Formules */}
-          <FormulaBox title="Période (petits angles)" variant="subtle">
-            T = 2π√(L/g)
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              Avec L = {L.toFixed(2)} m et g = {g.toFixed(2)} m/s²<br />
-              <span className="font-mono">T ≈ {periodLinear.toFixed(3)} s</span>
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Période (petits angles)" variant="subtle">
+              T = 2π√(L/g)
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                Avec L = {L.toFixed(2)} m et g = {g.toFixed(2)} m/s²<br />
+                <span className="font-mono">T ≈ {periodLinear.toFixed(3)} s</span>
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title="Équation du mouvement" variant="highlight">
-            θ̈ + (g/L)·sin(θ) = 0
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              Non-linéaire. Pour θ petit, sin(θ) ≈ θ, et on retrouve T = 2π√(L/g).
-            </div>
-          </FormulaBox>
+            <FormulaBox title="Équation du mouvement" variant="highlight">
+              θ̈ + (g/L)·sin(θ) = 0
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                Non-linéaire. Pour θ petit, sin(θ) ≈ θ, et on retrouve T = 2π√(L/g).
+              </div>
+            </FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Théorie */}
-          <CollapsibleSection title="Qu'est-ce qu'un pendule ?" icon={BookOpen}>
-            <p className="mb-2">
-              Un <strong>pendule simple</strong> est une masse ponctuelle suspendue à un fil sans masse, oscillant sous l'effet de la gravité.
-            </p>
-            <ul className="list-disc list-inside space-y-1 mb-2">
-              <li>La <strong>longueur L</strong> est la distance pivot → masse</li>
-              <li>La <strong>gravité g</strong> impose la force de rappel</li>
-              <li>La <strong>période T</strong> est le temps d'un aller-retour complet</li>
-            </ul>
-            <p className="text-[11px] mt-2 text-zinc-500 italic">
-              Curiosité : la période ne dépend <strong>pas</strong> de la masse ! (Galilée, 1602)
-            </p>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie">
+          <div className="space-y-3">
+            <CollapsibleSection title="Qu'est-ce qu'un pendule ?" icon={BookOpen}>
+              <p className="mb-2">
+                Un <strong>pendule simple</strong> est une masse ponctuelle suspendue à un fil sans masse, oscillant sous l'effet de la gravité.
+              </p>
+              <ul className="list-disc list-inside space-y-1 mb-2">
+                <li>La <strong>longueur L</strong> est la distance pivot → masse</li>
+                <li>La <strong>gravité g</strong> impose la force de rappel</li>
+                <li>La <strong>période T</strong> est le temps d'un aller-retour complet</li>
+              </ul>
+              <p className="text-[11px] mt-2 opacity-60 italic">
+                Curiosité : la période ne dépend <strong>pas</strong> de la masse ! (Galilée, 1602)
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="L'approximation des petits angles" icon={Lightbulb}>
-            <p className="mb-2">
-              Pour θ petit (≲ 15°), on peut écrire <span className="font-mono">sin(θ) ≈ θ</span>.
-            </p>
-            <p className="mb-2">
-              L'équation devient <strong>linéaire</strong> : θ̈ + (g/L)·θ = 0. C'est un oscillateur harmonique.
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              Au-delà de 30°, l'erreur devient significative : à 90°, la période réelle est ~18% plus longue que T₀.
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="L'approximation des petits angles" icon={Lightbulb}>
+              <p className="mb-2">
+                Pour θ petit (≲ 15°), on peut écrire <span className="font-mono">sin(θ) ≈ θ</span>.
+              </p>
+              <p className="mb-2">
+                L'équation devient <strong>linéaire</strong> : θ̈ + (g/L)·θ = 0. C'est un oscillateur harmonique.
+              </p>
+              <p className="text-[11px] opacity-60">
+                Au-delà de 30°, l'erreur devient significative : à 90°, la période réelle est ~18% plus longue que T₀.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Conservation de l'énergie" icon={Sparkles}>
-            <p className="mb-2">Sans frottement, l'énergie totale est constante :</p>
-            <div className="font-mono text-[11px] bg-zinc-50 p-2 rounded border border-zinc-200 my-2">
-              E = ½·m·v² + m·g·h
-            </div>
-            <p>
-              Aux extrémités : <strong>toute l'énergie est potentielle</strong> (v = 0).
-              Au point le plus bas : <strong>toute l'énergie est cinétique</strong> (h = 0).
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Conservation de l'énergie" icon={Sparkles}>
+              <p className="mb-2">Sans frottement, l'énergie totale est constante :</p>
+              <div className="font-mono text-[11px] bg-zinc-50 p-2 rounded border border-zinc-200 my-2">
+                E = ½·m·v² + m·g·h
+              </div>
+              <p>
+                Aux extrémités : <strong>toute l'énergie est potentielle</strong> (v = 0).
+                Au point le plus bas : <strong>toute l'énergie est cinétique</strong> (h = 0).
+              </p>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Exemples guidés */}
+        <ExperimentSidebar.Section title="Scénarios" noDivider>
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">
-              Scénarios
-            </div>
             {PRESETS.map((p) => (
               <GuidedExample
                 key={p.key}
@@ -572,8 +572,8 @@ export default function PendulumPage() {
               />
             ))}
           </div>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* ============ CANVAS SVG IMMERSIF ============ */}
       <main

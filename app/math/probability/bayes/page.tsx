@@ -770,6 +770,37 @@ export default function BayesTheoremPage() {
                 >
                   {calculations.updateFactor > 1 ? '↗' : '↘'} ×{calculations.updateFactor.toFixed(2)}
                 </text>
+
+                {/* Pedagogical annotation - Bayes formula plugged in */}
+                <g>
+                  <rect x="660" y="56" width="135" height="88" rx="4"
+                    fill="white" stroke="rgb(168, 85, 247)" strokeWidth="1" opacity="0.95" />
+                  <text x="668" y="72" fontSize="9" fontFamily="var(--font-fira-sans)"
+                    fill="rgb(126, 34, 206)" fontWeight="700" letterSpacing="0.05em">
+                    BAYES APPLIQUÉ
+                  </text>
+                  <text x="668" y="88" fontSize="10" fontFamily="var(--font-fira-code)"
+                    fill="#374151">
+                    P(B|A)·P(A)
+                  </text>
+                  <line x1="668" y1="92" x2="788" y2="92" stroke="#374151" strokeWidth="0.7" />
+                  <text x="668" y="104" fontSize="10" fontFamily="var(--font-fira-code)"
+                    fill="#374151">
+                    P(B)
+                  </text>
+                  <text x="668" y="120" fontSize="9" fontFamily="var(--font-fira-code)"
+                    fill="rgb(126, 34, 206)" fontWeight="700">
+                    = {formatPercent(calculations.PB_A)}·{formatPercent(calculations.PA)}
+                  </text>
+                  <text x="668" y="132" fontSize="9" fontFamily="var(--font-fira-code)"
+                    fill="rgb(126, 34, 206)" fontWeight="700">
+                    / {formatPercent(calculations.PB)}
+                  </text>
+                  <text x="668" y="142" fontSize="9" fontFamily="var(--font-fira-code)"
+                    fill="rgb(126, 34, 206)" fontWeight="700">
+                    = {formatPercent(calculations.PA_B)}
+                  </text>
+                </g>
               </svg>
             </div>
 
@@ -1030,10 +1061,7 @@ export default function BayesTheoremPage() {
 
             {/* Formula Breakdown */}
             <div style={{ marginBottom: 'var(--space-lg)' }}>
-              <FormulaBox
-                title="Théorème de Bayes"
-                formula="P(A|B) = P(B|A) × P(A) / P(B)"
-              >
+              <FormulaBox title="Théorème de Bayes">
                 <div style={{
                   fontFamily: 'var(--font-fira-code)',
                   fontSize: '0.95rem',

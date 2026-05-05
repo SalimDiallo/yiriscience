@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
@@ -200,31 +201,33 @@ export default function RefractionPage() {
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
       {/* SIDEBAR */}
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+      <ExperimentSidebar
+        title="Réfraction — Snell-Descartes"
+        storageKey="refraction"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Optique · OPT·01
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Réfraction — Snell-Descartes</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Loi du passage d'un milieu à un autre, angle critique, réflexion totale.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          {/* Feedback */}
-          <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-blue-100 bg-blue-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-blue-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Angle d'incidence */}
+        <ExperimentSidebar.Section title="Angle d'incidence">
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="text-[10px] font-medium text-zinc-600">Angle d'incidence θ₁</label>
-              <span className="text-[11px] font-mono font-bold text-zinc-900">{theta1Deg.toFixed(1)}°</span>
+              <label className="text-[11px] opacity-70">θ₁</label>
+              <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{theta1Deg.toFixed(1)}°</span>
             </div>
             <input
               type="range"
@@ -233,24 +236,24 @@ export default function RefractionPage() {
               step="0.5"
               value={theta1Deg}
               onChange={(e) => setAngleFromSlider(parseFloat(e.target.value))}
-              className="w-full accent-zinc-900"
+              className="w-full accent-[var(--color-primary)]"
             />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Milieux */}
+        <ExperimentSidebar.Section title="Milieux">
           <div className="space-y-3">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Milieux</div>
             <div>
-              <div className="text-[10px] font-medium text-zinc-600 mb-1.5">Milieu 1 (incident) — n₁ = {n1.toFixed(3)}</div>
+              <div className="text-[11px] opacity-70 mb-1.5">Milieu 1 (incident) — n₁ = {n1.toFixed(3)}</div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(Object.keys(MATERIALS) as (keyof typeof MATERIALS)[]).map((k) => (
                   <button
                     key={`n1-${k}`}
                     onClick={() => setN1Key(k)}
-                    className={`px-2 py-1.5 text-[9px] font-bold uppercase tracking-wider rounded-md border transition-all ${
+                    className={`px-2 py-1.5 text-[9px] font-bold uppercase tracking-wider border transition-all ${
                       n1Key === k
-                        ? 'bg-zinc-900 text-white border-zinc-900'
-                        : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
+                        ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+                        : 'bg-transparent border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
                     }`}
                   >
                     <div>{MATERIALS[k].name}</div>
@@ -260,16 +263,16 @@ export default function RefractionPage() {
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-medium text-zinc-600 mb-1.5">Milieu 2 (transmis) — n₂ = {n2.toFixed(3)}</div>
+              <div className="text-[11px] opacity-70 mb-1.5">Milieu 2 (transmis) — n₂ = {n2.toFixed(3)}</div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(Object.keys(MATERIALS) as (keyof typeof MATERIALS)[]).map((k) => (
                   <button
                     key={`n2-${k}`}
                     onClick={() => setN2Key(k)}
-                    className={`px-2 py-1.5 text-[9px] font-bold uppercase tracking-wider rounded-md border transition-all ${
+                    className={`px-2 py-1.5 text-[9px] font-bold uppercase tracking-wider border transition-all ${
                       n2Key === k
-                        ? 'bg-zinc-900 text-white border-zinc-900'
-                        : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
+                        ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+                        : 'bg-transparent border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
                     }`}
                   >
                     <div>{MATERIALS[k].name}</div>
@@ -279,26 +282,26 @@ export default function RefractionPage() {
               </div>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Affichage */}
+        <ExperimentSidebar.Section title="Affichage">
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Affichage</div>
             {[
               { key: 'n', label: 'Normale', state: showNormal, set: setShowNormal },
               { key: 'a', label: 'Angles', state: showAngles, set: setShowAngles },
               { key: 'r', label: 'Rayon réfléchi', state: showReflected, set: setShowReflected },
               { key: 'an', label: 'Animer les photons', state: animateRay, set: setAnimateRay },
             ].map((opt) => (
-              <label key={opt.key} className="flex items-center justify-between text-[11px] text-zinc-700 cursor-pointer">
+              <label key={opt.key} className="flex items-center justify-between text-[11px] cursor-pointer">
                 <span>{opt.label}</span>
-                <input type="checkbox" checked={opt.state} onChange={(e) => opt.set(e.target.checked)} className="accent-zinc-900" />
+                <input type="checkbox" checked={opt.state} onChange={(e) => opt.set(e.target.checked)} className="accent-[var(--color-primary)]" />
               </label>
             ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Stats */}
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Mesures</div>
+        <ExperimentSidebar.Section title="Mesures">
+          <div className="space-y-2">
             <Stat label="θ₁ (incidence)" value={`${theta1Deg.toFixed(2)}°`} />
             {totalReflection ? (
               <Stat label="θ₂ (réfracté)" value="—" highlight />
@@ -309,68 +312,74 @@ export default function RefractionPage() {
             {criticalAngle !== null && (
               <Stat label="θc (critique)" value={`${((criticalAngle * 180) / Math.PI).toFixed(2)}°`} />
             )}
-            <div className="h-px bg-zinc-200 my-1"></div>
+            <div className="h-px bg-[rgba(30,58,95,0.18)] my-1"></div>
             <Stat label="Intensité transmise T" value={`${(fresnel.T * 100).toFixed(1)} %`} />
             <Stat label="Intensité réfléchie R" value={`${(fresnel.R * 100).toFixed(1)} %`} highlight={fresnel.R > 0.5} />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Formules */}
-          <FormulaBox title="Loi de Snell-Descartes" variant="highlight">
-            n₁·sin(θ₁) = n₂·sin(θ₂)
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              {n1.toFixed(2)} × sin({theta1Deg.toFixed(0)}°) = {(n1 * Math.sin(theta1)).toFixed(3)}<br />
-              {!totalReflection && theta2 !== null && (
-                <>
-                  {n2.toFixed(2)} × sin({theta2Deg?.toFixed(1)}°) = {(n2 * Math.sin(theta2)).toFixed(3)} ✓
-                </>
-              )}
-              {totalReflection && <span className="text-red-600 font-bold">⚠ Réflexion totale : sin(θ₂) &gt; 1</span>}
-            </div>
-          </FormulaBox>
-
-          {criticalAngle !== null && (
-            <FormulaBox title="Angle critique" variant="subtle">
-              sin(θc) = n₂ / n₁
-              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-                θc = arcsin({n2.toFixed(2)} / {n1.toFixed(2)}) = {((criticalAngle * 180) / Math.PI).toFixed(2)}°
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Loi de Snell-Descartes" variant="highlight">
+              n₁·sin(θ₁) = n₂·sin(θ₂)
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                {n1.toFixed(2)} × sin({theta1Deg.toFixed(0)}°) = {(n1 * Math.sin(theta1)).toFixed(3)}<br />
+                {!totalReflection && theta2 !== null && (
+                  <>
+                    {n2.toFixed(2)} × sin({theta2Deg?.toFixed(1)}°) = {(n2 * Math.sin(theta2)).toFixed(3)} ✓
+                  </>
+                )}
+                {totalReflection && <span className="text-red-600 font-bold">⚠ Réflexion totale : sin(θ₂) &gt; 1</span>}
               </div>
             </FormulaBox>
-          )}
 
-          {/* Théorie */}
-          <CollapsibleSection title="Qu'est-ce que l'indice de réfraction ?" icon={BookOpen}>
-            <p className="mb-2">
-              L'indice <strong>n = c/v</strong> mesure comment la lumière ralentit dans un milieu (c = vitesse dans le vide, v = vitesse dans le milieu).
-            </p>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Vide / air : n ≈ 1 (la lumière va à c)</li>
-              <li>Eau : n ≈ 1,33 (ralentit de 33 %)</li>
-              <li>Diamant : n ≈ 2,42 (ralentit de 142 %)</li>
-            </ul>
-          </CollapsibleSection>
+            {criticalAngle !== null && (
+              <FormulaBox title="Angle critique" variant="subtle">
+                sin(θc) = n₂ / n₁
+                <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                  θc = arcsin({n2.toFixed(2)} / {n1.toFixed(2)}) = {((criticalAngle * 180) / Math.PI).toFixed(2)}°
+                </div>
+              </FormulaBox>
+            )}
+          </div>
+        </ExperimentSidebar.Section>
 
-          <CollapsibleSection title="Pourquoi ça dévie ?" icon={Lightbulb}>
-            <p className="mb-2">
-              Une onde qui change de vitesse <strong>doit changer de direction</strong> pour préserver la continuité des fronts d'onde à l'interface (analogie : une voiture qui change de revêtement).
-            </p>
-            <p>
-              De <strong>moins dense → plus dense</strong> : le rayon se rapproche de la normale (θ₂ &lt; θ₁).<br />
-              De <strong>plus dense → moins dense</strong> : le rayon s'éloigne de la normale (θ₂ &gt; θ₁).
-            </p>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie">
+          <div className="space-y-3">
+            <CollapsibleSection title="Qu'est-ce que l'indice de réfraction ?" icon={BookOpen}>
+              <p className="mb-2">
+                L'indice <strong>n = c/v</strong> mesure comment la lumière ralentit dans un milieu (c = vitesse dans le vide, v = vitesse dans le milieu).
+              </p>
+              <ul className="list-disc list-inside space-y-1">
+                <li>Vide / air : n ≈ 1 (la lumière va à c)</li>
+                <li>Eau : n ≈ 1,33 (ralentit de 33 %)</li>
+                <li>Diamant : n ≈ 2,42 (ralentit de 142 %)</li>
+              </ul>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Réflexion totale" icon={Droplet}>
-            <p className="mb-2">
-              Quand on passe d'un milieu plus dense (n₁) à un moins dense (n₂), si θ₁ dépasse <strong>θc</strong> tel que sin(θc) = n₂/n₁, la loi de Snell n'a pas de solution : <strong>toute la lumière est réfléchie</strong>.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              Ce phénomène permet la <strong>fibre optique</strong> : la lumière se propage enfermée dans le cœur par réflexions totales successives.
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Pourquoi ça dévie ?" icon={Lightbulb}>
+              <p className="mb-2">
+                Une onde qui change de vitesse <strong>doit changer de direction</strong> pour préserver la continuité des fronts d'onde à l'interface (analogie : une voiture qui change de revêtement).
+              </p>
+              <p>
+                De <strong>moins dense → plus dense</strong> : le rayon se rapproche de la normale (θ₂ &lt; θ₁).<br />
+                De <strong>plus dense → moins dense</strong> : le rayon s'éloigne de la normale (θ₂ &gt; θ₁).
+              </p>
+            </CollapsibleSection>
 
-          {/* Scénarios */}
+            <CollapsibleSection title="Réflexion totale" icon={Droplet}>
+              <p className="mb-2">
+                Quand on passe d'un milieu plus dense (n₁) à un moins dense (n₂), si θ₁ dépasse <strong>θc</strong> tel que sin(θc) = n₂/n₁, la loi de Snell n'a pas de solution : <strong>toute la lumière est réfléchie</strong>.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                Ce phénomène permet la <strong>fibre optique</strong> : la lumière se propage enfermée dans le cœur par réflexions totales successives.
+              </p>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Scénarios" noDivider>
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Scénarios</div>
             {PRESETS.map((p) => (
               <GuidedExample
                 key={p.key}
@@ -381,8 +390,8 @@ export default function RefractionPage() {
               />
             ))}
           </div>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* CANVAS */}
       <main

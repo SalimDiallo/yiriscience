@@ -672,6 +672,76 @@ export default function CentralLimitTheoremPage() {
                       Courbe normale
                     </text>
                   </g>
+
+                  {/* Pedagogical annotations - TCL formula and live comparison */}
+                  {/* Top-left : TCL formula */}
+                  <g>
+                    <rect x="70" y="58" width="290" height="68" rx="4"
+                      fill="white" stroke="var(--color-primary)" strokeWidth="1" opacity="0.95" />
+                    <text x="80" y="76" fontSize="10" fontFamily="var(--font-fira-sans)"
+                      fill="var(--color-primary)" fontWeight="700" letterSpacing="0.05em">
+                      THÉORÈME CENTRAL LIMITE
+                    </text>
+                    <text x="80" y="94" fontSize="11" fontFamily="var(--font-fira-code)"
+                      fill="#1F2937" fontWeight="700">
+                      X̄ ~ N(μ, σ²/n)  pour n grand
+                    </text>
+                    <text x="80" y="110" fontSize="10" fontFamily="var(--font-fira-code)"
+                      fill="#374151">
+                      μ_X̄ = μ = {theoreticalStats.populationMu.toFixed(3)}
+                    </text>
+                    <text x="80" y="123" fontSize="10" fontFamily="var(--font-fira-code)"
+                      fill="#374151">
+                      σ_X̄ = σ/√n = {theoreticalStats.populationSigma.toFixed(3)}/√{sampleSize} ≈ {theoreticalStats.expectedStdDev.toFixed(4)}
+                    </text>
+                  </g>
+
+                  {/* Comparison observed vs theoretical */}
+                  {sampleMeans.length > 0 && (() => {
+                    const meanError = Math.abs(statistics.mean - theoreticalStats.expectedMean);
+                    const stdError = Math.abs(statistics.stdDev - theoreticalStats.expectedStdDev);
+                    return (
+                      <g>
+                        <rect x="380" y="58" width="210" height="68" rx="4"
+                          fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1" opacity="0.95" />
+                        <text x="390" y="76" fontSize="10" fontFamily="var(--font-fira-sans)"
+                          fill="#92400E" fontWeight="700" letterSpacing="0.05em">
+                          OBSERVÉ vs THÉORIQUE
+                        </text>
+                        <text x="390" y="94" fontSize="10" fontFamily="var(--font-fira-code)"
+                          fill="#78350F">
+                          X̄_obs = {statistics.mean.toFixed(3)} (Δ {meanError.toFixed(3)})
+                        </text>
+                        <text x="390" y="108" fontSize="10" fontFamily="var(--font-fira-code)"
+                          fill="#78350F">
+                          σ_obs = {statistics.stdDev.toFixed(3)} (Δ {stdError.toFixed(3)})
+                        </text>
+                        <text x="390" y="122" fontSize="9" fontFamily="var(--font-fira-sans)"
+                          fill="#92400E" fontStyle="italic">
+                          {sampleMeans.length} échantillons · n = {sampleSize}
+                        </text>
+                      </g>
+                    );
+                  })()}
+
+                  {/* Mean vertical line annotation */}
+                  {sampleMeans.length > 0 && (() => {
+                    const { min, max } = statistics;
+                    const range = max - min;
+                    if (range === 0) return null;
+                    const xMu = 60 + ((theoreticalStats.expectedMean - min) / range) * 680;
+                    if (xMu < 60 || xMu > 760) return null;
+                    return (
+                      <g>
+                        <line x1={xMu} y1="50" x2={xMu} y2="350"
+                          stroke="#DC2626" strokeWidth="1.5" strokeDasharray="4,3" opacity="0.7" />
+                        <text x={xMu + 4} y="48" fontSize="10"
+                          fontFamily="var(--font-fira-code)" fill="#DC2626" fontWeight="700">
+                          μ = {theoreticalStats.expectedMean.toFixed(2)}
+                        </text>
+                      </g>
+                    );
+                  })()}
                 </svg>
               )}
             </div>

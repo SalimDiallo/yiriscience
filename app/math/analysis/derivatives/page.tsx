@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
@@ -348,20 +349,10 @@ export default function DerivativesPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      {/* Sidebar */}
-      <aside className="w-80 border-r border-zinc-200 bg-white flex flex-col z-20 shadow-xl overflow-hidden">
-        <div className="px-6 py-8 border-b border-zinc-100 bg-zinc-50/50">
-          <h1 className="text-lg font-bold text-zinc-900 tracking-tight uppercase italic mb-2">
-            Dérivées
-          </h1>
-          <p className="text-[10px] text-zinc-500 leading-relaxed">
-            Visualisez la pente de la tangente
-          </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
-          {/* Section pédagogique */}
-          <CollapsibleSection title="Qu'est-ce qu'une dérivée ?" icon="📐" defaultOpen={true}>
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar title="Dérivées" storageKey="derivatives" defaultWidth={340} minWidth={280} maxWidth={520}>
+        <ExperimentSidebar.Section title="Comprendre">
+          <CollapsibleSection title="Qu'est-ce qu'une dérivée ?" defaultOpen={true}>
             <p className="mb-3">
               La <span className="font-bold">dérivée f'(x₀)</span> représente la{' '}
               <span className="font-bold">pente de la tangente</span> à la courbe au point x₀.
@@ -373,205 +364,133 @@ export default function DerivativesPage() {
               C'est le <span className="font-bold">taux de variation instantané</span> de la fonction.
             </p>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
-          {/* Choix de fonction */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Fonction
-            </h3>
-            <div className="space-y-2">
-              {functions.map((f, idx) => (
-                <div key={idx} className="relative group">
-                  <button
-                    onClick={() => setSelectedFunction(idx)}
-                    className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${
-                      selectedFunction === idx
-                        ? 'bg-blue-50 border-blue-300 text-blue-900'
-                        : 'bg-white border-zinc-200 text-zinc-600 hover:border-blue-200'
-                    }`}
-                  >
-                    <div className="font-mono text-[10px] font-bold">{f.formula}</div>
-                  </button>
-                  {f.custom && (
-                    <button
-                      onClick={() => removeCustomFunction(idx)}
-                      className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center bg-red-100 text-red-600 rounded opacity-0 group-hover:opacity-100 transition-opacity text-xs font-bold hover:bg-red-200"
-                      title="Supprimer"
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Add custom function */}
-            <div className="pt-3 border-t border-zinc-200 space-y-2">
-              <h4 className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">
-                Fonction personnalisée
-              </h4>
-              <div className="space-y-2">
-                <input
-                  type="text"
-                  value={customExpression}
-                  onChange={(e) => setCustomExpression(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      addCustomFunction();
-                    }
-                  }}
-                  placeholder="Ex: x^2 + 3*x - 1"
-                  className="w-full px-3 py-2 text-xs border border-zinc-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
-                />
-                {customError && (
-                  <p className="text-[9px] text-red-600">{customError}</p>
-                )}
+        <ExperimentSidebar.Section title="Fonction">
+          <div className="space-y-1">
+            {functions.map((f, idx) => (
+              <div key={idx} className="relative group">
                 <button
-                  onClick={addCustomFunction}
-                  className="w-full px-3 py-2 bg-green-50 border-2 border-green-300 text-green-700 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-green-100 transition-all"
+                  onClick={() => setSelectedFunction(idx)}
+                  className={`w-full text-left px-2 py-1.5 text-xs border transition-colors ${
+                    selectedFunction === idx
+                      ? 'border-[var(--color-primary)] bg-[rgba(30,58,95,0.06)]'
+                      : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+                  }`}
                 >
-                  + Ajouter
+                  <div className="font-mono" style={{ fontWeight: 700 }}>{f.formula}</div>
                 </button>
-                <div className="p-2 bg-blue-50 rounded text-[9px] text-blue-700 leading-relaxed">
-                  <p className="font-bold mb-1">Syntaxe:</p>
-                  <p>• x^2, x**2 ou x² (puissance)</p>
-                  <p>• sin(x), cos(x), tan(x)</p>
-                  <p>• exp(x), ln(x), sqrt(x)</p>
-                  <p>• pi, e (constantes)</p>
-                </div>
+                {f.custom && (
+                  <button
+                    onClick={() => removeCustomFunction(idx)}
+                    className="absolute top-0.5 right-0.5 w-5 h-5 flex items-center justify-center text-red-700 opacity-0 group-hover:opacity-100 transition-opacity text-xs hover:bg-red-50"
+                    title="Supprimer"
+                  >
+                    ×
+                  </button>
+                )}
               </div>
-            </div>
-          </section>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Valeurs */}
-          <section className="space-y-3 p-4 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div>
-              <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 block mb-2">
-                Position x₀
-              </label>
-              <input
-                type="range"
-                min="-5"
-                max="5"
-                step="0.1"
-                value={x0}
-                onChange={(e) => setX0(parseFloat(e.target.value))}
-                className="w-full"
-              />
-              <div className="text-xs font-mono text-zinc-600 mt-1">x₀ = {x0.toFixed(2)}</div>
+        <ExperimentSidebar.Section title="Fonction personnalisée">
+          <div className="space-y-2">
+            <input
+              type="text"
+              value={customExpression}
+              onChange={(e) => setCustomExpression(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') addCustomFunction(); }}
+              placeholder="Ex: x^2 + 3*x - 1"
+              className="w-full px-2 py-1 text-xs bg-transparent border border-[rgba(30,58,95,0.25)] focus:border-[var(--color-primary)] focus:outline-none font-mono"
+            />
+            {customError && <p className="text-[11px] text-red-700">{customError}</p>}
+            <button
+              onClick={addCustomFunction}
+              className="w-full py-1.5 text-xs border border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90 transition-colors"
+              style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
+            >
+              + Ajouter
+            </button>
+            <div className="px-2 py-1.5 border-l-2 border-[var(--color-primary)] text-[11px] space-y-0.5">
+              <div style={{ fontWeight: 700 }}>Syntaxe</div>
+              <div className="opacity-70">x^2, sin(x), exp(x), sqrt(x), ln(x), pi, e…</div>
             </div>
+          </div>
+        </ExperimentSidebar.Section>
 
-            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-zinc-200">
-              <div>
-                <div className="text-[9px] font-bold text-zinc-400 uppercase mb-1">f(x₀)</div>
-                <div className="font-mono text-sm text-zinc-900">{y0.toFixed(3)}</div>
-              </div>
-              <div>
-                <div className="text-[9px] font-bold text-zinc-400 uppercase mb-1">f'(x₀)</div>
-                <div className="font-mono text-sm text-blue-600 font-bold">{dy0.toFixed(3)}</div>
-              </div>
+        <ExperimentSidebar.Section title="Position">
+          <label className="text-xs flex justify-between mb-1">x₀ <span className="font-mono" style={{ fontWeight: 700 }}>{x0.toFixed(2)}</span></label>
+          <input type="range" min="-5" max="5" step="0.1" value={x0}
+            onChange={(e) => setX0(parseFloat(e.target.value))}
+            className="w-full accent-[var(--color-primary)]" />
+          <div className="grid grid-cols-2 gap-1.5 mt-2">
+            <div className="px-2 py-1.5 border border-[rgba(30,58,95,0.25)]">
+              <div className="text-[10px] opacity-60">f(x₀)</div>
+              <div className="font-mono text-sm" style={{ fontWeight: 700 }}>{y0.toFixed(3)}</div>
             </div>
-
-            <FormulaBox variant="subtle" title="Équation de la tangente">
-              y = {dy0.toFixed(2)}(x - {x0.toFixed(2)}) + {y0.toFixed(2)}
+            <div className="px-2 py-1.5 border border-[rgba(30,58,95,0.25)]">
+              <div className="text-[10px] opacity-60">f'(x₀)</div>
+              <div className="font-mono text-sm text-blue-700" style={{ fontWeight: 700 }}>{dy0.toFixed(3)}</div>
+            </div>
+          </div>
+          <div className="mt-2">
+            <FormulaBox variant="subtle" title="Tangente">
+              y = {dy0.toFixed(2)}(x − {x0.toFixed(2)}) + {y0.toFixed(2)}
             </FormulaBox>
-          </section>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Options */}
-          <section className="space-y-2">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500 mb-3">
-              Affichage
-            </h3>
-            <label className="flex items-center space-x-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showTangent}
-                onChange={(e) => setShowTangent(e.target.checked)}
-                className="w-4 h-4 rounded border-zinc-300"
-              />
-              <span className="text-xs text-zinc-600">Afficher la tangente</span>
+        <ExperimentSidebar.Section title="Affichage">
+          <div className="space-y-1.5 text-xs">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={showTangent} onChange={(e) => setShowTangent(e.target.checked)} className="w-3.5 h-3.5 accent-[var(--color-primary)]" />
+              <span>Tangente</span>
             </label>
-            <label className="flex items-center space-x-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showSecant}
-                onChange={(e) => setShowSecant(e.target.checked)}
-                className="w-4 h-4 rounded border-zinc-300"
-              />
-              <span className="text-xs text-zinc-600">Afficher la sécante (h = {h.toFixed(1)})</span>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={showSecant} onChange={(e) => setShowSecant(e.target.checked)} className="w-3.5 h-3.5 accent-[var(--color-primary)]" />
+              <span>Sécante (h = {h.toFixed(1)})</span>
             </label>
             {showSecant && (
-              <div className="pl-6 space-y-2">
-                <input
-                  type="range"
-                  min="0.1"
-                  max="3"
-                  step="0.1"
-                  value={h}
+              <div className="pl-5 space-y-1.5">
+                <input type="range" min="0.1" max="3" step="0.1" value={h}
                   onChange={(e) => setH(parseFloat(e.target.value))}
-                  className="w-full"
-                  disabled={isAnimating}
-                />
-                <div className="text-[10px] text-zinc-500">
-                  Pente sécante: {secantSlope.toFixed(3)}
-                </div>
+                  className="w-full accent-[var(--color-primary)]" disabled={isAnimating} />
+                <div className="text-[11px] opacity-70">Pente sécante : {secantSlope.toFixed(3)}</div>
                 <button
                   onClick={animateLimit}
-                  className={`w-full px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
-                    isAnimating
-                      ? 'bg-red-50 border-2 border-red-300 text-red-700'
-                      : 'bg-blue-50 border-2 border-blue-300 text-blue-700 hover:bg-blue-100'
+                  className={`w-full py-1.5 text-xs border transition-colors ${
+                    isAnimating ? 'border-red-600 text-red-700 hover:bg-red-50' : 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90'
                   }`}
+                  style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
                 >
                   {isAnimating ? '⏸ Arrêter' : '▶ Animer h → 0'}
                 </button>
               </div>
             )}
-          </section>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Exemples guidés */}
-          <section className="space-y-2 pt-4 border-t border-zinc-100">
-            <h4 className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">
-              Exemples guidés
-            </h4>
-
+        <ExperimentSidebar.Section title="Exemples" noDivider>
+          <div className="space-y-2">
             <GuidedExample
               title="Maximum local"
-              description="Au sommet, la dérivée est nulle (pente = 0)"
-              icon="⛰️"
-              onActivate={() => {
-                setSelectedFunction(0);
-                setX0(2);
-                setShowTangent(true);
-              }}
+              description="Au sommet, la dérivée est nulle"
+              onActivate={() => { setSelectedFunction(0); setX0(2); setShowTangent(true); }}
             />
-
             <GuidedExample
               title="Point d'inflexion"
               description="La courbure change de sens"
-              icon="〰️"
-              onActivate={() => {
-                setSelectedFunction(1);
-                setX0(0);
-                setShowTangent(true);
-              }}
+              onActivate={() => { setSelectedFunction(1); setX0(0); setShowTangent(true); }}
             />
-
             <GuidedExample
               title="Approximation linéaire"
-              description="Comparer sécante et tangente quand h→0"
-              icon="📊"
-              onActivate={() => {
-                setSelectedFunction(2);
-                setX0(1);
-                setShowSecant(true);
-                setShowTangent(true);
-                setH(1.5);
-              }}
+              description="Sécante vs tangente quand h → 0"
+              onActivate={() => { setSelectedFunction(2); setX0(1); setShowSecant(true); setShowTangent(true); setH(1.5); }}
             />
-          </section>
-        </div>
-      </aside>
+          </div>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main

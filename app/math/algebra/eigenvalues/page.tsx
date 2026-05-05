@@ -1,8 +1,10 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
+import { RotateCcw } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 type Matrix2x2 = [[number, number], [number, number]];
@@ -179,246 +181,185 @@ export default function EigenvaluesPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none">
-      {/* Sidebar */}
-      <aside className="w-80 border-r border-zinc-200 bg-white flex flex-col z-20 shadow-xl overflow-hidden">
-        <div className="px-6 py-8 border-b border-zinc-100 bg-zinc-50/50">
-          <h1 className="text-lg font-bold text-zinc-900 tracking-tight uppercase italic mb-2">
-            Valeurs Propres
-          </h1>
-          <p className="text-[9px] text-zinc-400 leading-relaxed">
-            Découvrez les vecteurs qui conservent leur direction lors d'une transformation
-          </p>
-        </div>
+      {/* Sidebar sobre, redimensionnable et masquable */}
+      <ExperimentSidebar
+        title="Valeurs propres"
+        storageKey="eigenvalues"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        {/* Matrice A */}
+        <ExperimentSidebar.Section title="Matrice A">
+          <div className="grid grid-cols-2 gap-1.5">
+            {matrix.map((row, i) => row.map((val, j) => (
+              <input
+                key={`${i}-${j}`}
+                type="number"
+                step="0.1"
+                value={val.toFixed(2)}
+                className="h-9 px-2 text-center bg-transparent border border-[rgba(30,58,95,0.25)] outline-none font-mono text-sm focus:border-[var(--color-primary)] transition-colors"
+                onChange={(e) => updateMatrixCell(i, j, parseFloat(e.target.value) || 0)}
+              />
+            )))}
+          </div>
+        </ExperimentSidebar.Section>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
-          {/* Matrice */}
-          <section className="space-y-4">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Matrice A
-            </h3>
-            <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200">
-              <div className="grid grid-cols-2 gap-2">
-                {matrix.map((row, i) => row.map((val, j) => (
-                  <input
-                    key={`${i}-${j}`}
-                    type="number"
-                    step="0.1"
-                    value={val.toFixed(2)}
-                    className="w-full h-10 text-center bg-white border border-zinc-200 rounded-md outline-none font-mono text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
-                    onChange={(e) => updateMatrixCell(i, j, parseFloat(e.target.value) || 0)}
-                  />
-                )))}
-              </div>
+        {/* Valeurs propres */}
+        <ExperimentSidebar.Section title="λ — valeurs propres">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between px-2 py-1.5 border-l-2 border-blue-600">
+              <span className="text-[11px] opacity-70">λ₁</span>
+              <span className="font-mono text-sm text-blue-700" style={{ fontWeight: 700 }}>
+                {formatComplex(eigenvalues.lambda1)}
+              </span>
             </div>
-          </section>
+            <div className="flex items-center justify-between px-2 py-1.5 border-l-2 border-fuchsia-600">
+              <span className="text-[11px] opacity-70">λ₂</span>
+              <span className="font-mono text-sm text-fuchsia-700" style={{ fontWeight: 700 }}>
+                {formatComplex(eigenvalues.lambda2)}
+              </span>
+            </div>
+            {hasRealEigenvalues ? (
+              <div className="px-2 py-1 border-l-2 border-green-600 text-[11px]">
+                ✓ <strong>Réelles</strong> — vecteurs propres visibles sur le plan.
+              </div>
+            ) : (
+              <div className="px-2 py-1 border-l-2 border-orange-600 text-[11px]">
+                ⚠ <strong>Complexes</strong> — rotation pure, pas de vecteurs propres réels.
+              </div>
+            )}
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Section pédagogique */}
+        {/* Théorie */}
+        <ExperimentSidebar.Section title="Comprendre">
           <CollapsibleSection title="Qu'est-ce qu'une valeur propre ?">
-            <p className="mb-2">
-              Un <strong>vecteur propre</strong> est un vecteur qui ne change que d'<strong>échelle</strong> lors de la transformation (pas de rotation).
+            <p className="mb-2 text-xs">
+              Un <strong>vecteur propre</strong> ne change que d'<strong>échelle</strong> lors de la transformation (pas de rotation).
             </p>
-            <p className="mb-2">
-              L'équation fondamentale : <span className="font-mono font-bold">A·v = λ·v</span>
+            <p className="mb-2 text-xs">
+              Équation : <span className="font-mono" style={{ fontWeight: 700 }}>A·v = λ·v</span>
             </p>
-            <ul className="list-disc list-inside space-y-1 mb-2">
-              <li><strong>v</strong> : vecteur propre (direction invariante)</li>
-              <li><strong>λ</strong> : valeur propre (facteur d'échelle)</li>
-              <li>Si λ &gt; 1 : le vecteur s'<strong>étire</strong></li>
-              <li>Si 0 &lt; λ &lt; 1 : le vecteur se <strong>compresse</strong></li>
-              <li>Si λ &lt; 0 : le vecteur s'<strong>inverse</strong></li>
+            <ul className="list-disc list-inside space-y-0.5 text-[11px]">
+              <li><strong>v</strong> : direction invariante</li>
+              <li><strong>λ</strong> : facteur d'échelle</li>
+              <li>λ &gt; 1 : étirement</li>
+              <li>0 &lt; λ &lt; 1 : compression</li>
+              <li>λ &lt; 0 : inversion</li>
             </ul>
-            <p className="text-[10px] mt-2 text-zinc-500">
-              Observez le cercle de vecteurs : les vecteurs propres restent dans leur direction !
-            </p>
           </CollapsibleSection>
+        </ExperimentSidebar.Section>
 
+        {/* Formules / calcul */}
+        <ExperimentSidebar.Section title="Formules">
           {hasRealEigenvalues ? (
             <>
               <FormulaBox title="Équation caractéristique" variant="highlight">
                 det(A - λI) = 0
               </FormulaBox>
-              <FormulaBox title="Formule 2×2 appliquée" variant="subtle">
-                λ = (tr ± √Δ) / 2
-                <div className="mt-2 text-[10px] text-zinc-600 font-normal text-left space-y-0.5">
-                  <div>tr(A) = {trace.toFixed(2)}, det(A) = {det.toFixed(2)}</div>
-                  <div>Δ = tr² - 4·det = {discriminant.toFixed(2)}</div>
-                </div>
-              </FormulaBox>
+              <div className="mt-2">
+                <FormulaBox title="Formule 2×2" variant="subtle">
+                  λ = (tr ± √Δ) / 2
+                  <div className="mt-2 text-[10px] opacity-70 font-normal text-left space-y-0.5">
+                    <div>tr(A) = {trace.toFixed(2)}, det(A) = {det.toFixed(2)}</div>
+                    <div>Δ = tr² − 4·det = {discriminant.toFixed(2)}</div>
+                  </div>
+                </FormulaBox>
+              </div>
             </>
           ) : (
-            <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
-              <div className="text-[10px] font-bold text-orange-700 mb-1">⚠️ VALEURS PROPRES COMPLEXES</div>
-              <p className="text-[10px] text-orange-600 leading-relaxed">
-                Cette matrice représente une <strong>rotation pure</strong>. Les vecteurs propres sont complexes (non visibles dans le plan réel).
-              </p>
+            <div className="px-2 py-1.5 border-l-2 border-orange-600 text-[11px]">
+              <strong>Δ &lt; 0</strong> ⇒ valeurs propres complexes conjuguées.
+              <div className="mt-1 opacity-70">tr = {trace.toFixed(2)}, det = {det.toFixed(2)}, Δ = {discriminant.toFixed(2)}</div>
             </div>
           )}
+        </ExperimentSidebar.Section>
 
-          {hasRealEigenvalues && (
-            <div className="grid grid-cols-2 gap-2">
-              <div className="p-2 bg-blue-50 rounded-lg border border-blue-200">
-                <div className="text-[8px] text-blue-600 mb-1">VALEUR PROPRE λ₁</div>
-                <div className="font-mono text-sm font-bold text-blue-900">
-                  {eigenvalues.lambda1.re.toFixed(3)}
-                </div>
-              </div>
-              <div className="p-2 bg-fuchsia-50 rounded-lg border border-fuchsia-200">
-                <div className="text-[8px] text-fuchsia-600 mb-1">VALEUR PROPRE λ₂</div>
-                <div className="font-mono text-sm font-bold text-fuchsia-900">
-                  {eigenvalues.lambda2.re.toFixed(3)}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Exemples guidés */}
+        {/* Exemples guidés */}
+        <ExperimentSidebar.Section title="Exemples">
           <div className="space-y-2">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-2">
-              Exemples guidés
-            </div>
-
             <GuidedExample
               title="Matrice diagonale"
-              description="Vecteurs de base sont vecteurs propres (λ₁=2, λ₂=0.5)"
+              description="λ₁ = 2, λ₂ = 0.5 sur les axes"
               onActivate={() => setMatrix([[2, 0], [0, 0.5]])}
             />
-
             <GuidedExample
               title="Matrice symétrique"
-              description="Toujours des valeurs propres réelles (λ₁=3, λ₂=1)"
+              description="Valeurs propres toujours réelles"
               onActivate={() => setMatrix([[2, 1], [1, 2]])}
             />
-
             <GuidedExample
               title="Rotation pure"
-              description="Valeurs propres complexes, aucun vecteur propre réel"
+              description="Valeurs propres complexes"
               onActivate={() => {
                 const angle = Math.PI / 4;
                 setMatrix([
                   [Math.cos(angle), -Math.sin(angle)],
-                  [Math.sin(angle), Math.cos(angle)]
+                  [Math.sin(angle), Math.cos(angle)],
                 ]);
               }}
             />
-
             <GuidedExample
               title="Cisaillement"
-              description="Un seul vecteur propre (direction horizontale)"
+              description="Un seul vecteur propre"
               onActivate={() => setMatrix([[1, 1], [0, 1]])}
             />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Valeurs propres */}
-          <section className="space-y-4">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Valeurs propres (λ)
-            </h3>
-            <div className="space-y-3">
-              <div className="bg-gradient-to-r from-blue-50 to-blue-100/50 p-4 rounded-xl border border-blue-200">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] text-blue-600 uppercase tracking-wider font-bold">λ₁</span>
-                  <span className="font-mono text-sm font-bold text-blue-900">
-                    {formatComplex(eigenvalues.lambda1)}
-                  </span>
-                </div>
-              </div>
-              <div className="bg-gradient-to-r from-fuchsia-50 to-fuchsia-100/50 p-4 rounded-xl border border-fuchsia-200">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] text-fuchsia-600 uppercase tracking-wider font-bold">λ₂</span>
-                  <span className="font-mono text-sm font-bold text-fuchsia-900">
-                    {formatComplex(eigenvalues.lambda2)}
-                  </span>
-                </div>
-              </div>
-            </div>
+        {/* Presets */}
+        <ExperimentSidebar.Section title="Presets">
+          <div className="grid grid-cols-2 gap-1">
+            {Object.entries(PRESETS).map(([key, preset]) => (
+              <button
+                key={key}
+                onClick={() => loadPreset(key)}
+                className="px-2 py-1.5 text-[11px] text-left border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors"
+                style={{ fontFamily: 'var(--font-pencil)' }}
+              >
+                {preset.name}
+              </button>
+            ))}
+          </div>
+        </ExperimentSidebar.Section>
 
-            {hasRealEigenvalues ? (
-              <div className="p-3 bg-green-50 rounded-lg border border-green-200">
-                <p className="text-[9px] text-green-700 leading-relaxed">
-                  ✓ Valeurs propres réelles : les vecteurs propres sont visibles sur le plan
-                </p>
-              </div>
-            ) : (
-              <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
-                <p className="text-[9px] text-orange-700 leading-relaxed">
-                  ⚠ Valeurs propres complexes : pas de vecteurs propres réels (rotation)
-                </p>
-              </div>
-            )}
-          </section>
+        {/* Affichage */}
+        <ExperimentSidebar.Section title="Affichage">
+          <div className="space-y-1.5 text-xs">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showAllVectors}
+                onChange={(e) => setShowAllVectors(e.target.checked)}
+                className="w-3.5 h-3.5 accent-[var(--color-primary)]"
+              />
+              <span>Tous les vecteurs</span>
+            </label>
+            <label className={`flex items-center gap-2 ${hasRealEigenvalues ? 'cursor-pointer' : 'opacity-50'}`}>
+              <input
+                type="checkbox"
+                checked={showEigenvectors}
+                onChange={(e) => setShowEigenvectors(e.target.checked)}
+                disabled={!hasRealEigenvalues}
+                className="w-3.5 h-3.5 accent-[var(--color-primary)]"
+              />
+              <span>Vecteurs propres</span>
+            </label>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Presets */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Exemples
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              {Object.entries(PRESETS).map(([key, preset]) => (
-                <button
-                  key={key}
-                  onClick={() => loadPreset(key)}
-                  className="px-3 py-2 text-[9px] font-bold uppercase tracking-wider bg-white border border-zinc-200 rounded-lg hover:bg-zinc-50 hover:border-zinc-300 transition-all"
-                >
-                  {preset.name}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Options */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Affichage
-            </h3>
-            <div className="space-y-2">
-              <label className="flex items-center space-x-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showAllVectors}
-                  onChange={(e) => setShowAllVectors(e.target.checked)}
-                  className="w-4 h-4 rounded border-zinc-300"
-                />
-                <span className="text-xs text-zinc-700">Tous les vecteurs</span>
-              </label>
-              <label className="flex items-center space-x-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showEigenvectors}
-                  onChange={(e) => setShowEigenvectors(e.target.checked)}
-                  className="w-4 h-4 rounded border-zinc-300"
-                  disabled={!hasRealEigenvalues}
-                />
-                <span className={`text-xs ${hasRealEigenvalues ? 'text-zinc-700' : 'text-zinc-400'}`}>
-                  Vecteurs propres
-                </span>
-              </label>
-            </div>
-          </section>
-
-          {/* Explication */}
-          <section className="space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-              Concept
-            </h3>
-            <div className="p-4 bg-zinc-50 rounded-xl border border-zinc-200">
-              <p className="text-[10px] text-zinc-600 leading-relaxed">
-                Un <strong>vecteur propre</strong> est un vecteur qui ne change que d'échelle (pas de rotation)
-                lors de la transformation. La <strong>valeur propre</strong> λ est le facteur d'échelle :
-                <span className="font-mono block mt-2 text-zinc-900">A·v = λ·v</span>
-              </p>
-            </div>
-          </section>
-        </div>
-
-        <div className="p-6 bg-zinc-50 border-t border-zinc-100">
+        {/* Reset */}
+        <ExperimentSidebar.Section noDivider>
           <button
             onClick={() => loadPreset('symmetric')}
-            className="w-full py-2 text-[10px] font-bold uppercase tracking-wider bg-white border border-zinc-200 rounded-lg hover:bg-zinc-100 transition-all"
+            className="w-full py-1.5 text-xs border border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)] transition-colors flex items-center justify-center gap-1.5"
+            style={{ fontFamily: 'var(--font-pencil)' }}
           >
-            Réinitialiser
+            <RotateCcw size={12} /> Réinitialiser
           </button>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       {/* Main Canvas */}
       <main

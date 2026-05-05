@@ -1,16 +1,17 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import Link from 'next/link';
-import {
-  ArrowLeft,
-  BookOpen,
-  Play,
-  Trash2,
-  Plus
-} from 'lucide-react';
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
+import {
+    ArrowLeft,
+    BookOpen,
+    Play,
+    Plus,
+    Trash2
+} from 'lucide-react';
+import Link from 'next/link';
+import { useCallback, useMemo, useState } from 'react';
 
 type GateType = 'AND' | 'OR' | 'NOT' | 'NAND' | 'NOR' | 'XOR' | 'XNOR';
 
@@ -365,258 +366,79 @@ export default function LogicGatesPage() {
           gap: 'var(--space-xl)',
           alignItems: 'start'
         }}>
-          {/* Sidebar */}
-          <aside>
-            {/* Gate Selection */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Type de porte
-              </h3>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
+          {/* Sidebar sobre, redimensionnable et masquable */}
+          <ExperimentSidebar title="Portes logiques" storageKey="logic-gates" defaultWidth={340} minWidth={280} maxWidth={520}>
+            <ExperimentSidebar.Section title="Type de porte">
+              <div className="grid grid-cols-2 gap-1">
                 {(['AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR', 'XNOR'] as GateType[]).map(gate => (
                   <button
                     key={gate}
                     onClick={() => setSelectedGate(gate)}
-                    style={{
-                      padding: 'var(--space-sm) var(--space-md)',
-                      backgroundColor: selectedGate === gate ? 'var(--color-primary)' : 'transparent',
-                      color: selectedGate === gate ? 'var(--color-on-primary)' : 'var(--color-foreground)',
-                      border: `1px solid ${selectedGate === gate ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                      fontWeight: 600,
-                      fontFamily: 'var(--font-fira-code)',
-                      textAlign: 'left',
-                      transition: `all var(--transition-base)`
-                    }}
+                    className={`px-2 py-1.5 text-xs font-mono border transition-colors ${selectedGate === gate ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+                    style={{ fontWeight: 700 }}
                   >
                     {gate}
                   </button>
                 ))}
               </div>
-
-              <div style={{
-                marginTop: 'var(--space-md)',
-                padding: 'var(--space-sm)',
-                backgroundColor: 'var(--color-muted)',
-                borderRadius: 'var(--radius-md)',
-                fontSize: '0.85rem',
-                color: 'var(--color-muted-foreground)'
-              }}>
+              <div className="mt-2 px-2 py-1.5 border-l-2 border-[var(--color-primary)] text-[11px]">
                 {gateDescriptions[selectedGate]}
               </div>
-            </div>
+            </ExperimentSidebar.Section>
 
-            {/* Inputs */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)',
-              marginBottom: 'var(--space-lg)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Entrées
-              </h3>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: 'var(--space-md)',
-                  backgroundColor: inputA ? 'var(--color-accent)' : 'var(--color-muted)',
-                  borderRadius: 'var(--radius-md)',
-                  transition: `all var(--transition-base)`
-                }}>
-                  <span style={{
-                    fontWeight: 600,
-                    fontFamily: 'var(--font-fira-code)',
-                    color: inputA ? 'white' : 'var(--color-foreground)'
-                  }}>
-                    Input A
-                  </span>
+            <ExperimentSidebar.Section title="Entrées">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between px-2 py-2 border border-[rgba(30,58,95,0.25)]">
+                  <span className="font-mono text-sm" style={{ fontWeight: 700 }}>Input A</span>
                   <button
                     onClick={() => setInputA(!inputA)}
-                    style={{
-                      padding: 'var(--space-xs) var(--space-md)',
-                      backgroundColor: 'white',
-                      color: inputA ? 'var(--color-accent)' : 'var(--color-muted-foreground)',
-                      border: `2px solid ${inputA ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'pointer',
-                      fontWeight: 700,
-                      fontFamily: 'var(--font-fira-code)',
-                      fontSize: '0.9rem',
-                      transition: `all var(--transition-base)`
-                    }}
+                    className={`w-10 h-7 font-mono border transition-colors ${inputA ? 'bg-green-600 text-white border-green-600' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+                    style={{ fontWeight: 700 }}
                   >
                     {inputA ? '1' : '0'}
                   </button>
                 </div>
-
                 {selectedGate !== 'NOT' && (
-                  <div style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: 'var(--space-md)',
-                    backgroundColor: inputB ? 'var(--color-accent)' : 'var(--color-muted)',
-                    borderRadius: 'var(--radius-md)',
-                    transition: `all var(--transition-base)`
-                  }}>
-                    <span style={{
-                      fontWeight: 600,
-                      fontFamily: 'var(--font-fira-code)',
-                      color: inputB ? 'white' : 'var(--color-foreground)'
-                    }}>
-                      Input B
-                    </span>
+                  <div className="flex items-center justify-between px-2 py-2 border border-[rgba(30,58,95,0.25)]">
+                    <span className="font-mono text-sm" style={{ fontWeight: 700 }}>Input B</span>
                     <button
                       onClick={() => setInputB(!inputB)}
-                      style={{
-                        padding: 'var(--space-xs) var(--space-md)',
-                        backgroundColor: 'white',
-                        color: inputB ? 'var(--color-accent)' : 'var(--color-muted-foreground)',
-                        border: `2px solid ${inputB ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                        borderRadius: 'var(--radius-md)',
-                        cursor: 'pointer',
-                        fontWeight: 700,
-                        fontFamily: 'var(--font-fira-code)',
-                        fontSize: '0.9rem',
-                        transition: `all var(--transition-base)`
-                      }}
+                      className={`w-10 h-7 font-mono border transition-colors ${inputB ? 'bg-green-600 text-white border-green-600' : 'border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'}`}
+                      style={{ fontWeight: 700 }}
                     >
                       {inputB ? '1' : '0'}
                     </button>
                   </div>
                 )}
               </div>
-            </div>
+            </ExperimentSidebar.Section>
 
-            {/* Output */}
-            <div style={{
-              backgroundColor: currentOutput ? 'var(--color-accent)' : 'var(--color-muted)',
-              color: currentOutput ? 'white' : 'var(--color-foreground)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-md)',
-              marginBottom: 'var(--space-lg)',
-              transition: `all var(--transition-base)`
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-sm)',
-                fontFamily: 'var(--font-fira-code)',
-                opacity: 0.95
-              }}>
-                Sortie (Output)
-              </h3>
-
-              <div style={{
-                fontSize: '3rem',
-                fontWeight: 700,
-                textAlign: 'center',
-                fontFamily: 'var(--font-fira-code)',
-                padding: 'var(--space-lg)'
-              }}>
-                {currentOutput ? '1' : '0'}
+            <ExperimentSidebar.Section title="Sortie">
+              <div className={`text-center py-4 border ${currentOutput ? 'bg-green-600 text-white border-green-600' : 'border-[rgba(30,58,95,0.25)]'}`}>
+                <div className="text-3xl font-mono" style={{ fontWeight: 700 }}>{currentOutput ? '1' : '0'}</div>
+                <div className="text-[11px] opacity-80 mt-1">{currentOutput ? 'TRUE (VRAI)' : 'FALSE (FAUX)'}</div>
               </div>
+            </ExperimentSidebar.Section>
 
-              <div style={{
-                textAlign: 'center',
-                fontSize: '0.9rem',
-                opacity: 0.9
-              }}>
-                {currentOutput ? 'TRUE (VRAI)' : 'FALSE (FAUX)'}
-              </div>
-            </div>
-
-            {/* Circuit Builder */}
-            <div style={{
-              backgroundColor: 'var(--color-surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-lg)',
-              boxShadow: 'var(--shadow-sm)'
-            }}>
-              <h3 style={{
-                fontSize: '1rem',
-                fontWeight: 600,
-                marginBottom: 'var(--space-md)',
-                fontFamily: 'var(--font-fira-code)'
-              }}>
-                Constructeur de circuit
-              </h3>
-
+            <ExperimentSidebar.Section title="Circuit" noDivider>
               <button
                 onClick={addGateToCircuit}
-                style={{
-                  width: '100%',
-                  padding: 'var(--space-sm)',
-                  backgroundColor: 'var(--color-primary)',
-                  color: 'var(--color-on-primary)',
-                  border: 'none',
-                  borderRadius: 'var(--radius-md)',
-                  cursor: 'pointer',
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 'var(--space-sm)',
-                  marginBottom: 'var(--space-sm)',
-                  transition: `all var(--transition-base)`
-                }}
+                className="w-full py-1.5 text-xs border border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:opacity-90 transition-colors flex items-center justify-center gap-1.5"
+                style={{ fontFamily: 'var(--font-pencil)', fontWeight: 700 }}
               >
-                <Plus size={16} />
-                Ajouter au circuit
+                <Plus size={12} /> Ajouter au circuit
               </button>
-
               {circuit.length > 0 && (
                 <button
                   onClick={clearCircuit}
-                  style={{
-                    width: '100%',
-                    padding: 'var(--space-sm)',
-                    backgroundColor: 'transparent',
-                    color: 'var(--color-destructive)',
-                    border: `1px solid var(--color-destructive)`,
-                    borderRadius: 'var(--radius-md)',
-                    cursor: 'pointer',
-                    fontSize: '0.85rem',
-                    fontWeight: 500,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 'var(--space-sm)',
-                    transition: `all var(--transition-base)`
-                  }}
+                  className="mt-1.5 w-full py-1.5 text-xs border border-red-600 text-red-700 hover:bg-red-50 transition-colors flex items-center justify-center gap-1.5"
+                  style={{ fontFamily: 'var(--font-pencil)' }}
                 >
-                  <Trash2 size={14} />
-                  Effacer le circuit
+                  <Trash2 size={12} /> Effacer le circuit
                 </button>
               )}
-            </div>
-          </aside>
+            </ExperimentSidebar.Section>
+          </ExperimentSidebar>
 
           {/* Main Canvas Area */}
           <div>

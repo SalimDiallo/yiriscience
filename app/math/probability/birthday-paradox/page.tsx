@@ -632,6 +632,47 @@ export default function BirthdayParadoxPage() {
                     </>
                   );
                 })()}
+
+                {/* Pedagogical annotations */}
+                {/* Top-left : exact formula */}
+                <g>
+                  <rect x="70" y="58" width="320" height="78" rx="4"
+                    fill="white" stroke="var(--color-primary)" strokeWidth="1" opacity="0.95" />
+                  <text x="80" y="76" fontSize="10" fontFamily="var(--font-fira-sans)"
+                    fill="var(--color-primary)" fontWeight="700" letterSpacing="0.05em">
+                    PROBABILITÉ DE COÏNCIDENCE
+                  </text>
+                  <text x="80" y="94" fontSize="11" fontFamily="var(--font-fira-code)"
+                    fill="#1F2937" fontWeight="700">
+                    P(n) = 1 − 365! / ((365−n)! · 365ⁿ)
+                  </text>
+                  <text x="80" y="110" fontSize="10" fontFamily="var(--font-fira-code)"
+                    fill="#374151">
+                    n = {numPeople} → P = {(statistics.theoreticalProb * 100).toFixed(2)}%
+                  </text>
+                  <text x="80" y="125" fontSize="9" fontFamily="var(--font-fira-sans)"
+                    fill="#6B7280" fontStyle="italic">
+                    Compte les paires : C(n,2) = n(n−1)/2 = {(numPeople*(numPeople-1)/2).toLocaleString()}
+                  </text>
+                </g>
+
+                {/* Top-right : paradox explanation */}
+                <g>
+                  <rect x="500" y="58" width="280" height="58" rx="4"
+                    fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1" opacity="0.95" />
+                  <text x="510" y="76" fontSize="10" fontFamily="var(--font-fira-sans)"
+                    fill="#92400E" fontWeight="700" letterSpacing="0.05em">
+                    ⚠ POURQUOI C&apos;EST CONTRE-INTUITIF
+                  </text>
+                  <text x="510" y="92" fontSize="9" fontFamily="var(--font-fira-sans)"
+                    fill="#78350F">
+                    On compte les <tspan fontWeight="700">paires</tspan>, pas les personnes.
+                  </text>
+                  <text x="510" y="106" fontSize="9" fontFamily="var(--font-fira-sans)"
+                    fill="#78350F">
+                    23 personnes → 253 paires possibles !
+                  </text>
+                </g>
               </svg>
             </div>
 

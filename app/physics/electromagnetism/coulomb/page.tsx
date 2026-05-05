@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
@@ -254,33 +255,34 @@ export default function CoulombPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+      <ExperimentSidebar
+        title="Loi de Coulomb"
+        storageKey="coulomb"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Électromagnétisme · ELM·01
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Loi de Coulomb</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Force entre charges, champ E, lignes de champ.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-blue-100 bg-blue-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-blue-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Charges */}
+        <ExperimentSidebar.Section title="Charges">
           <div className="space-y-3">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Charges</div>
-
-            <div className="p-3 border border-red-200 bg-red-50/40 rounded-lg space-y-2">
+            <div className="p-3 border border-red-200 bg-red-50/40 rounded space-y-2">
               <div className="flex justify-between items-center">
-                <label className="text-[10px] font-medium text-red-700">q₁</label>
-                <span className="text-[11px] font-mono font-bold text-red-800">
+                <label className="text-[11px] text-red-700">q₁</label>
+                <span className="text-[11px] font-mono text-red-800" style={{ fontWeight: 700 }}>
                   {charge1.q > 0 ? '+' : ''}{charge1.q.toFixed(1)} µC
                 </span>
               </div>
@@ -295,10 +297,10 @@ export default function CoulombPage() {
               />
             </div>
 
-            <div className="p-3 border border-blue-200 bg-blue-50/40 rounded-lg space-y-2">
+            <div className="p-3 border border-blue-200 bg-blue-50/40 rounded space-y-2">
               <div className="flex justify-between items-center">
-                <label className="text-[10px] font-medium text-blue-700">q₂</label>
-                <span className="text-[11px] font-mono font-bold text-blue-800">
+                <label className="text-[11px] text-blue-700">q₂</label>
+                <span className="text-[11px] font-mono text-blue-800" style={{ fontWeight: 700 }}>
                   {charge2.q > 0 ? '+' : ''}{charge2.q.toFixed(1)} µC
                 </span>
               </div>
@@ -313,100 +315,109 @@ export default function CoulombPage() {
               />
             </div>
 
-            <div className="p-2 rounded bg-zinc-50 border border-zinc-200 text-[10px] text-zinc-600 space-y-0.5 font-mono">
+            <div className="p-2 border border-[rgba(30,58,95,0.18)] text-[10px] opacity-80 space-y-0.5 font-mono">
               <div>q₁ en ({charge1.x.toFixed(2)} m, {charge1.y.toFixed(2)} m)</div>
               <div>q₂ en ({charge2.x.toFixed(2)} m, {charge2.y.toFixed(2)} m)</div>
-              <div className="font-bold text-zinc-900">distance r = {r.toFixed(3)} m</div>
+              <div style={{ fontWeight: 700 }}>distance r = {r.toFixed(3)} m</div>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Affichage */}
+        <ExperimentSidebar.Section title="Affichage">
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Affichage</div>
             {[
               { key: 'f', label: 'Champ E (flèches)', state: showField, set: setShowField },
               { key: 'fl', label: 'Lignes de champ', state: showFieldLines, set: setShowFieldLines },
               { key: 'fo', label: 'Forces F₁→₂ et F₂→₁', state: showForces, set: setShowForces },
               { key: 'g', label: 'Grille', state: showGrid, set: setShowGrid },
             ].map((opt) => (
-              <label key={opt.key} className="flex items-center justify-between text-[11px] text-zinc-700 cursor-pointer">
+              <label key={opt.key} className="flex items-center justify-between text-[11px] cursor-pointer">
                 <span>{opt.label}</span>
-                <input type="checkbox" checked={opt.state} onChange={(e) => opt.set(e.target.checked)} className="accent-zinc-900" />
+                <input type="checkbox" checked={opt.state} onChange={(e) => opt.set(e.target.checked)} className="accent-[var(--color-primary)]" />
               </label>
             ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Stats */}
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Force de Coulomb</div>
+        <ExperimentSidebar.Section title="Force de Coulomb">
+          <div className="space-y-2">
             <Stat label="|F|" value={`${F.toExponential(3)} N`} highlight />
             <Stat label="Nature" value={isAttractive ? 'Attractive' : 'Répulsive'} />
-            <div className="h-px bg-zinc-200 my-1"></div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Champ au point test</div>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Champ au point test">
+          <div className="space-y-2">
             <Stat label="x_test" value={`${testPoint.x.toFixed(2)} m`} />
             <Stat label="y_test" value={`${testPoint.y.toFixed(2)} m`} />
             <Stat label="E_x" value={`${fieldAtTest.x.toExponential(2)} N/C`} />
             <Stat label="E_y" value={`${fieldAtTest.y.toExponential(2)} N/C`} />
             <Stat label="|E|" value={`${EMag.toExponential(3)} N/C`} highlight />
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Formules */}
-          <FormulaBox title="Loi de Coulomb" variant="highlight">
-            F = k · |q₁·q₂| / r²
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              k = 8,99·10⁹ N·m²/C²<br />
-              r = {r.toFixed(3)} m → F = {F.toExponential(3)} N
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Loi de Coulomb" variant="highlight">
+              F = k · |q₁·q₂| / r²
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                k = 8,99·10⁹ N·m²/C²<br />
+                r = {r.toFixed(3)} m → F = {F.toExponential(3)} N
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title="Champ d'une charge ponctuelle" variant="subtle">
-            E = k·q / r² (module)
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              Le champ est radial : pointe vers l'extérieur si q &gt; 0, vers l'intérieur si q &lt; 0.
-            </div>
-          </FormulaBox>
+            <FormulaBox title="Champ d'une charge ponctuelle" variant="subtle">
+              E = k·q / r² (module)
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                Le champ est radial : pointe vers l'extérieur si q &gt; 0, vers l'intérieur si q &lt; 0.
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title="Superposition" variant="subtle">
-            E_total = E₁ + E₂ (vectoriel)
-          </FormulaBox>
+            <FormulaBox title="Superposition" variant="subtle">
+              E_total = E₁ + E₂ (vectoriel)
+            </FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Théorie */}
-          <CollapsibleSection title="Qu'est-ce qu'une charge ?" icon={BookOpen}>
-            <p className="mb-2">
-              La charge électrique q est une propriété fondamentale de la matière. Elle se mesure en <strong>coulombs (C)</strong>.
-            </p>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Charges de même signe : <strong>répulsion</strong></li>
-              <li>Charges opposées : <strong>attraction</strong></li>
-              <li>Charge élémentaire : e = 1,602·10⁻¹⁹ C (proton)</li>
-            </ul>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie">
+          <div className="space-y-3">
+            <CollapsibleSection title="Qu'est-ce qu'une charge ?" icon={BookOpen}>
+              <p className="mb-2">
+                La charge électrique q est une propriété fondamentale de la matière. Elle se mesure en <strong>coulombs (C)</strong>.
+              </p>
+              <ul className="list-disc list-inside space-y-1">
+                <li>Charges de même signe : <strong>répulsion</strong></li>
+                <li>Charges opposées : <strong>attraction</strong></li>
+                <li>Charge élémentaire : e = 1,602·10⁻¹⁹ C (proton)</li>
+              </ul>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Pourquoi 1/r² ?" icon={Lightbulb}>
-            <p className="mb-2">
-              Le flux du champ à travers une sphère de rayon r est conservé (théorème de Gauss).
-              La surface grandit en r², donc la densité de flux (= E) décroît en 1/r².
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              C'est le même mécanisme que pour la gravité (loi de Newton).
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Pourquoi 1/r² ?" icon={Lightbulb}>
+              <p className="mb-2">
+                Le flux du champ à travers une sphère de rayon r est conservé (théorème de Gauss).
+                La surface grandit en r², donc la densité de flux (= E) décroît en 1/r².
+              </p>
+              <p className="text-[11px] opacity-60">
+                C'est le même mécanisme que pour la gravité (loi de Newton).
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Le champ électrique" icon={Zap}>
-            <p className="mb-2">
-              Le champ <strong>E</strong> représente la force que subirait une charge unité (+1 C) placée en ce point.
-            </p>
-            <p className="mb-2">
-              Les <strong>lignes de champ</strong> sortent des charges + et entrent dans les charges -. Elles ne se croisent jamais.
-            </p>
-            <p className="text-[11px] text-zinc-500 italic">
-              La densité des lignes de champ indique l'intensité : zone dense ↔ champ fort.
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Le champ électrique" icon={Zap}>
+              <p className="mb-2">
+                Le champ <strong>E</strong> représente la force que subirait une charge unité (+1 C) placée en ce point.
+              </p>
+              <p className="mb-2">
+                Les <strong>lignes de champ</strong> sortent des charges + et entrent dans les charges -. Elles ne se croisent jamais.
+              </p>
+              <p className="text-[11px] opacity-60 italic">
+                La densité des lignes de champ indique l'intensité : zone dense ↔ champ fort.
+              </p>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Scénarios */}
+        <ExperimentSidebar.Section title="Scénarios" noDivider>
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Scénarios</div>
             {PRESETS.map((p) => (
               <GuidedExample
                 key={p.key}
@@ -417,8 +428,8 @@ export default function CoulombPage() {
               />
             ))}
           </div>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main
         ref={canvasRef}

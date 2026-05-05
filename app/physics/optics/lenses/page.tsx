@@ -1,5 +1,6 @@
 'use client';
 
+import ExperimentSidebar from '@/components/ExperimentSidebar';
 import CollapsibleSection from '@/components/pedagogy/CollapsibleSection';
 import FormulaBox from '@/components/pedagogy/FormulaBox';
 import GuidedExample from '@/components/pedagogy/GuidedExample';
@@ -154,95 +155,95 @@ export default function LensesPage() {
 
   return (
     <div className="flex h-full bg-[#fefefe] font-sans overflow-hidden select-none text-zinc-900">
-      <aside className="w-[340px] border-r border-zinc-200 bg-white flex flex-col z-20 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
+      <ExperimentSidebar
+        title="Lentilles Minces"
+        storageKey="lenses"
+        defaultWidth={340}
+        minWidth={280}
+        maxWidth={520}
+      >
+        <ExperimentSidebar.Section>
+          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] opacity-60 mb-1">
             Optique · OPT·02
           </div>
-          <h1 className="text-base font-bold tracking-tight italic text-zinc-900">Lentilles Minces</h1>
-          <p className="text-[10px] text-zinc-500 mt-1 leading-relaxed">
+          <p className="text-[11px] opacity-70 leading-relaxed">
             Formation d'images, conjugaison, grandissement.
           </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/60">
+          <div className="mt-3 p-3 rounded-lg border border-blue-100 bg-blue-50/60">
             <div className="flex items-start gap-2">
               <span className="text-base leading-none mt-0.5">{feedback.emoji}</span>
               <p className="text-[11px] leading-relaxed text-blue-900">{feedback.text}</p>
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Type de lentille */}
-          <div>
-            <div className="text-[10px] font-medium text-zinc-600 mb-1.5">Type de lentille</div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => setLensType('converging')}
-                className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-all ${
-                  lensType === 'converging' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
-                }`}
-              >
-                Convergente
-              </button>
-              <button
-                onClick={() => setLensType('diverging')}
-                className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-all ${
-                  lensType === 'diverging' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
-                }`}
-              >
-                Divergente
-              </button>
+        <ExperimentSidebar.Section title="Type de lentille">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => setLensType('converging')}
+              className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider border transition-all ${
+                lensType === 'converging' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'bg-transparent border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+              }`}
+            >
+              Convergente
+            </button>
+            <button
+              onClick={() => setLensType('diverging')}
+              className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider border transition-all ${
+                lensType === 'diverging' ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'bg-transparent border-[rgba(30,58,95,0.25)] hover:bg-[rgba(30,58,95,0.06)]'
+              }`}
+            >
+              Divergente
+            </button>
+          </div>
+        </ExperimentSidebar.Section>
+
+        <ExperimentSidebar.Section title="Paramètres">
+          <div className="space-y-3">
+            <div>
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="text-[11px] opacity-70">Focale |f|</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{lensType === 'diverging' ? '-' : ''}{f.toFixed(2)} m</span>
+              </div>
+              <input type="range" min="0.2" max="3" step="0.05" value={f} onChange={(e) => setF(parseFloat(e.target.value))} className="w-full accent-[var(--color-primary)]" />
+            </div>
+            <div>
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="text-[11px] opacity-70">Distance objet (|p|)</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{objDist.toFixed(2)} m</span>
+              </div>
+              <input type="range" min="0.2" max="8" step="0.05" value={objDist} onChange={(e) => setObjDist(parseFloat(e.target.value))} className="w-full accent-[var(--color-primary)]" />
+            </div>
+            <div>
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="text-[11px] opacity-70">Hauteur objet (h)</label>
+                <span className="text-[11px] font-mono" style={{ fontWeight: 700 }}>{objHeight.toFixed(2)} m</span>
+              </div>
+              <input type="range" min="0.1" max="2" step="0.05" value={objHeight} onChange={(e) => setObjHeight(parseFloat(e.target.value))} className="w-full accent-[var(--color-primary)]" />
             </div>
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Paramètres */}
-          <div className="space-y-4">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Paramètres</div>
-            <div>
-              <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Focale |f|</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{lensType === 'diverging' ? '-' : ''}{f.toFixed(2)} m</span>
-              </div>
-              <input type="range" min="0.2" max="3" step="0.05" value={f} onChange={(e) => setF(parseFloat(e.target.value))} className="w-full accent-zinc-900" />
-            </div>
-            <div>
-              <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Distance objet (|p|)</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{objDist.toFixed(2)} m</span>
-              </div>
-              <input type="range" min="0.2" max="8" step="0.05" value={objDist} onChange={(e) => setObjDist(parseFloat(e.target.value))} className="w-full accent-zinc-900" />
-            </div>
-            <div>
-              <div className="flex justify-between items-center mb-1.5">
-                <label className="text-[10px] font-medium text-zinc-600">Hauteur objet (h)</label>
-                <span className="text-[11px] font-mono font-bold text-zinc-900">{objHeight.toFixed(2)} m</span>
-              </div>
-              <input type="range" min="0.1" max="2" step="0.05" value={objHeight} onChange={(e) => setObjHeight(parseFloat(e.target.value))} className="w-full accent-zinc-900" />
-            </div>
-          </div>
-
-          {/* Affichage */}
+        <ExperimentSidebar.Section title="Affichage">
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">Affichage</div>
             {[
               { key: 'r', label: 'Rayons caractéristiques', state: showRays, set: setShowRays },
               { key: 'f', label: 'Foyers F et F\'', state: showFoci, set: setShowFoci },
               { key: 'v', label: 'Prolongements virtuels', state: showVirtualRays, set: setShowVirtualRays },
             ].map((opt) => (
-              <label key={opt.key} className="flex items-center justify-between text-[11px] text-zinc-700 cursor-pointer">
+              <label key={opt.key} className="flex items-center justify-between text-[11px] cursor-pointer">
                 <span>{opt.label}</span>
-                <input type="checkbox" checked={opt.state} onChange={(e) => opt.set(e.target.checked)} className="accent-zinc-900" />
+                <input type="checkbox" checked={opt.state} onChange={(e) => opt.set(e.target.checked)} className="accent-[var(--color-primary)]" />
               </label>
             ))}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Stats */}
-          <div className="space-y-2 p-3 bg-zinc-50 rounded-lg border border-zinc-200">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">Mesures</div>
+        <ExperimentSidebar.Section title="Mesures">
+          <div className="space-y-2">
             <Stat label="p (objet)" value={`${p.toFixed(2)} m`} />
             <Stat label="f (focale)" value={`${fEff.toFixed(2)} m`} />
-            <div className="h-px bg-zinc-200 my-1"></div>
+            <div className="h-px bg-[rgba(30,58,95,0.18)] my-1"></div>
             {imageData.atInfinity ? (
               <Stat label="p' (image)" value="∞" highlight />
             ) : (
@@ -257,61 +258,68 @@ export default function LensesPage() {
               </>
             )}
           </div>
+        </ExperimentSidebar.Section>
 
-          {/* Formules */}
-          <FormulaBox title="Relation de conjugaison" variant="highlight">
-            1/p' - 1/p = 1/f
-            <div className="mt-2 text-[10px] text-amber-900 font-normal">
-              1/p' = 1/({p.toFixed(2)}) + 1/({fEff.toFixed(2)}) = {(1 / p + 1 / fEff).toFixed(3)}<br />
-              p' = {imageData.atInfinity ? '∞' : imageData.pPrime.toFixed(3) + ' m'}
-            </div>
-          </FormulaBox>
+        <ExperimentSidebar.Section title="Formules">
+          <div className="space-y-3">
+            <FormulaBox title="Relation de conjugaison" variant="highlight">
+              1/p' - 1/p = 1/f
+              <div className="mt-2 text-[10px] text-amber-900 font-normal">
+                1/p' = 1/({p.toFixed(2)}) + 1/({fEff.toFixed(2)}) = {(1 / p + 1 / fEff).toFixed(3)}<br />
+                p' = {imageData.atInfinity ? '∞' : imageData.pPrime.toFixed(3) + ' m'}
+              </div>
+            </FormulaBox>
 
-          <FormulaBox title="Grandissement" variant="subtle">
-            γ = p' / p = h' / h
-            <div className="mt-2 text-[10px] text-zinc-600 font-normal">
-              |γ| &gt; 1 → agrandie<br />
-              |γ| &lt; 1 → réduite<br />
-              γ &lt; 0 → inversée
-            </div>
-          </FormulaBox>
+            <FormulaBox title="Grandissement" variant="subtle">
+              γ = p' / p = h' / h
+              <div className="mt-2 text-[10px] text-zinc-600 font-normal">
+                |γ| &gt; 1 → agrandie<br />
+                |γ| &lt; 1 → réduite<br />
+                γ &lt; 0 → inversée
+              </div>
+            </FormulaBox>
+          </div>
+        </ExperimentSidebar.Section>
 
-          {/* Théorie */}
-          <CollapsibleSection title="Conventions de signe" icon={BookOpen}>
-            <p className="mb-2">
-              On oriente l'axe optique dans le sens de propagation (gauche → droite).
-            </p>
-            <ul className="list-disc list-inside space-y-1">
-              <li><strong>p</strong> &lt; 0 : objet réel (à gauche)</li>
-              <li><strong>p'</strong> &gt; 0 : image réelle (à droite)</li>
-              <li><strong>p'</strong> &lt; 0 : image virtuelle (à gauche)</li>
-              <li><strong>f</strong> &gt; 0 : lentille convergente</li>
-              <li><strong>f</strong> &lt; 0 : lentille divergente</li>
-            </ul>
-          </CollapsibleSection>
+        <ExperimentSidebar.Section title="Théorie">
+          <div className="space-y-3">
+            <CollapsibleSection title="Conventions de signe" icon={BookOpen}>
+              <p className="mb-2">
+                On oriente l'axe optique dans le sens de propagation (gauche → droite).
+              </p>
+              <ul className="list-disc list-inside space-y-1">
+                <li><strong>p</strong> &lt; 0 : objet réel (à gauche)</li>
+                <li><strong>p'</strong> &gt; 0 : image réelle (à droite)</li>
+                <li><strong>p'</strong> &lt; 0 : image virtuelle (à gauche)</li>
+                <li><strong>f</strong> &gt; 0 : lentille convergente</li>
+                <li><strong>f</strong> &lt; 0 : lentille divergente</li>
+              </ul>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Les 3 rayons caractéristiques" icon={Lightbulb}>
-            <ol className="list-decimal list-inside space-y-1.5">
-              <li><strong>Parallèle → F'</strong> : tout rayon parallèle à l'axe ressort en passant par le foyer image</li>
-              <li><strong>Centre</strong> : le rayon passant par le centre optique n'est pas dévié</li>
-              <li><strong>F → parallèle</strong> : un rayon passant par le foyer objet ressort parallèle à l'axe</li>
-            </ol>
-            <p className="text-[11px] text-zinc-500 italic mt-2">
-              Deux rayons suffisent pour construire l'image. Le troisième sert de vérification.
-            </p>
-          </CollapsibleSection>
+            <CollapsibleSection title="Les 3 rayons caractéristiques" icon={Lightbulb}>
+              <ol className="list-decimal list-inside space-y-1.5">
+                <li><strong>Parallèle → F'</strong> : tout rayon parallèle à l'axe ressort en passant par le foyer image</li>
+                <li><strong>Centre</strong> : le rayon passant par le centre optique n'est pas dévié</li>
+                <li><strong>F → parallèle</strong> : un rayon passant par le foyer objet ressort parallèle à l'axe</li>
+              </ol>
+              <p className="text-[11px] opacity-60 italic mt-2">
+                Deux rayons suffisent pour construire l'image. Le troisième sert de vérification.
+              </p>
+            </CollapsibleSection>
 
-          <CollapsibleSection title="Cas particuliers" icon={Eye}>
-            <div className="space-y-1.5">
-              <div><strong>Objet à l'infini (p → -∞)</strong> : image au foyer F'</div>
-              <div><strong>Objet à 2F</strong> : image à 2F' (γ = -1, taille réelle inversée)</div>
-              <div><strong>Objet en F</strong> : image à l'infini (lumière parallèle en sortie)</div>
-              <div><strong>Objet entre F et lentille</strong> : image virtuelle agrandie (loupe)</div>
-            </div>
-          </CollapsibleSection>
+            <CollapsibleSection title="Cas particuliers" icon={Eye}>
+              <div className="space-y-1.5">
+                <div><strong>Objet à l'infini (p → -∞)</strong> : image au foyer F'</div>
+                <div><strong>Objet à 2F</strong> : image à 2F' (γ = -1, taille réelle inversée)</div>
+                <div><strong>Objet en F</strong> : image à l'infini (lumière parallèle en sortie)</div>
+                <div><strong>Objet entre F et lentille</strong> : image virtuelle agrandie (loupe)</div>
+              </div>
+            </CollapsibleSection>
+          </div>
+        </ExperimentSidebar.Section>
 
+        <ExperimentSidebar.Section title="Scénarios" noDivider>
           <div className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">Scénarios</div>
             {PRESETS.map((pr) => (
               <GuidedExample
                 key={pr.key}
@@ -322,8 +330,8 @@ export default function LensesPage() {
               />
             ))}
           </div>
-        </div>
-      </aside>
+        </ExperimentSidebar.Section>
+      </ExperimentSidebar>
 
       <main
         ref={canvasRef}
